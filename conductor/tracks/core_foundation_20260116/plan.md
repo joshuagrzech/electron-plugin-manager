@@ -3,7 +3,7 @@
 ## Phase 1: Project Scaffolding & Configuration
 - [x] Task: Initialize Electron + React + TypeScript project structure (e.g., using Electron Forge or Vite). 0749e9d
 - [x] Task: Configure Tailwind CSS with the "Dark & Studio-Pro" theme (Charcoal/Electric Blue). 9f8313a
-- [ ] Task: Set up `Zustand` for state management and `better-sqlite3` build configuration for Electron.
+- [x] Task: Set up `Zustand` for state management and `better-sqlite3` build configuration for Electron. 7b2d8bb
 - [ ] Task: Conductor - User Manual Verification 'Phase 1: Project Scaffolding & Configuration' (Protocol in workflow.md)
 
 ## Phase 2: Backend - Database & IPC Layer
