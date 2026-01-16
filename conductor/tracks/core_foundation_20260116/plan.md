@@ -1,0 +1,47 @@
+# Implementation Plan - Core Foundation
+
+## Phase 1: Project Scaffolding & Configuration
+- [~] Task: Initialize Electron + React + TypeScript project structure (e.g., using Electron Forge or Vite).
+- [ ] Task: Configure Tailwind CSS with the "Dark & Studio-Pro" theme (Charcoal/Electric Blue).
+- [ ] Task: Set up `Zustand` for state management and `better-sqlite3` build configuration for Electron.
+- [ ] Task: Conductor - User Manual Verification 'Phase 1: Project Scaffolding & Configuration' (Protocol in workflow.md)
+
+## Phase 2: Backend - Database & IPC Layer
+- [ ] Task: Design and Implement SQLite Schema
+    - [ ] Subtask: Write tests for database initialization and schema creation.
+    - [ ] Subtask: Implement `DatabaseManager` class with `better-sqlite3`.
+    - [ ] Subtask: Create migration for `plugins` table.
+- [ ] Task: Implement Plugin CRUD Operations
+    - [ ] Subtask: Write tests for `addPlugin`, `getPlugins` methods.
+    - [ ] Subtask: Implement persistent storage logic for plugin metadata.
+- [ ] Task: Secure IPC Bridge Setup
+    - [ ] Subtask: Define type-safe IPC channels (e.g., `db:get-plugins`).
+    - [ ] Subtask: Implement `preload.js` context bridge.
+    - [ ] Subtask: Wire up Main process handlers to DatabaseManager.
+- [ ] Task: Conductor - User Manual Verification 'Phase 2: Backend - Database & IPC Layer' (Protocol in workflow.md)
+
+## Phase 3: Backend - Plugin Scanner Service
+- [ ] Task: Implement File System Scanner
+    - [ ] Subtask: Write tests for recursive directory scanning logic (mocking `fs`).
+    - [ ] Subtask: Implement `PluginScanner` class to find `.vst`, `.vst3`, `.component` files.
+    - [ ] Subtask: Add `maxDepth` limit and error handling for permission denied.
+- [ ] Task: Connect Scanner to Database
+    - [ ] Subtask: Write tests for the scan-to-db pipeline.
+    - [ ] Subtask: Implement logic to process scan results and batch insert/update into SQLite.
+- [ ] Task: Expose Scanner via IPC
+    - [ ] Subtask: Add `scanner:start` IPC handler.
+    - [ ] Subtask: Implement progress reporting (event emission) from Main to Renderer.
+- [ ] Task: Conductor - User Manual Verification 'Phase 3: Backend - Plugin Scanner Service' (Protocol in workflow.md)
+
+## Phase 4: Frontend - UI Implementation
+- [ ] Task: Build Main Layout Shell
+    - [ ] Subtask: Create Sidebar and Main Content Area components.
+    - [ ] Subtask: Apply global dark theme and typography.
+- [ ] Task: Implement Plugin Table Component
+    - [ ] Subtask: Create sortable table headers.
+    - [ ] Subtask: Create data rows with conditional formatting (e.g., format badges).
+- [ ] Task: Connect UI to Real Data
+    - [ ] Subtask: Create Zustand store actions to call IPC methods.
+    - [ ] Subtask: Fetch plugin list on app mount.
+    - [ ] Subtask: Implement "Scan Now" button and progress indicator.
+- [ ] Task: Conductor - User Manual Verification 'Phase 4: Frontend - UI Implementation' (Protocol in workflow.md)
