@@ -7,7 +7,7 @@
 - [x] Task: Conductor - User Manual Verification 'Phase 1: Project Scaffolding & Configuration' (Protocol in workflow.md) [checkpoint: 29b244b]
 
 ## Phase 2: Backend - Database & IPC Layer
-- [ ] Task: Design and Implement SQLite Schema
+- [x] Task: Design and Implement SQLite Schema b562690
     - [ ] Subtask: Write tests for database initialization and schema creation.
     - [ ] Subtask: Implement `DatabaseManager` class with `better-sqlite3`.
     - [ ] Subtask: Create migration for `plugins` table.
