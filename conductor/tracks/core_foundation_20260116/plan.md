@@ -11,7 +11,7 @@
     - [ ] Subtask: Write tests for database initialization and schema creation.
     - [ ] Subtask: Implement `DatabaseManager` class with `better-sqlite3`.
     - [ ] Subtask: Create migration for `plugins` table.
-- [ ] Task: Implement Plugin CRUD Operations
+- [x] Task: Implement Plugin CRUD Operations 8823c92
     - [ ] Subtask: Write tests for `addPlugin`, `getPlugins` methods.
     - [ ] Subtask: Implement persistent storage logic for plugin metadata.
 - [ ] Task: Secure IPC Bridge Setup
