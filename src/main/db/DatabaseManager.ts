@@ -1,6 +1,7 @@
 import Database from 'better-sqlite3';
 import { app } from 'electron';
 import path from 'path';
+import { Plugin } from '../../shared/types';
 
 export class DatabaseManager {
   private db: Database.Database;
@@ -31,5 +32,24 @@ export class DatabaseManager {
 
   public getDb(): Database.Database {
     return this.db;
+  }
+
+  public upsertPlugin(plugin: Plugin): void {
+    const stmt = this.db.prepare(`
+      INSERT INTO plugins (id, name, path, format, manufacturer, version)
+      VALUES (@id, @name, @path, @format, @manufacturer, @version)
+      ON CONFLICT(path) DO UPDATE SET
+        name = excluded.name,
+        format = excluded.format,
+        manufacturer = excluded.manufacturer,
+        version = excluded.version,
+        scanned_at = CURRENT_TIMESTAMP
+    `);
+    stmt.run(plugin);
+  }
+
+  public getAllPlugins(): Plugin[] {
+    const stmt = this.db.prepare('SELECT * FROM plugins ORDER BY name ASC');
+    return stmt.all() as Plugin[];
   }
 }
