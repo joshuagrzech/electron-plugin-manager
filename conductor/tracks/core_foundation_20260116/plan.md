@@ -18,7 +18,7 @@
     - [ ] Subtask: Define type-safe IPC channels (e.g., `db:get-plugins`).
     - [ ] Subtask: Implement `preload.js` context bridge.
     - [ ] Subtask: Wire up Main process handlers to DatabaseManager.
-- [ ] Task: Conductor - User Manual Verification 'Phase 2: Backend - Database & IPC Layer' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 2: Backend - Database & IPC Layer' (Protocol in workflow.md) [checkpoint: 22c6228]
 
 ## Phase 3: Backend - Plugin Scanner Service
 - [ ] Task: Implement File System Scanner
