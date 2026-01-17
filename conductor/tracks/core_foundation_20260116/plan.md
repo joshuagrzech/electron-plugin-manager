@@ -31,7 +31,7 @@
 - [x] Task: Expose Scanner via IPC 011f2f9
     - [ ] Subtask: Add `scanner:start` IPC handler.
     - [ ] Subtask: Implement progress reporting (event emission) from Main to Renderer.
-- [ ] Task: Conductor - User Manual Verification 'Phase 3: Backend - Plugin Scanner Service' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 3: Backend - Plugin Scanner Service' (Protocol in workflow.md) [checkpoint: 69625f0]
 
 ## Phase 4: Frontend - UI Implementation
 - [ ] Task: Build Main Layout Shell
