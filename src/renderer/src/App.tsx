@@ -11,7 +11,7 @@ function App(): JSX.Element {
             Scan Plugins
           </button>
         </header>
-        <PluginTable />
+        <PluginTable plugins={[]} />
       </div>
     </Layout>
   )
