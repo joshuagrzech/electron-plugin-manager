@@ -37,7 +37,7 @@
 - [x] Task: Build Main Layout Shell 29ccc21
     - [ ] Subtask: Create Sidebar and Main Content Area components.
     - [ ] Subtask: Apply global dark theme and typography.
-- [ ] Task: Implement Plugin Table Component
+- [x] Task: Implement Plugin Table Component 9d91923
     - [ ] Subtask: Create sortable table headers.
     - [ ] Subtask: Create data rows with conditional formatting (e.g., format badges).
 - [ ] Task: Connect UI to Real Data
