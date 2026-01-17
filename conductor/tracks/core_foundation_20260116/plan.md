@@ -34,7 +34,7 @@
 - [x] Task: Conductor - User Manual Verification 'Phase 3: Backend - Plugin Scanner Service' (Protocol in workflow.md) [checkpoint: 69625f0]
 
 ## Phase 4: Frontend - UI Implementation
-- [ ] Task: Build Main Layout Shell
+- [x] Task: Build Main Layout Shell 29ccc21
     - [ ] Subtask: Create Sidebar and Main Content Area components.
     - [ ] Subtask: Apply global dark theme and typography.
 - [ ] Task: Implement Plugin Table Component
