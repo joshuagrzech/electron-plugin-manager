@@ -2,6 +2,10 @@ import { app, shell, BrowserWindow, ipcMain } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
+import { DatabaseManager } from './db/DatabaseManager'
+
+// Initialize Database
+let dbManager: DatabaseManager
 
 function createWindow(): void {
   // Create the browser window.
@@ -49,8 +53,13 @@ app.whenReady().then(() => {
     optimizer.watchWindowShortcuts(window)
   })
 
-  // IPC test
-  ipcMain.on('ping', () => console.log('pong'))
+  // Initialize Database
+  dbManager = new DatabaseManager()
+
+  // IPC Handlers
+  ipcMain.handle('db:get-plugins', () => {
+    return dbManager.getAllPlugins()
+  })
 
   createWindow()
 
