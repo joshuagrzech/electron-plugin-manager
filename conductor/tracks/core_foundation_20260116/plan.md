@@ -28,7 +28,7 @@
 - [x] Task: Connect Scanner to Database 53b6f55
     - [ ] Subtask: Write tests for the scan-to-db pipeline.
     - [ ] Subtask: Implement logic to process scan results and batch insert/update into SQLite.
-- [ ] Task: Expose Scanner via IPC
+- [x] Task: Expose Scanner via IPC 011f2f9
     - [ ] Subtask: Add `scanner:start` IPC handler.
     - [ ] Subtask: Implement progress reporting (event emission) from Main to Renderer.
 - [ ] Task: Conductor - User Manual Verification 'Phase 3: Backend - Plugin Scanner Service' (Protocol in workflow.md)
