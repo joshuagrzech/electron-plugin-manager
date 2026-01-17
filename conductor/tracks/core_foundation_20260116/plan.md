@@ -14,7 +14,7 @@
 - [x] Task: Implement Plugin CRUD Operations 8823c92
     - [ ] Subtask: Write tests for `addPlugin`, `getPlugins` methods.
     - [ ] Subtask: Implement persistent storage logic for plugin metadata.
-- [ ] Task: Secure IPC Bridge Setup
+- [x] Task: Secure IPC Bridge Setup a50d829
     - [ ] Subtask: Define type-safe IPC channels (e.g., `db:get-plugins`).
     - [ ] Subtask: Implement `preload.js` context bridge.
     - [ ] Subtask: Wire up Main process handlers to DatabaseManager.
