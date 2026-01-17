@@ -3,6 +3,7 @@ import { Plugin } from '../shared/types'
 
 interface PluginManagerAPI {
   getPlugins: () => Promise<Plugin[]>
+  startScan: (directories: string[]) => Promise<void>
 }
 
 declare global {

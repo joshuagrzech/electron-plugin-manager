@@ -3,9 +3,13 @@ import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 import { DatabaseManager } from './db/DatabaseManager'
+import { PluginScanner } from './services/PluginScanner'
+import { LibraryService } from './services/LibraryService'
 
-// Initialize Database
+// Initialize Services
 let dbManager: DatabaseManager
+let pluginScanner: PluginScanner
+let libraryService: LibraryService
 
 function createWindow(): void {
   // Create the browser window.
@@ -53,12 +57,18 @@ app.whenReady().then(() => {
     optimizer.watchWindowShortcuts(window)
   })
 
-  // Initialize Database
+  // Initialize Database & Services
   dbManager = new DatabaseManager()
+  pluginScanner = new PluginScanner()
+  libraryService = new LibraryService(dbManager, pluginScanner)
 
   // IPC Handlers
   ipcMain.handle('db:get-plugins', () => {
     return dbManager.getAllPlugins()
+  })
+
+  ipcMain.handle('scanner:start', async (_, directories: string[]) => {
+    await libraryService.scanAndPersist(directories)
   })
 
   createWindow()

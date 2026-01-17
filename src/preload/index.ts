@@ -3,7 +3,8 @@ import { electronAPI } from '@electron-toolkit/preload'
 
 // Custom APIs for renderer
 const api = {
-  getPlugins: (): Promise<any[]> => ipcRenderer.invoke('db:get-plugins')
+  getPlugins: (): Promise<any[]> => ipcRenderer.invoke('db:get-plugins'),
+  startScan: (directories: string[]): Promise<void> => ipcRenderer.invoke('scanner:start', directories)
 }
 
 // Use `contextBridge` APIs to expose Electron APIs to
