@@ -21,7 +21,7 @@
 - [x] Task: Conductor - User Manual Verification 'Phase 2: Backend - Database & IPC Layer' (Protocol in workflow.md) [checkpoint: 22c6228]
 
 ## Phase 3: Backend - Plugin Scanner Service
-- [ ] Task: Implement File System Scanner
+- [x] Task: Implement File System Scanner cd81a7d
     - [ ] Subtask: Write tests for recursive directory scanning logic (mocking `fs`).
     - [ ] Subtask: Implement `PluginScanner` class to find `.vst`, `.vst3`, `.component` files.
     - [ ] Subtask: Add `maxDepth` limit and error handling for permission denied.
