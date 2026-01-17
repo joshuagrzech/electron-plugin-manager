@@ -40,7 +40,7 @@
 - [x] Task: Implement Plugin Table Component 9d91923
     - [ ] Subtask: Create sortable table headers.
     - [ ] Subtask: Create data rows with conditional formatting (e.g., format badges).
-- [ ] Task: Connect UI to Real Data
+- [x] Task: Connect UI to Real Data 69288a9
     - [ ] Subtask: Create Zustand store actions to call IPC methods.
     - [ ] Subtask: Fetch plugin list on app mount.
     - [ ] Subtask: Implement "Scan Now" button and progress indicator.
