@@ -25,7 +25,7 @@
     - [ ] Subtask: Write tests for recursive directory scanning logic (mocking `fs`).
     - [ ] Subtask: Implement `PluginScanner` class to find `.vst`, `.vst3`, `.component` files.
     - [ ] Subtask: Add `maxDepth` limit and error handling for permission denied.
-- [ ] Task: Connect Scanner to Database
+- [x] Task: Connect Scanner to Database 53b6f55
     - [ ] Subtask: Write tests for the scan-to-db pipeline.
     - [ ] Subtask: Implement logic to process scan results and batch insert/update into SQLite.
 - [ ] Task: Expose Scanner via IPC
