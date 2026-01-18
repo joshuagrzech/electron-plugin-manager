@@ -66,6 +66,7 @@ export class DatabaseManager {
     this.migrateV3();
     this.migrateV4();
     this.migrateV5();
+    this.migrateV6();
   }
 
   private migrateV3(): void {
@@ -119,14 +120,33 @@ export class DatabaseManager {
     }
   }
 
+  private migrateV6(): void {
+    const pluginsColumns = this.db.prepare("PRAGMA table_info(plugins)").all() as any[];
+    const pluginsColumnNames = pluginsColumns.map(c => c.name);
+
+    if (!pluginsColumnNames.includes('factory_preset_path')) {
+      this.db.exec(`ALTER TABLE plugins ADD COLUMN factory_preset_path TEXT`);
+    }
+    if (!pluginsColumnNames.includes('user_preset_path')) {
+      this.db.exec(`ALTER TABLE plugins ADD COLUMN user_preset_path TEXT`);
+    }
+
+    const presetsColumns = this.db.prepare("PRAGMA table_info(presets)").all() as any[];
+    const presetsColumnNames = presetsColumns.map(c => c.name);
+
+    if (!presetsColumnNames.includes('folder_path')) {
+      this.db.exec(`ALTER TABLE presets ADD COLUMN folder_path TEXT`);
+    }
+  }
+
   public getDb(): Database.Database {
     return this.db;
   }
 
   public upsertPlugin(plugin: Plugin): void {
     const stmt = this.db.prepare(`
-      INSERT INTO plugins (id, name, path, format, manufacturer, version, is_bridged, category)
-      VALUES (@id, @name, @path, @format, @manufacturer, @version, @is_bridged, @category)
+      INSERT INTO plugins (id, name, path, format, manufacturer, version, is_bridged, category, factory_preset_path, user_preset_path)
+      VALUES (@id, @name, @path, @format, @manufacturer, @version, @is_bridged, @category, @factory_preset_path, @user_preset_path)
       ON CONFLICT(path) DO UPDATE SET
         name = excluded.name,
         format = excluded.format,
@@ -134,6 +154,8 @@ export class DatabaseManager {
         version = excluded.version,
         is_bridged = excluded.is_bridged,
         category = COALESCE(excluded.category, plugins.category),
+        factory_preset_path = COALESCE(excluded.factory_preset_path, plugins.factory_preset_path),
+        user_preset_path = COALESCE(excluded.user_preset_path, plugins.user_preset_path),
         scanned_at = CURRENT_TIMESTAMP
     `);
     
@@ -141,7 +163,9 @@ export class DatabaseManager {
     const params = {
       ...plugin,
       is_bridged: plugin.is_bridged ? 1 : 0,
-      category: plugin.category || null
+      category: plugin.category || null,
+      factory_preset_path: plugin.factory_preset_path || null,
+      user_preset_path: plugin.user_preset_path || null
     };
     
     stmt.run(params);
@@ -167,7 +191,7 @@ export class DatabaseManager {
     });
   }
 
-  public updatePluginAnnotations(id: string, updates: { rating?: number, notes?: string, is_favorite?: boolean, manufacturer?: string, category?: string }): void {
+  public updatePluginAnnotations(id: string, updates: { rating?: number, notes?: string, is_favorite?: boolean, manufacturer?: string, category?: string, factory_preset_path?: string, user_preset_path?: string }): void {
     const fields: string[] = [];
     const params: any = { id };
 
@@ -190,6 +214,14 @@ export class DatabaseManager {
     if (updates.category !== undefined) {
       fields.push('category = @category');
       params.category = updates.category;
+    }
+    if (updates.factory_preset_path !== undefined) {
+      fields.push('factory_preset_path = @factory_preset_path');
+      params.factory_preset_path = updates.factory_preset_path;
+    }
+    if (updates.user_preset_path !== undefined) {
+      fields.push('user_preset_path = @user_preset_path');
+      params.user_preset_path = updates.user_preset_path;
     }
 
     if (fields.length === 0) return;
@@ -247,11 +279,12 @@ export class DatabaseManager {
 
   public upsertPreset(preset: Preset): void {
     const stmt = this.db.prepare(`
-      INSERT INTO presets (id, name, plugin_id, path, content, category, rating, notes, author, version)
-      VALUES (@id, @name, @plugin_id, @path, @content, @category, @rating, @notes, @author, @version)
+      INSERT INTO presets (id, name, plugin_id, path, folder_path, content, category, rating, notes, author, version)
+      VALUES (@id, @name, @plugin_id, @path, @folder_path, @content, @category, @rating, @notes, @author, @version)
       ON CONFLICT(path) DO UPDATE SET
         name = excluded.name,
         plugin_id = excluded.plugin_id,
+        folder_path = excluded.folder_path,
         content = excluded.content,
         category = COALESCE(excluded.category, presets.category),
         rating = COALESCE(excluded.rating, presets.rating),
@@ -262,6 +295,7 @@ export class DatabaseManager {
     
     const params = {
       ...preset,
+      folder_path: preset.folder_path || null,
       content: preset.content || null,
       category: preset.category || null,
       rating: preset.rating !== undefined ? preset.rating : null,

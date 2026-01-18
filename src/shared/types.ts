@@ -23,6 +23,8 @@ export interface Plugin {
   notes?: string;
   is_favorite?: boolean;
   is_bridged?: boolean;
+  factory_preset_path?: string;
+  user_preset_path?: string;
   tags?: string[];
 }
 
@@ -31,6 +33,7 @@ export interface Preset {
   name: string;
   plugin_id: string;
   path: string;
+  folder_path?: string;
   content?: string;
   category?: string;
   rating?: number;
