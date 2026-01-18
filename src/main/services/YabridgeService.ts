@@ -14,11 +14,39 @@ export class YabridgeService {
 
   async getStatus(): Promise<YabridgeStatus> {
     try {
-      const { stdout } = await this.execCommand('yabridgectl status');
-      return this.parseStatus(stdout);
+      const versionResult = await this.execCommand('yabridgectl --version');
+      const statusResult = await this.execCommand('yabridgectl status');
+      
+      const version = this.parseVersion(versionResult.stdout);
+      const paths = this.parsePaths(statusResult.stdout);
+      
+      return { version, paths };
     } catch (error) {
       throw error;
     }
+  }
+
+  private parseVersion(output: string): string {
+    // "yabridgectl 5.1.1" -> "5.1.1"
+    const parts = output.trim().split(' ');
+    return parts.length >= 2 ? parts[1] : '';
+  }
+
+  private parsePaths(output: string): string[] {
+    const lines = output.split('\n');
+    const paths: string[] = [];
+
+    for (const line of lines) {
+      const trimmed = line.trim();
+      // In yabridgectl 5.x, paths are listed as absolute paths starting with /
+      if (trimmed.startsWith('/')) {
+        // Remove trailing slash if present for consistency, or keep it? 
+        // Let's keep it as returned by yabridgectl
+        paths.push(trimmed);
+      }
+    }
+
+    return paths;
   }
 
   async addPath(path: string): Promise<void> {

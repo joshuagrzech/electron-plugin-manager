@@ -34,26 +34,27 @@ describe('YabridgeService', () => {
 
   describe('getStatus', () => {
     it('should parse yabridgectl status output correctly', async () => {
-      const mockOutput = `
-yabridge 3.8.1
+      const mockVersionOutput = 'yabridgectl 5.1.1';
+      const mockStatusOutput = `
+yabridge path: <auto>
+VST2 location: '/home/jpointer/.vst/yabridge'
 
-/home/user/.vst/yabridge (1 plugin)
-  - 'Plugin A.dll' (VST2)
-
-/home/user/.wine/drive_c/Program Files/Steinberg/VSTPlugins (0 plugins)
+/home/user/.wine/drive_c/Program Files/VSTPlugins/
+/home/user/.vst3/
 `;
-      execStub.yields(null, mockOutput, '');
+      execStub.withArgs('yabridgectl --version').yields(null, mockVersionOutput, '');
+      execStub.withArgs('yabridgectl status').yields(null, mockStatusOutput, '');
       
       const status = await yabridgeService.getStatus();
       
-      assert.strictEqual(status.version, '3.8.1');
+      assert.strictEqual(status.version, '5.1.1');
       assert.strictEqual(status.paths.length, 2);
-      assert.strictEqual(status.paths[0], '/home/user/.vst/yabridge');
-      assert.strictEqual(status.paths[1], '/home/user/.wine/drive_c/Program Files/Steinberg/VSTPlugins');
+      assert.strictEqual(status.paths[0], '/home/user/.wine/drive_c/Program Files/VSTPlugins/');
+      assert.strictEqual(status.paths[1], '/home/user/.vst3/');
     });
 
     it('should handle errors when fetching status', async () => {
-      execStub.yields(new Error('Process failed'), '', 'Error');
+      execStub.withArgs('yabridgectl --version').yields(new Error('Process failed'), '', 'Error');
       
       try {
         await yabridgeService.getStatus();
