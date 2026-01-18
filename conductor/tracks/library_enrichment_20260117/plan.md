@@ -19,13 +19,7 @@
 - [x] Task: Build Annotation Components 629ac92
 - [x] Task: Conductor - User Manual Verification 'Phase 2: Frontend - Detail Drawer & Components' (Protocol in workflow.md) [checkpoint: b64588d]
 
-## Phase 3: Frontend - Tagging System & Integration
-- [~] Task: Implement Hybrid Tagging Component
-    - [ ] Task: Write tests for the Tagging component (input, suggestions, tag removal).
-    - [ ] Task: Implement tagging UI with an input field and suggestion dropdown.
-    - [ ] Task: Integrate with `db:get-tags` for suggestions.
-- [ ] Task: Final Integration & Auto-save Logic
-    - [ ] Task: Write tests for the full annotation update flow (UI -> Store -> IPC -> DB).
-    - [ ] Task: Implement debounced auto-save for notes and immediate save for ratings/favorites/tags.
-    - [ ] Task: Update the main `PluginTable` to display ratings and favorite status badges.
-- [ ] Task: Conductor - User Manual Verification 'Phase 3: Frontend - Tagging System & Integration' (Protocol in workflow.md)
+## Phase 3: Frontend - Tagging System & Integration [checkpoint: 909d324]
+- [x] Task: Implement Hybrid Tagging Component 909d324
+- [x] Task: Final Integration & Auto-save Logic 909d324
+- [x] Task: Conductor - User Manual Verification 'Phase 3: Frontend - Tagging System & Integration' (Protocol in workflow.md) [checkpoint: 909d324]
