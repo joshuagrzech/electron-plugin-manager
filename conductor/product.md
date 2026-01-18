@@ -8,6 +8,7 @@ create a modern electron application for the management of music production plug
 
 ## 2. Core Capabilities
 *   **Automated Library Management:** Intelligent scanning and categorization of audio plugins across standard formats (VST, AU, VST3, CLAP).
+*   **Linux Wine & Yabridge Support:** Integrated management for Windows VST plugins on Linux via `yabridge`, providing a GUI wrapper for path configuration and bridge synchronization.
 *   **Installation Lifecycle:** Tools to manage the installation, updating, and version tracking of plugins, ensuring the studio environment remains stable and up-to-date.
 *   **Comprehensive Organization:** A flexible, "bespoke spreadsheet-like" interface that allows users to organize every aspect of their plugin collection, adapting to their personal workflow.
 

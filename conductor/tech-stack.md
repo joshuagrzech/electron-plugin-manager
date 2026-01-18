@@ -13,3 +13,6 @@
 *   **Electron IPC + SQLite (better-sqlite3):**
     *   **Electron IPC:** For secure communication between the UI (Renderer) and system operations (Main).
     *   **SQLite:** A robust, serverless SQL engine to performantly store and query large datasets of plugins, presets, and tags. `better-sqlite3` is chosen for its synchronous API and speed.
+
+## 5. Linux-Specific Integrations
+*   **Yabridge (yabridgectl):** Used to bridge Windows VST plugins to Linux. The application interacts with `yabridgectl` via shell commands to manage search paths and trigger synchronization.
