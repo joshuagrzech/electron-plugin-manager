@@ -25,3 +25,18 @@ export interface Plugin {
   is_bridged?: boolean;
   tags?: string[];
 }
+
+export interface Preset {
+  id: string;
+  name: string;
+  plugin_id: string;
+  path: string;
+  content?: string;
+  category?: string;
+  rating?: number;
+  notes?: string;
+  author?: string;
+  version?: string;
+  created_at?: string;
+  tags?: string[];
+}

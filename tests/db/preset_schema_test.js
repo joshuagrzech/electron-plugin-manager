@@ -1,4 +1,4 @@
-const { describe, it, before } = require('node:test');
+const { describe, it, before, beforeEach } = require('node:test');
 const assert = require('node:assert');
 const path = require('path');
 const fs = require('fs');
@@ -57,5 +57,74 @@ describe('Preset Database Schema', () => {
     assert.ok(indexNames.includes('idx_presets_name'), 'Index on name should exist');
     assert.ok(indexNames.includes('idx_presets_plugin_id'), 'Index on plugin_id should exist');
     assert.ok(indexNames.includes('idx_presets_category'), 'Index on category should exist');
+  });
+
+  describe('Preset Persistence', () => {
+    const testPlugin = {
+      id: 'plugin-1',
+      name: 'Test Plugin',
+      path: '/path/to/plugin.vst3',
+      format: 'VST3',
+      manufacturer: 'Test Co',
+      version: '1.0.0',
+      is_bridged: 0
+    };
+
+    const testPreset = {
+      id: 'preset-1',
+      name: 'Test Preset',
+      plugin_id: 'plugin-1',
+      path: '/path/to/preset.json',
+      content: '{"key": "val"}',
+      category: 'Lead',
+      rating: 5,
+      notes: 'Cool sound',
+      author: 'Tester',
+      version: '1.0.0'
+    };
+
+    before(() => {
+      // Satisfy foreign key constraint
+      dbManager.upsertPlugin(testPlugin);
+    });
+
+    beforeEach(() => {
+      db.prepare('DELETE FROM presets').run();
+    });
+
+    it('should upsert a preset', () => {
+      dbManager.upsertPreset(testPreset);
+      const presets = dbManager.getAllPresets();
+      assert.strictEqual(presets.length, 1);
+      assert.strictEqual(presets[0].name, 'Test Preset');
+      assert.strictEqual(presets[0].rating, 5);
+    });
+
+    it('should get presets for a specific plugin', () => {
+      dbManager.upsertPreset(testPreset);
+      dbManager.upsertPreset({
+        ...testPreset,
+        id: 'preset-2',
+        name: 'Another Preset',
+        path: '/path/to/another.json'
+      });
+      
+      const presets = dbManager.getPresetsForPlugin('plugin-1');
+      assert.strictEqual(presets.length, 2);
+    });
+
+    it('should update on conflict (path)', () => {
+      dbManager.upsertPreset(testPreset);
+      dbManager.upsertPreset({
+        ...testPreset,
+        name: 'Updated Name',
+        rating: 4
+      });
+      
+      const presets = dbManager.getAllPresets();
+      assert.strictEqual(presets.length, 1);
+      assert.strictEqual(presets[0].name, 'Updated Name');
+      assert.strictEqual(presets[0].rating, 4);
+    });
   });
 });

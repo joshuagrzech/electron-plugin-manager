@@ -244,4 +244,57 @@ export class DatabaseManager {
   public deleteTagGlobal(tagName: string): void {
     this.db.prepare('DELETE FROM tags WHERE name = ?').run(tagName);
   }
+
+  public upsertPreset(preset: Preset): void {
+    const stmt = this.db.prepare(`
+      INSERT INTO presets (id, name, plugin_id, path, content, category, rating, notes, author, version)
+      VALUES (@id, @name, @plugin_id, @path, @content, @category, @rating, @notes, @author, @version)
+      ON CONFLICT(path) DO UPDATE SET
+        name = excluded.name,
+        plugin_id = excluded.plugin_id,
+        content = excluded.content,
+        category = COALESCE(excluded.category, presets.category),
+        rating = COALESCE(excluded.rating, presets.rating),
+        notes = COALESCE(excluded.notes, presets.notes),
+        author = excluded.author,
+        version = excluded.version
+    `);
+    
+    const params = {
+      ...preset,
+      content: preset.content || null,
+      category: preset.category || null,
+      rating: preset.rating !== undefined ? preset.rating : null,
+      notes: preset.notes || null,
+      author: preset.author || null,
+      version: preset.version || null
+    };
+    
+    stmt.run(params);
+  }
+
+  public getPresetsForPlugin(pluginId: string): Preset[] {
+    const stmt = this.db.prepare('SELECT * FROM presets WHERE plugin_id = ? ORDER BY name ASC');
+    const rows = stmt.all(pluginId) as any[];
+    return rows.map(r => this.mapPreset(r));
+  }
+
+  public getAllPresets(): Preset[] {
+    const stmt = this.db.prepare('SELECT * FROM presets ORDER BY name ASC');
+    const rows = stmt.all() as any[];
+    return rows.map(r => this.mapPreset(r));
+  }
+
+  private mapPreset(row: any): Preset {
+    const tags = this.db.prepare(`
+      SELECT t.name FROM tags t
+      JOIN preset_tags pt ON t.id = pt.tag_id
+      WHERE pt.preset_id = ?
+    `).all(row.id) as { name: string }[];
+
+    return {
+      ...row,
+      tags: tags.map(t => t.name)
+    };
+  }
 }
