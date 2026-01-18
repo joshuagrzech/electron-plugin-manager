@@ -1,49 +1,88 @@
-import { useEffect } from 'react'
+import { useEffect, useMemo } from 'react'
 import { Layout } from './components/Layout'
 import { PluginTable } from './components/PluginTable'
+import { DetailDrawer } from './components/DetailDrawer'
 import { usePluginStore } from './store/usePluginStore'
 
-function App(): JSX.Element {
-  const { plugins, loadPlugins, startScan, isScanning } = usePluginStore()
+function App(): React.ReactElement {
+  const { plugins, loadPlugins, selectAndScan, isScanning, selectedPluginId, setSelectedPluginId } = usePluginStore()
 
   useEffect(() => {
     loadPlugins()
   }, [loadPlugins])
 
-  const handleScan = async (): Promise<void> => {
-    // Hardcoded path for MVP or trigger IPC to open dialog
-    // For now, we'll scan the user's VST folder if known, or prompt
-    // Since we can't easily open native dialogs from renderer without more IPC,
-    // We will scan a default common path or ask for input.
-    // Let's just scan a dummy array or a default path for Linux.
-    
-    // In a real app, we'd open a dialog.
-    // For this prototype, I'll pass a common Linux VST path if exists, 
-    // or just trigger it and let the backend handle/fail if path invalid.
-    
-    // Better: Prompt user for path
-    const path = prompt('Enter full path to scan (e.g., /usr/lib/vst3):', '/usr/lib/vst3')
-    if (path) {
-      await startScan([path])
-    }
-  }
+  const selectedPlugin = useMemo(() => 
+    plugins.find(p => p.id === selectedPluginId), 
+  [plugins, selectedPluginId])
 
   return (
     <Layout>
       <div className="h-full flex flex-col">
-        <header className="px-6 py-4 border-b border-gray-800 bg-gray-900/50 flex justify-between items-center backdrop-blur-md">
-          <h2 className="text-lg font-semibold text-white">Library <span className="text-gray-500 text-sm ml-2">({plugins.length} plugins)</span></h2>
+        <header className="px-6 py-4 border-b border-gray-800 bg-gray-900/50 flex justify-between items-center backdrop-blur-md sticky top-0 z-20">
+          <h2 className="text-lg font-semibold text-white tracking-tight">Library <span className="text-gray-500 text-sm ml-2 font-normal">({plugins.length} plugins)</span></h2>
           <button 
-            onClick={handleScan}
+            onClick={selectAndScan}
             disabled={isScanning}
-            className={`px-4 py-2 text-white text-sm font-medium rounded shadow transition-colors ${
-              isScanning ? 'bg-gray-600 cursor-not-allowed' : 'bg-electric-blue hover:bg-blue-600'
+            className={`px-4 py-2 text-white text-sm font-medium rounded-md shadow-sm transition-all duration-200 active:scale-95 ${
+              isScanning ? 'bg-gray-700 cursor-not-allowed opacity-75' : 'bg-electric-blue hover:bg-blue-600 hover:shadow-md'
             }`}
           >
-            {isScanning ? 'Scanning...' : 'Scan Plugins'}
+            {isScanning ? (
+              <span className="flex items-center gap-2">
+                <svg className="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                Scanning...
+              </span>
+            ) : 'Scan Plugins'}
           </button>
         </header>
         <PluginTable plugins={plugins} />
+        
+        <DetailDrawer 
+          isOpen={!!selectedPluginId} 
+          onClose={() => setSelectedPluginId(null)}
+        >
+          {selectedPlugin ? (
+            <div className="space-y-6">
+              <div>
+                <h4 className="text-sm font-medium text-gray-500 uppercase tracking-wider mb-1">Name</h4>
+                <p className="text-xl font-bold text-white">{selectedPlugin.name}</p>
+              </div>
+              
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <h4 className="text-sm font-medium text-gray-500 uppercase tracking-wider mb-1">Format</h4>
+                  <p className="text-gray-300">{selectedPlugin.format}</p>
+                </div>
+                <div>
+                  <h4 className="text-sm font-medium text-gray-500 uppercase tracking-wider mb-1">Version</h4>
+                  <p className="text-gray-300 font-mono text-sm">{selectedPlugin.version || 'N/A'}</p>
+                </div>
+              </div>
+              
+              <div>
+                <h4 className="text-sm font-medium text-gray-500 uppercase tracking-wider mb-1">Manufacturer</h4>
+                <p className="text-gray-300">{selectedPlugin.manufacturer || 'Unknown'}</p>
+              </div>
+
+              <div>
+                <h4 className="text-sm font-medium text-gray-500 uppercase tracking-wider mb-1">Path</h4>
+                <p className="text-gray-400 text-xs font-mono break-all bg-gray-800 p-2 rounded">
+                  {selectedPlugin.path}
+                </p>
+              </div>
+              
+              {/* Placeholders for future annotations */}
+              <div className="pt-4 border-t border-gray-800">
+                <p className="text-gray-500 text-sm italic">Annotation tools coming soon...</p>
+              </div>
+            </div>
+          ) : (
+            <p className="text-gray-500 text-center mt-10">No plugin selected</p>
+          )}
+        </DetailDrawer>
       </div>
     </Layout>
   )
