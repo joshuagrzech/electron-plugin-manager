@@ -92,17 +92,103 @@ app.whenReady().then(() => {
     return dbManager.upsertPreset(preset)
   })
 
-  ipcMain.handle('presets:scan', async (_, pluginId, directories: string[]) => {
-    for (const dir of directories) {
-      const results = await presetService.scanDirectory(dir)
-      for (const result of results) {
-        dbManager.upsertPreset({
-          ...result,
-          id: uuidv4(),
-          plugin_id: pluginId
-        })
+  ipcMain.handle('db:update-preset-annotations', (_, id, updates) => {
+    return dbManager.updatePresetAnnotations(id, updates)
+  })
+
+  ipcMain.handle('db:get-all-preset-tags', () => {
+    return dbManager.getAllPresetTags()
+  })
+
+  ipcMain.handle('db:add-preset-tag', (_, presetId, tagName) => {
+    return dbManager.addPresetTag(presetId, tagName)
+  })
+
+  ipcMain.handle('db:remove-preset-tag', (_, presetId, tagName) => {
+    return dbManager.removePresetTag(presetId, tagName)
+  })
+
+  ipcMain.handle('db:associate-preset-plugin', (_, presetId, pluginId) => {
+    return dbManager.associatePresetWithPlugin(presetId, pluginId)
+  })
+
+  ipcMain.handle('db:disassociate-preset-plugin', (_, presetId, pluginId) => {
+    return dbManager.disassociatePresetWithPlugin(presetId, pluginId)
+  })
+
+  ipcMain.handle('presets:duplicate', async (_, presetId, newExtension) => {
+    const preset = dbManager.getPresetById(presetId)
+    if (!preset) throw new Error('Preset not found')
+
+    const ext = path.extname(preset.path)
+    const newPath = preset.path.replace(new RegExp(`\\${ext}$`), newExtension)
+
+    const fs = require('fs')
+    await fs.promises.copyFile(preset.path, newPath)
+    
+    const metadata = await presetParser.parse(newPath)
+    dbManager.upsertPreset({
+      ...metadata,
+      id: uuidv4(),
+      path: newPath,
+      folder_path: preset.folder_path,
+      plugin_id: preset.associated_plugin_ids[0] || '' // Associate with first known plugin
+    })
+  })
+
+  ipcMain.handle('presets:scan-all', async () => {
+    const plugins = dbManager.getAllPlugins()
+    
+    for (const plugin of plugins) {
+      const paths = [plugin.factory_preset_path, ...(plugin.user_preset_paths || [])].filter(Boolean) as string[]
+      
+      for (const dir of paths) {
+        const results = await presetService.scanDirectory(dir)
+        
+        for (const result of results) {
+          dbManager.upsertPreset({
+            ...result,
+            id: uuidv4(),
+            plugin_id: plugin.id
+          })
+        }
+
+        const currentPaths = results.map(r => r.path)
+        dbManager.deleteOrphanedPresets(plugin.id, dir, currentPaths)
       }
     }
+  })
+
+  ipcMain.handle('presets:create-manual', async (_, pluginId, presetName) => {
+    const plugin = dbManager.getPluginById(pluginId)
+    if (!plugin || !plugin.user_preset_paths || plugin.user_preset_paths.length === 0) {
+      throw new Error('Please configure a User Presets folder first.')
+    }
+
+    const fs = require('fs')
+    const targetDir = plugin.user_preset_paths[0]
+    const fileName = `${presetName}.json`
+    const fullPath = path.join(targetDir, fileName)
+
+    if (fs.existsSync(fullPath)) throw new Error('A preset with this name already exists.')
+
+    await fs.promises.writeFile(fullPath, JSON.stringify({ name: presetName, created_at: new Date().toISOString() }, null, 2))
+
+    dbManager.upsertPreset({
+      id: uuidv4(),
+      name: presetName,
+      plugin_id: pluginId,
+      path: fullPath,
+      folder_path: ''
+    })
+  })
+
+  ipcMain.handle('db:add-plugin-preset-path', (_, pluginId, path, type) => {
+    return dbManager.addPluginPresetPath(pluginId, path, type)
+  })
+
+  ipcMain.handle('db:remove-plugin-preset-path', (_, pluginId, path) => {
+    return dbManager.removePluginPresetPath(pluginId, path)
   })
 
   // Yabridge Handlers

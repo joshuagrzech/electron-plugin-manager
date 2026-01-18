@@ -24,7 +24,7 @@ export interface Plugin {
   is_favorite?: boolean;
   is_bridged?: boolean;
   factory_preset_path?: string;
-  user_preset_path?: string;
+  user_preset_paths?: string[];
   tags?: string[];
 }
 

@@ -7,27 +7,32 @@ This feature introduces a centralized system for managing plugin presets. It goe
 
 ### 2.1 Preset Storage & Data Model
 *   **Database Schema:** 
-    *   New `presets` table linked to the `plugins` table.
-    *   The `plugins` table will be updated to include `factory_preset_path` and `user_preset_path`.
+    *   New `presets` table.
+    *   `plugin_presets` junction table to support **Many-to-Many** relationships between plugins and presets.
+    *   `preset_tags` table for preset-specific taxonomy.
 *   **Metadata Fields:**
-    *   **Identification:** Name, Plugin ID, Category, Parent Folder (relative to root scan path).
-    *   **User Data:** Rating (1-5), Multi-line Notes/Description.
-    *   **Taxonomy:** Tags (shared with the plugin tagging system).
-    *   **Technical:** Author, Plugin Version (at time of creation), File Path (source).
+    *   **Identification:** Name, Category, Parent Folder.
+    *   **User Data:** Rating (1-5), Multi-line Notes/Description, **Favorite** status.
+    *   **Taxonomy:** **Preset-specific Tags** (distinct from plugin tags).
+    *   **Technical:** Author, Plugin Version, File Path (source).
 *   **Content Storage:** Store the raw text/data content of the preset in the database if it is a known text-based format.
 
 ### 2.2 Preset Scanning & Extraction
-*   **Dual Paths:** Support for optional `Factory Library` and `User Library` paths per plugin.
-*   **Universal Indexing:** The scanner will index **all files** found in the target directories, regardless of extension.
-*   **Recursive Hierarchy:** The scan will be fully recursive and preserve the directory structure. Folder names will be stored to allow for hierarchical rendering.
-*   **Selective Analysis:** Metadata extraction will only trigger for known formats (JSON, XML, YAML, Plist). For all other files, the user can manually enter metadata.
+*   **Auto-Association:** Presets found during a plugin-specific scan are automatically associated with that plugin in the `plugin_presets` table.
+*   **Multi-Association:** Users can manually associate a single preset with multiple plugins.
+*   **Manual Creation:** Users can manually create a new preset entry for a plugin. This will create a new file in the plugin's configured User Library and index it in the database.
+*   **Sync Logic (Rescan):** Rescanning a directory will synchronize the database. Removing a file from disk removes the `presets` record and all its associations.
+*   **File Management:**
+    -   **Move to Folder:** Users can move preset files to different subdirectories within their library roots. The system will perform the physical file move and update the database accordingly.
+    -   **Format Duplication:** Users can "convert" a preset by creating a copy with a different file extension. The content is copied as-is, and the new file is automatically indexed.
 
 ### 2.3 User Interface (Integrated & Centralized)
 *   **Detail Drawer Integration:** 
-    *   A "Presets" tab in the Detail Drawer.
-    *   **Accordion View:** Presets are rendered in a nested accordion view based on their folder structure.
-    *   **Location Config:** Inputs to set the Factory and User preset paths for the selected plugin.
-*   **Centralized Preset Browser:** A standalone view providing a cross-plugin "bespoke spreadsheet" for presets.
+    *   Associated presets appear in the "Presets" tab.
+    *   Presets can be rated, favorited, and tagged directly within the list.
+*   **Centralized Preset Browser:** 
+    *   Standalone view providing a cross-plugin browser.
+    *   **Association Manager:** UI to see linked plugins and search/add more plugin associations for a selected preset.
 
 ## 3. Non-Functional Requirements
 *   **Asynchronous Processing:** Scanning and parsing must happen in the background to keep the UI responsive.

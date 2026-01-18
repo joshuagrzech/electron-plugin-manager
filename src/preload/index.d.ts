@@ -17,7 +17,19 @@ interface PluginManagerAPI {
   getPresetsForPlugin: (pluginId: string) => Promise<Preset[]>
   getAllPresets: () => Promise<Preset[]>
   upsertPreset: (preset: Preset) => Promise<void>
+  updatePresetAnnotations: (id: string, updates: Partial<Preset>) => Promise<void>
+  getAllPresetTags: () => Promise<{ id: number; name: string }[]>
+  addPresetTag: (presetId: string, tagName: string) => Promise<void>
+  removePresetTag: (presetId: string, tagName: string) => Promise<void>
+  associatePresetPlugin: (presetId: string, pluginId: string) => Promise<void>
+  disassociatePresetPlugin: (presetId: string, pluginId: string) => Promise<void>
   scanPresets: (pluginId: string, directories: string[]) => Promise<void>
+  scanAllPresets: () => Promise<void>
+  createManualPreset: (pluginId: string, name: string) => Promise<void>
+  movePreset: (presetId: string, targetDir: string, rootPath: string) => Promise<void>
+  duplicatePreset: (presetId: string, newExtension: string) => Promise<void>
+  addPluginPresetPath: (pluginId: string, path: string, type: 'factory' | 'user') => Promise<void>
+  removePluginPresetPath: (pluginId: string, path: string) => Promise<void>
   
   yabridgeCheckInstall: () => Promise<boolean>
   yabridgeGetStatus: () => Promise<YabridgeStatus>

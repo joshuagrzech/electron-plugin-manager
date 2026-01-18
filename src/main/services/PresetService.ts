@@ -45,7 +45,7 @@ export class PresetService {
 
         results.push({ 
           ...metadata, 
-          path: fullPath, 
+          path: path.resolve(fullPath), 
           folder_path: relativeDir 
         });
       }

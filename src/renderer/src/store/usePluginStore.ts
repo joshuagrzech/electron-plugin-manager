@@ -24,6 +24,8 @@ interface PluginState {
   setSettingsOpen: (isOpen: boolean) => void;
   setCurrentView: (view: 'plugins' | 'presets') => void;
   updatePlugin: (id: string, updates: Partial<Plugin>) => Promise<void>;
+  addPresetPath: (pluginId: string, path: string, type: 'factory' | 'user') => Promise<void>;
+  removePresetPath: (pluginId: string, path: string) => Promise<void>;
   loadAllTags: () => Promise<void>;
   loadAllManufacturers: () => Promise<void>;
   addTag: (pluginId: string, tag: string) => Promise<void>;
@@ -151,6 +153,70 @@ export const usePluginStore = create<PluginState>((set, get) => ({
       }
     } catch (error) {
       console.error('Failed to update plugin:', error);
+    }
+  },
+
+  addPresetPath: async (pluginId, path, type) => {
+    try {
+      // 1. Validation
+      const plugin = get().plugins.find(p => p.id === pluginId);
+      if (plugin) {
+        const factoryPath = type === 'factory' ? path : plugin.factory_preset_path;
+        const userPaths = type === 'user' ? [...(plugin.user_preset_paths || []), path] : (plugin.user_preset_paths || []);
+        
+        if (factoryPath) {
+          const isInvalid = userPaths.some(up => 
+            up === factoryPath || up.startsWith(factoryPath + '/') || up.startsWith(factoryPath + '\\')
+          );
+          if (isInvalid) {
+            throw new Error('A user preset folder cannot be the same as, or inside of the factory preset folder');
+          }
+        }
+      }
+
+      // 2. Persist
+      // @ts-ignore
+      await window.api.addPluginPresetPath(pluginId, path, type);
+      
+      // 3. Update local state
+      set(state => ({
+        plugins: state.plugins.map(p => {
+          if (p.id === pluginId) {
+            if (type === 'factory') {
+              return { ...p, factory_preset_path: path };
+            } else {
+              const current = p.user_preset_paths || [];
+              return { ...p, user_preset_paths: current.includes(path) ? current : [...current, path] };
+            }
+          }
+          return p;
+        })
+      }));
+    } catch (error: any) {
+      console.error('Failed to add preset path:', error);
+      throw error;
+    }
+  },
+
+  removePresetPath: async (pluginId, path) => {
+    try {
+      // @ts-ignore
+      await window.api.removePluginPresetPath(pluginId, path);
+      
+      set(state => ({
+        plugins: state.plugins.map(p => {
+          if (p.id === pluginId) {
+            if (p.factory_preset_path === path) {
+              return { ...p, factory_preset_path: undefined };
+            } else {
+              return { ...p, user_preset_paths: (p.user_preset_paths || []).filter(up => up !== path) };
+            }
+          }
+          return p;
+        })
+      }));
+    } catch (error) {
+      console.error('Failed to remove preset path:', error);
     }
   },
 

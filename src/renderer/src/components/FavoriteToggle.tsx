@@ -3,13 +3,19 @@ import React from 'react';
 interface FavoriteToggleProps {
   isFavorite: boolean;
   onToggle: () => void;
+  size?: 'sm' | 'md';
 }
 
-export function FavoriteToggle({ isFavorite, onToggle }: FavoriteToggleProps): React.ReactElement {
+export function FavoriteToggle({ isFavorite, onToggle, size = 'md' }: FavoriteToggleProps): React.ReactElement {
+  const iconSizes = {
+    sm: 'h-4 w-4',
+    md: 'h-6 w-6'
+  };
+
   return (
     <button
       onClick={onToggle}
-      className={`p-2 rounded-full transition-all focus:outline-none ${
+      className={`${size === 'md' ? 'p-2' : 'p-1'} rounded-full transition-all focus:outline-none ${
         isFavorite 
           ? 'text-red-500 bg-red-500/10 hover:bg-red-500/20' 
           : 'text-gray-500 hover:text-gray-300 hover:bg-gray-800'
@@ -18,7 +24,7 @@ export function FavoriteToggle({ isFavorite, onToggle }: FavoriteToggleProps): R
     >
       <svg 
         xmlns="http://www.w3.org/2000/svg" 
-        className="h-6 w-6" 
+        className={iconSizes[size]} 
         fill={isFavorite ? "currentColor" : "none"} 
         viewBox="0 0 24 24" 
         stroke="currentColor"

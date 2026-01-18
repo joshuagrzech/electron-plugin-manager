@@ -67,6 +67,8 @@ export class DatabaseManager {
     this.migrateV4();
     this.migrateV5();
     this.migrateV6();
+    this.migrateV7();
+    this.migrateV8();
   }
 
   private migrateV3(): void {
@@ -96,6 +98,7 @@ export class DatabaseManager {
           name TEXT NOT NULL,
           plugin_id TEXT NOT NULL,
           path TEXT UNIQUE NOT NULL,
+          folder_path TEXT,
           content TEXT,
           category TEXT,
           rating INTEGER CHECK (rating >= 0 AND rating <= 5),
@@ -136,6 +139,43 @@ export class DatabaseManager {
 
     if (!presetsColumnNames.includes('folder_path')) {
       this.db.exec(`ALTER TABLE presets ADD COLUMN folder_path TEXT`);
+    }
+  }
+
+  private migrateV7(): void {
+    const tables = this.db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='plugin_preset_paths'").all();
+    if (tables.length === 0) {
+      this.db.exec(`
+        CREATE TABLE plugin_preset_paths (
+          id TEXT PRIMARY KEY,
+          plugin_id TEXT NOT NULL,
+          path TEXT NOT NULL,
+          type TEXT NOT NULL CHECK (type IN ('factory', 'user')),
+          UNIQUE(plugin_id, path),
+          FOREIGN KEY (plugin_id) REFERENCES plugins(id) ON DELETE CASCADE
+        );
+      `);
+    }
+  }
+
+  private migrateV8(): void {
+    const tables = this.db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='plugin_presets'").all();
+    if (tables.length === 0) {
+      this.db.exec(`
+        CREATE TABLE plugin_presets (
+          plugin_id TEXT NOT NULL,
+          preset_id TEXT NOT NULL,
+          PRIMARY KEY (plugin_id, preset_id),
+          FOREIGN KEY (plugin_id) REFERENCES plugins(id) ON DELETE CASCADE,
+          FOREIGN KEY (preset_id) REFERENCES presets(id) ON DELETE CASCADE
+        );
+      `);
+    }
+
+    const columns = this.db.prepare("PRAGMA table_info(presets)").all() as any[];
+    const columnNames = columns.map(c => c.name);
+    if (!columnNames.includes('is_favorite')) {
+      this.db.exec(`ALTER TABLE presets ADD COLUMN is_favorite INTEGER DEFAULT 0`);
     }
   }
 
@@ -182,13 +222,73 @@ export class DatabaseManager {
         WHERE pt.plugin_id = ?
       `).all(p.id) as { name: string }[];
 
+      const paths = this.db.prepare(`
+        SELECT path, type FROM plugin_preset_paths
+        WHERE plugin_id = ?
+      `).all(p.id) as { path: string, type: string }[];
+
+      const factoryPath = paths.find(pp => pp.type === 'factory')?.path;
+      const userPaths = paths.filter(pp => pp.type === 'user').map(pp => pp.path);
+
       return {
         ...p,
         is_favorite: Boolean(p.is_favorite),
         is_bridged: Boolean(p.is_bridged),
+        factory_preset_path: factoryPath || p.factory_preset_path,
+        user_preset_paths: userPaths.length > 0 ? userPaths : (p.user_preset_path ? [p.user_preset_path] : []),
         tags: tags.map(t => t.name)
       };
     });
+  }
+
+  public getPluginById(id: string): Plugin | null {
+    const stmt = this.db.prepare('SELECT * FROM plugins WHERE id = ?');
+    const p = stmt.get(id) as any;
+    if (!p) return null;
+
+    const tags = this.db.prepare(`
+      SELECT t.name FROM tags t
+      JOIN plugin_tags pt ON t.id = pt.tag_id
+      WHERE pt.plugin_id = ?
+    `).all(p.id) as { name: string }[];
+
+    const paths = this.db.prepare(`
+      SELECT path, type FROM plugin_preset_paths
+      WHERE plugin_id = ?
+    `).all(p.id) as { path: string, type: string }[];
+
+    const factoryPath = paths.find(pp => pp.type === 'factory')?.path;
+    const userPaths = paths.filter(pp => pp.type === 'user').map(pp => pp.path);
+
+    return {
+      ...p,
+      is_favorite: Boolean(p.is_favorite),
+      is_bridged: Boolean(p.is_bridged),
+      factory_preset_path: factoryPath || p.factory_preset_path,
+      user_preset_paths: userPaths.length > 0 ? userPaths : (p.user_preset_path ? [p.user_preset_path] : []),
+      tags: tags.map(t => t.name)
+    };
+  }
+
+  public addPluginPresetPath(pluginId: string, path: string, type: 'factory' | 'user'): void {
+    // If adding a factory path, we might want to replace the existing one 
+    // since the spec says "one optional Factory Library"
+    if (type === 'factory') {
+      this.db.prepare('DELETE FROM plugin_preset_paths WHERE plugin_id = ? AND type = \'factory\'').run(pluginId);
+    }
+
+    const stmt = this.db.prepare(`
+      INSERT INTO plugin_preset_paths (id, plugin_id, path, type)
+      VALUES (?, ?, ?, ?)
+      ON CONFLICT(plugin_id, path) DO UPDATE SET type = excluded.type
+    `);
+    // Note: uuidv4() will be imported in index.ts and passed or we use randomUUID from crypto here
+    const { v4: uuidv4 } = require('uuid');
+    stmt.run(uuidv4(), pluginId, path, type);
+  }
+
+  public removePluginPresetPath(pluginId: string, path: string): void {
+    this.db.prepare('DELETE FROM plugin_preset_paths WHERE plugin_id = ? AND path = ?').run(pluginId, path);
   }
 
   public updatePluginAnnotations(id: string, updates: { rating?: number, notes?: string, is_favorite?: boolean, manufacturer?: string, category?: string, factory_preset_path?: string, user_preset_path?: string }): void {
@@ -277,10 +377,26 @@ export class DatabaseManager {
     this.db.prepare('DELETE FROM tags WHERE name = ?').run(tagName);
   }
 
+  // Preset Tags
+  public getAllPresetTags(): { id: number, name: string }[] {
+    return this.db.prepare('SELECT DISTINCT t.* FROM tags t JOIN preset_tags pt ON t.id = pt.tag_id ORDER BY t.name ASC').all() as { id: number, name: string }[];
+  }
+
+  public addPresetTag(presetId: string, tagName: string): void {
+    const tagId = this.addTag(tagName);
+    this.db.prepare('INSERT OR IGNORE INTO preset_tags (preset_id, tag_id) VALUES (?, ?)').run(presetId, tagId);
+  }
+
+  public removePresetTag(presetId: string, tagName: string): void {
+    const tag = this.db.prepare('SELECT id FROM tags WHERE name = ?').get(tagName) as { id: number } | undefined;
+    if (!tag) return;
+    this.db.prepare('DELETE FROM preset_tags WHERE preset_id = ? AND tag_id = ?').run(presetId, tag.id);
+  }
+
   public upsertPreset(preset: Preset): void {
     const stmt = this.db.prepare(`
-      INSERT INTO presets (id, name, plugin_id, path, folder_path, content, category, rating, notes, author, version)
-      VALUES (@id, @name, @plugin_id, @path, @folder_path, @content, @category, @rating, @notes, @author, @version)
+      INSERT INTO presets (id, name, plugin_id, path, folder_path, content, category, rating, notes, author, version, is_favorite)
+      VALUES (@id, @name, @plugin_id, @path, @folder_path, @content, @category, @rating, @notes, @author, @version, @is_favorite)
       ON CONFLICT(path) DO UPDATE SET
         name = excluded.name,
         plugin_id = excluded.plugin_id,
@@ -290,7 +406,8 @@ export class DatabaseManager {
         rating = COALESCE(excluded.rating, presets.rating),
         notes = COALESCE(excluded.notes, presets.notes),
         author = excluded.author,
-        version = excluded.version
+        version = excluded.version,
+        is_favorite = COALESCE(excluded.is_favorite, presets.is_favorite)
     `);
     
     const params = {
@@ -301,22 +418,108 @@ export class DatabaseManager {
       rating: preset.rating !== undefined ? preset.rating : null,
       notes: preset.notes || null,
       author: preset.author || null,
-      version: preset.version || null
+      version: preset.version || null,
+      is_favorite: preset.is_favorite ? 1 : 0
     };
     
     stmt.run(params);
+
+    // Auto-associate with the plugin_id provided in the preset metadata
+    if (preset.plugin_id) {
+      this.associatePresetWithPlugin(preset.id, preset.plugin_id);
+    }
+  }
+
+  public updatePresetAnnotations(id: string, updates: { rating?: number, notes?: string, is_favorite?: boolean, category?: string }): void {
+    const fields: string[] = [];
+    const params: any = { id };
+
+    if (updates.rating !== undefined) {
+      fields.push('rating = @rating');
+      params.rating = updates.rating;
+    }
+    if (updates.notes !== undefined) {
+      fields.push('notes = @notes');
+      params.notes = updates.notes;
+    }
+    if (updates.is_favorite !== undefined) {
+      fields.push('is_favorite = @is_favorite');
+      params.is_favorite = updates.is_favorite ? 1 : 0;
+    }
+    if (updates.category !== undefined) {
+      fields.push('category = @category');
+      params.category = updates.category;
+    }
+
+    if (fields.length === 0) return;
+
+    const sql = `UPDATE presets SET ${fields.join(', ')} WHERE id = @id`;
+    this.db.prepare(sql).run(params);
+  }
+
+  public updatePresetPath(id: string, newPath: string, newFolderPath: string): void {
+    const stmt = this.db.prepare('UPDATE presets SET path = ?, folder_path = ? WHERE id = ?');
+    stmt.run(newPath, newFolderPath, id);
+  }
+
+  public associatePresetWithPlugin(presetId: string, pluginId: string): void {
+    this.db.prepare('INSERT OR IGNORE INTO plugin_presets (preset_id, plugin_id) VALUES (?, ?)').run(presetId, pluginId);
+  }
+
+  public disassociatePresetWithPlugin(presetId: string, pluginId: string): void {
+    this.db.prepare('DELETE FROM plugin_presets WHERE preset_id = ? AND plugin_id = ?').run(presetId, pluginId);
   }
 
   public getPresetsForPlugin(pluginId: string): Preset[] {
-    const stmt = this.db.prepare('SELECT * FROM presets WHERE plugin_id = ? ORDER BY name ASC');
+    const stmt = this.db.prepare(`
+      SELECT p.* FROM presets p
+      JOIN plugin_presets pp ON p.id = pp.preset_id
+      WHERE pp.plugin_id = ?
+      ORDER BY p.name ASC
+    `);
     const rows = stmt.all(pluginId) as any[];
     return rows.map(r => this.mapPreset(r));
   }
 
-  public getAllPresets(): Preset[] {
+  public getPresetById(id: string): (Preset & { associated_plugin_ids: string[] }) | null {
+    const row = this.db.prepare('SELECT * FROM presets WHERE id = ?').get(id) as any;
+    if (!row) return null;
+    
+    const associated = this.db.prepare('SELECT plugin_id FROM plugin_presets WHERE preset_id = ?').all(row.id) as { plugin_id: string }[];
+    return {
+      ...this.mapPreset(row),
+      associated_plugin_ids: associated.map(a => a.plugin_id)
+    };
+  }
+
+  public getAllPresets(): (Preset & { associated_plugin_ids: string[] })[] {
     const stmt = this.db.prepare('SELECT * FROM presets ORDER BY name ASC');
     const rows = stmt.all() as any[];
-    return rows.map(r => this.mapPreset(r));
+    return rows.map(r => {
+      const associated = this.db.prepare('SELECT plugin_id FROM plugin_presets WHERE preset_id = ?').all(r.id) as { plugin_id: string }[];
+      return {
+        ...this.mapPreset(r),
+        associated_plugin_ids: associated.map(a => a.plugin_id)
+      };
+    });
+  }
+
+  public deleteOrphanedPresets(pluginId: string, rootPath: string, currentPaths: string[]): void {
+    const rows = this.db.prepare('SELECT id, path FROM presets WHERE plugin_id = ?').all(pluginId) as { id: string, path: string }[];
+    
+    const rootPathNormalized = path.normalize(rootPath);
+    const toDelete = rows.filter(r => {
+      const normalizedPath = path.normalize(r.path);
+      return normalizedPath.startsWith(rootPathNormalized) && !currentPaths.includes(r.path);
+    });
+    
+    if (toDelete.length > 0) {
+      const deleteStmt = this.db.prepare('DELETE FROM presets WHERE id = ?');
+      const deleteMany = this.db.transaction((ids) => {
+        for (const id of ids) deleteStmt.run(id);
+      });
+      deleteMany(toDelete.map(r => r.id));
+    }
   }
 
   private mapPreset(row: any): Preset {
@@ -328,6 +531,7 @@ export class DatabaseManager {
 
     return {
       ...row,
+      is_favorite: Boolean(row.is_favorite),
       tags: tags.map(t => t.name)
     };
   }
