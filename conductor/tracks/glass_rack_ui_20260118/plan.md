@@ -1,0 +1,56 @@
+# Implementation Plan - Glass Rack UI Migration
+
+## Phase 1: Foundation & Design Tokens
+Establish the base theme, typography, and component library foundation.
+
+- [ ] Task: Update Tailwind Configuration
+    - [ ] Update `tailwind.config.js` with `slate-950`, `cyan-400` accents, and shadcn/ui variables.
+    - [ ] Configure Inter typography as the default font.
+- [ ] Task: Initialize shadcn/ui & Radix UI
+    - [ ] Install necessary dependencies (`shadcn/ui` CLI, `radix-ui` primitives).
+    - [ ] Set up the `components/ui` directory and base primitives (Button, Input, Dialog, etc.).
+- [ ] Task: Set up Framer Motion & cmdk
+    - [ ] Install `framer-motion` and `cmdk`.
+    - [ ] Create a basic Command Palette component shell.
+- [ ] Task: Conductor - User Manual Verification 'Phase 1: Foundation & Design Tokens' (Protocol in workflow.md)
+
+## Phase 2: Core Layout & Navigation Redesign
+Refactor the main shell of the application to the "Glass Rack" aesthetic.
+
+- [ ] Task: Redesign Main Layout Shell
+    - [ ] Update `Layout.tsx` with glass morphism (backdrop blur, border transparency).
+    - [ ] Implement global focus indicators (3px `cyan-400` rings).
+- [ ] Task: Redesign Sidebar Component
+    - [ ] Apply glass aesthetic and updated typography.
+    - [ ] Add mode-switching placeholders and improve hover/active states with Framer Motion.
+- [ ] Task: Implement Command Palette (v1)
+    - [ ] Wire up `cmdk` to existing search functionality.
+    - [ ] Support navigation to different sections (Plugins, Presets, Settings).
+- [ ] Task: Conductor - User Manual Verification 'Phase 2: Core Layout & Navigation Redesign' (Protocol in workflow.md)
+
+## Phase 3: Plugin Discovery & Detail View Redesign
+Migrate the primary plugin management interface.
+
+- [ ] Task: Redesign Plugin Table/Grid
+    - [ ] Implement "Plugin Card" concept with blurred logo backgrounds and tag pills.
+    - [ ] Add hover glow effects and spring animations using Framer Motion.
+- [ ] Task: Redesign Detail Panel
+    - [ ] Implement slide-in animation with Framer Motion.
+    - [ ] Update typography and spacing to match the new system.
+- [ ] Task: Implement Toast Notifications
+    - [ ] Replace any alert/console logs with Radix Toast notifications.
+- [ ] Task: Conductor - User Manual Verification 'Phase 3: Plugin Discovery & Detail View Redesign' (Protocol in workflow.md)
+
+## Phase 4: Secondary Views & Settings Redesign
+Migrate presets and configuration views.
+
+- [ ] Task: Redesign Preset Browser
+    - [ ] Update the preset list/table to match the new visual style.
+    - [ ] Apply glass morphism to the preset accordion.
+- [ ] Task: Redesign Settings & Yabridge Modals
+    - [ ] Refactor `SettingsModal` and `YabridgeSettings` using Radix Dialog and Accordion.
+    - [ ] Ensure consistent spacing and "Glass Rack" styling.
+- [ ] Task: Final Polish & Keyboard Navigation Audit
+    - [ ] Perform a full sweep to ensure all components support keyboard navigation (Tab/Arrows).
+    - [ ] Finalize animations and transitions for consistent "premium" feel.
+- [ ] Task: Conductor - User Manual Verification 'Phase 4: Secondary Views & Settings Redesign' (Protocol in workflow.md)
