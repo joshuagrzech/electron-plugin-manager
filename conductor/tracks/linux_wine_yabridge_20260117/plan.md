@@ -24,9 +24,9 @@ This phase implements the user interface components for managing Wine paths and 
 - [x] Task: Implement Filtering Logic [7bd529e]
 - [x] Task: Conductor - User Manual Verification 'UI Implementation' (Protocol in workflow.md) [checkpoint: eda9566]
 
-## Phase 4: Integration & Polish
+## Phase 4: Integration & Polish [checkpoint: 0acd854]
 This phase ensures the feature works end-to-end and handles edge cases gracefully.
 
 - [x] Task: Platform Guarding [effb34a]
 - [x] Task: Error Handling & Empty States
-- [~] Task: Conductor - User Manual Verification 'Integration & Polish' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Integration & Polish' (Protocol in workflow.md) [checkpoint: 0acd854]
