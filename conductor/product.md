@@ -15,4 +15,4 @@ create a modern electron application for the management of music production plug
 ## 3. Workflow Support features
 *   **Contextual Notes & Ratings:** Ability to attach personal notes (e.g., "Good for warm bass") and ratings to plugins, aiding in selection during production.
 *   **Advanced Metadata & Discovery:** Multi-dimensional organization through a hybrid tagging system, editable manufacturer details, and base category classifications (Instrument, Effect, etc.), with comprehensive sidebar filtering.
-*   **Universal Preset Management:** A centralized system to store, organize, and retrieve presets across different plugins, decoupling preset management from individual plugin interfaces.
+*   **Universal Preset Management:** A centralized system to store, organize, and retrieve presets. Includes automated metadata extraction from text-based formats, hierarchical file management, and cross-plugin associations. Presets can be annotated with their own ratings, tags, and favorites.
