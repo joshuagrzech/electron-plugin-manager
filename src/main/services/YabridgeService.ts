@@ -37,6 +37,10 @@ export class YabridgeService {
     await this.execCommand(`yabridgectl rm '${safePath}'`);
   }
 
+  async sync(): Promise<{ stdout: string; stderr: string }> {
+    return this.execCommand('yabridgectl sync');
+  }
+
   private validatePath(path: string): void {
     if (!path || path.trim() === '') {
       throw new Error('Invalid path: Path cannot be empty');

@@ -88,4 +88,23 @@ yabridge 3.8.1
       assert.ok(execStub.calledWith("yabridgectl rm '/home/user/vst'"));
     });
   });
+
+  describe('sync', () => {
+    it('should execute yabridgectl sync and return output', async () => {
+      execStub.yields(null, 'Sync complete', '');
+      const result = await yabridgeService.sync();
+      assert.ok(execStub.calledWith('yabridgectl sync'));
+      assert.strictEqual(result.stdout, 'Sync complete');
+    });
+
+    it('should throw error if sync fails', async () => {
+      execStub.yields(new Error('Sync failed'), '', 'Error');
+      try {
+        await yabridgeService.sync();
+        assert.fail('Should have thrown error');
+      } catch (error) {
+        assert.ok(error);
+      }
+    });
+  });
 });
