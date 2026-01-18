@@ -17,7 +17,8 @@ function App(): React.ReactElement {
     selectedPluginId, 
     setSelectedPluginId,
     filter,
-    setFilter
+    setFilter,
+    updatePlugin
   } = usePluginStore()
 
   useEffect(() => {
@@ -87,7 +88,7 @@ function App(): React.ReactElement {
                 </div>
                 <FavoriteToggle 
                   isFavorite={!!selectedPlugin.is_favorite} 
-                  onToggle={() => console.log('Toggle Favorite', selectedPlugin.id)} 
+                  onToggle={() => updatePlugin(selectedPlugin.id, { is_favorite: !selectedPlugin.is_favorite })} 
                 />
               </div>
               
@@ -96,7 +97,7 @@ function App(): React.ReactElement {
                 <h4 className="text-sm font-medium text-gray-500 uppercase tracking-wider mb-2">Rating</h4>
                 <StarRating 
                   rating={selectedPlugin.rating || 0} 
-                  onChange={(r) => console.log('Set Rating', r)} 
+                  onChange={(r) => updatePlugin(selectedPlugin.id, { rating: r })} 
                 />
               </div>
 
@@ -121,7 +122,7 @@ function App(): React.ReactElement {
                 <h4 className="text-sm font-medium text-gray-500 uppercase tracking-wider mb-2">Notes</h4>
                 <NoteEditor 
                   value={selectedPlugin.notes || ''} 
-                  onChange={(val) => console.log('Notes changed', val)} 
+                  onChange={(val) => updatePlugin(selectedPlugin.id, { notes: val })} 
                 />
               </div>
 

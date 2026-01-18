@@ -13,6 +13,7 @@ interface PluginState {
   setSelectedPluginId: (id: string | null) => void;
   setFilter: (filter: 'all' | 'native' | 'bridged') => void;
   setSettingsOpen: (isOpen: boolean) => void;
+  updatePlugin: (id: string, updates: Partial<Plugin>) => Promise<void>;
 }
 
 export const usePluginStore = create<PluginState>((set, get) => ({
@@ -29,6 +30,21 @@ export const usePluginStore = create<PluginState>((set, get) => ({
       set({ plugins });
     } catch (error) {
       console.error('Failed to load plugins:', error);
+    }
+  },
+
+  updatePlugin: async (id, updates) => {
+    try {
+      // 1. Update backend
+      // @ts-ignore
+      await window.api.updatePluginAnnotations(id, updates);
+
+      // 2. Update local state optimistically
+      set((state) => ({
+        plugins: state.plugins.map((p) => (p.id === id ? { ...p, ...updates } : p))
+      }));
+    } catch (error) {
+      console.error('Failed to update plugin:', error);
     }
   },
 
