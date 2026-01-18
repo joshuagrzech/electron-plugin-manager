@@ -16,13 +16,13 @@ This phase updates the frontend store to handle the new data structures for brid
 - [x] Task: Enhance Plugin Data Model [updated]
 - [x] Task: Conductor - User Manual Verification 'State & Data Model' (Protocol in workflow.md) [checkpoint: fa459a0]
 
-## Phase 3: UI Implementation (Renderer)
+## Phase 3: UI Implementation (Renderer) [checkpoint: eda9566]
 This phase implements the user interface components for managing Wine paths and viewing bridged plugins.
 
 - [x] Task: Create `YabridgeSettings` Component [17196fb]
 - [x] Task: Update `PluginTable` for Bridged Plugins [05d42a5]
 - [x] Task: Implement Filtering Logic [7bd529e]
-- [~] Task: Conductor - User Manual Verification 'UI Implementation' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'UI Implementation' (Protocol in workflow.md) [checkpoint: eda9566]
 
 ## Phase 4: Integration & Polish
 This phase ensures the feature works end-to-end and handles edge cases gracefully.
