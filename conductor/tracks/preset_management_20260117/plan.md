@@ -9,17 +9,15 @@ This phase establishes the foundation for preset storage and the scanning engine
 - [x] Task: Register IPC Handlers for Presets [c393ad3]
 - [x] Task: Conductor - User Manual Verification 'Database & Backend Services' (Protocol in workflow.md) [checkpoint: 179529e]
 
-## Phase 2: Preset Store & Integration (Frontend)
-This phase connects the backend to the UI and updates the application state.
-
+## Phase 2: Preset Store & Integration (Frontend) [checkpoint: 99b5377]
 - [x] Task: Create `usePresetStore` [bf93e86]
 - [x] Task: Update Sidebar Navigation [91289b5]
-- [~] Task: Conductor - User Manual Verification 'Preset Store & Integration' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Preset Store & Integration' (Protocol in workflow.md) [checkpoint: 99b5377]
 
 ## Phase 3: UI Implementation
 This phase builds the interactive components for managing presets.
 
-- [ ] Task: Implement Presets Tab in Detail Drawer
+- [~] Task: Implement Presets Tab in Detail Drawer
     - [ ] Update `DetailDrawer` to include a tabbed interface (Info / Presets).
     - [ ] Create `PresetList` component for the drawer.
 - [ ] Task: Build Centralized Preset Browser
