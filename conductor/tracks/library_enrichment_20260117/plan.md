@@ -30,13 +30,7 @@
 - [x] Task: Implement Category Selection 7c888e1
 - [x] Task: Conductor - User Manual Verification 'Phase 4: Manufacturer & Category Support' (Protocol in workflow.md) [checkpoint: 7c888e1]
 
-## Phase 5: Tag Filtering & Advanced UI
-This phase focuses on the discovery and filtering of plugins using the enrichment data.
-
-- [ ] Task: Implement Sidebar Tag Cloud/List
-    - [ ] Task: Create a list of all unique tags in the Sidebar.
-    - [ ] Task: Implement multi-select logic for tags in the store.
-- [ ] Task: Implement Tag Filtering Logic
-    - [ ] Task: Update `usePluginStore` to filter plugins based on selected tags.
-    - [ ] Task: Update `PluginTable` to show tags for each plugin (optional/collapsed).
-- [ ] Task: Conductor - User Manual Verification 'Phase 5: Tag Filtering & Advanced UI' (Protocol in workflow.md)
+## Phase 5: Tag Filtering & Advanced UI [checkpoint: ac1f2c7]
+- [x] Task: Implement Sidebar Tag Cloud/List ac1f2c7
+- [x] Task: Implement Tag Filtering Logic ac1f2c7
+- [x] Task: Conductor - User Manual Verification 'Phase 5: Tag Filtering & Advanced UI' (Protocol in workflow.md) [checkpoint: ac1f2c7]
