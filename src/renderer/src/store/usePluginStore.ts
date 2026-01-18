@@ -11,6 +11,7 @@ interface PluginState {
   allManufacturers: string[];
   selectedTags: string[];
   selectedCategories: string[];
+  currentView: 'plugins' | 'presets';
   loadPlugins: () => Promise<void>;
   startScan: (directories: string[]) => Promise<void>;
   selectAndScan: () => Promise<void>;
@@ -21,6 +22,7 @@ interface PluginState {
   toggleCategoryFilter: (category: string) => void;
   clearCategoryFilters: () => void;
   setSettingsOpen: (isOpen: boolean) => void;
+  setCurrentView: (view: 'plugins' | 'presets') => void;
   updatePlugin: (id: string, updates: Partial<Plugin>) => Promise<void>;
   loadAllTags: () => Promise<void>;
   loadAllManufacturers: () => Promise<void>;
@@ -39,6 +41,7 @@ export const usePluginStore = create<PluginState>((set, get) => ({
   allManufacturers: [],
   selectedTags: [],
   selectedCategories: [],
+  currentView: 'plugins',
 
   loadPlugins: async () => {
     try {
@@ -212,5 +215,9 @@ export const usePluginStore = create<PluginState>((set, get) => ({
 
   setSettingsOpen: (isOpen) => {
     set({ isSettingsOpen: isOpen });
+  },
+
+  setCurrentView: (view) => {
+    set({ currentView: view });
   }
 }));
