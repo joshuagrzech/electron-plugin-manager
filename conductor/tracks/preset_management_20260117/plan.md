@@ -1,16 +1,13 @@
 # Implementation Plan - Universal Preset Management
 
-## Phase 1: Database & Backend Services
+## Phase 1: Database & Backend Services [checkpoint: 179529e]
 This phase establishes the foundation for preset storage and the scanning engine.
 
 - [x] Task: Update Database Schema for Presets [c7e52ca]
 - [x] Task: Scaffold `PresetService` and `PresetParser` [695c073]
-    - [ ] Create `src/main/services/PresetService.ts` for directory crawling.
-    - [ ] Implement `PresetParser` logic to detect and parse text-based formats (XML, JSON, YAML).
-    - [ ] Write unit tests for parsing sample preset files.
 - [x] Task: Implement Preset Persistence Logic [c1f85c4]
 - [x] Task: Register IPC Handlers for Presets [c393ad3]
-- [~] Task: Conductor - User Manual Verification 'Database & Backend Services' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Database & Backend Services' (Protocol in workflow.md) [checkpoint: 179529e]
 
 ## Phase 2: Preset Store & Integration (Frontend)
 This phase connects the backend to the UI and updates the application state.
