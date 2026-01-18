@@ -3,6 +3,7 @@ import { electronAPI } from '@electron-toolkit/preload'
 
 // Custom APIs for renderer
 const api = {
+  platform: process.platform,
   getPlugins: (): Promise<any[]> => ipcRenderer.invoke('db:get-plugins'),
   startScan: (directories: string[]): Promise<void> => ipcRenderer.invoke('scanner:start', directories),
   selectDirectory: (): Promise<string[] | null> => ipcRenderer.invoke('dialog:openDirectory'),

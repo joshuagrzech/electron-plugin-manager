@@ -3,6 +3,7 @@ import { usePluginStore } from '../store/usePluginStore';
 
 export function Sidebar(): React.ReactElement {
   const { setSettingsOpen } = usePluginStore();
+  const isLinux = window.api.platform === 'linux';
 
   return (
     <aside className="w-20 bg-gray-900 border-r border-gray-800 flex flex-col items-center py-6 z-20 shadow-xl">
@@ -18,6 +19,7 @@ export function Sidebar(): React.ReactElement {
           <span className="absolute left-16 bg-gray-800 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap border border-gray-700 pointer-events-none">Library</span>
         </button>
         
+        {isLinux && (
         <button 
           onClick={() => setSettingsOpen(true)}
           className="p-3 rounded-lg text-gray-500 hover:text-gray-300 hover:bg-gray-800/50 transition-all group relative"
@@ -28,6 +30,7 @@ export function Sidebar(): React.ReactElement {
           </svg>
           <span className="absolute left-16 bg-gray-800 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap border border-gray-700 pointer-events-none">Settings</span>
         </button>
+        )}
       </nav>
       
       <div className="mb-4">

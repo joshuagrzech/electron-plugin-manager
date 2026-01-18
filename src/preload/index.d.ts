@@ -2,6 +2,7 @@ import { ElectronAPI } from '@electron-toolkit/preload'
 import { Plugin, YabridgeStatus } from '../shared/types'
 
 interface PluginManagerAPI {
+  platform: string
   getPlugins: () => Promise<Plugin[]>
   startScan: (directories: string[]) => Promise<void>
   selectDirectory: () => Promise<string[] | null>
