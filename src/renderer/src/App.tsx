@@ -27,7 +27,10 @@ function App(): React.ReactElement {
     addTag,
     removeTag,
     allManufacturers,
-    loadAllManufacturers
+    loadAllManufacturers,
+    selectedTags,
+    toggleTagFilter,
+    clearTagFilters
   } = usePluginStore()
 
   useEffect(() => {
@@ -37,11 +40,21 @@ function App(): React.ReactElement {
   }, [loadPlugins, loadAllTags, loadAllManufacturers])
 
   const filteredPlugins = useMemo(() => {
-    if (filter === 'all') return plugins;
-    if (filter === 'bridged') return plugins.filter(p => p.is_bridged);
-    if (filter === 'native') return plugins.filter(p => !p.is_bridged);
-    return plugins;
-  }, [plugins, filter]);
+    let result = plugins;
+
+    // 1. Platform/Bridge filter
+    if (filter === 'bridged') result = result.filter(p => p.is_bridged);
+    else if (filter === 'native') result = result.filter(p => !p.is_bridged);
+
+    // 2. Tag filter (AND logic)
+    if (selectedTags.length > 0) {
+      result = result.filter(p => 
+        selectedTags.every(tag => p.tags?.includes(tag))
+      );
+    }
+
+    return result;
+  }, [plugins, filter, selectedTags]);
 
   const selectedPlugin = useMemo(() => 
     plugins.find(p => p.id === selectedPluginId), 

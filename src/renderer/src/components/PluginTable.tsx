@@ -18,7 +18,9 @@ export function PluginTable({ plugins }: PluginTableProps): React.ReactElement {
               <th scope="col" className="w-10 px-4 py-3 bg-gray-800 text-left"></th>
               <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider bg-gray-800">Name</th>
               <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider bg-gray-800">Rating</th>
+              <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider bg-gray-800">Category</th>
               <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider bg-gray-800">Format</th>
+              <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider bg-gray-800">Tags</th>
               <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider bg-gray-800">Manufacturer</th>
               <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider bg-gray-800">Version</th>
             </tr>
@@ -26,7 +28,7 @@ export function PluginTable({ plugins }: PluginTableProps): React.ReactElement {
           <tbody className="bg-gray-900 divide-y divide-gray-800">
             {plugins.length === 0 ? (
               <tr>
-                <td colSpan={6} className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 italic text-center">
+                <td colSpan={8} className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 italic text-center">
                   No plugins found. Click 'Scan Plugins' to start.
                 </td>
               </tr>
@@ -60,6 +62,11 @@ export function PluginTable({ plugins }: PluginTableProps): React.ReactElement {
                       <span className="opacity-20">{'★'.repeat(5 - (plugin.rating || 0))}</span>
                     </span>
                   </td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
+                    <span className="px-2 py-0.5 bg-gray-800 border border-gray-700 rounded text-xs text-gray-300">
+                      {plugin.category || 'Unknown'}
+                    </span>
+                  </td>
                   <td className="px-6 py-4 whitespace-nowrap">
                     <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
                       ${plugin.format === 'VST3' ? 'bg-blue-900 text-blue-200' : 
@@ -67,6 +74,18 @@ export function PluginTable({ plugins }: PluginTableProps): React.ReactElement {
                         'bg-gray-700 text-gray-200'}`}>
                       {plugin.format}
                     </span>
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <div className="flex gap-1 max-w-[150px] overflow-hidden">
+                      {(plugin.tags || []).slice(0, 2).map(tag => (
+                        <span key={tag} className="px-1.5 py-0.5 bg-blue-900/20 text-blue-400 border border-blue-800/30 rounded text-[10px] whitespace-nowrap">
+                          {tag}
+                        </span>
+                      ))}
+                      {(plugin.tags || []).length > 2 && (
+                        <span className="text-[10px] text-gray-600">+{(plugin.tags || []).length - 2}</span>
+                      )}
+                    </div>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-400">{plugin.manufacturer || '-'}</td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-400 font-mono">{plugin.version || '-'}</td>

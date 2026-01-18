@@ -9,11 +9,14 @@ interface PluginState {
   isSettingsOpen: boolean;
   allTags: string[];
   allManufacturers: string[];
+  selectedTags: string[];
   loadPlugins: () => Promise<void>;
   startScan: (directories: string[]) => Promise<void>;
   selectAndScan: () => Promise<void>;
   setSelectedPluginId: (id: string | null) => void;
   setFilter: (filter: 'all' | 'native' | 'bridged') => void;
+  toggleTagFilter: (tag: string) => void;
+  clearTagFilters: () => void;
   setSettingsOpen: (isOpen: boolean) => void;
   updatePlugin: (id: string, updates: Partial<Plugin>) => Promise<void>;
   loadAllTags: () => Promise<void>;
@@ -30,6 +33,7 @@ export const usePluginStore = create<PluginState>((set, get) => ({
   isSettingsOpen: false,
   allTags: [],
   allManufacturers: [],
+  selectedTags: [],
 
   loadPlugins: async () => {
     try {
@@ -156,6 +160,18 @@ export const usePluginStore = create<PluginState>((set, get) => ({
 
   setFilter: (filter) => {
     set({ filter });
+  },
+
+  toggleTagFilter: (tag) => {
+    set((state) => ({
+      selectedTags: state.selectedTags.includes(tag)
+        ? state.selectedTags.filter((t) => t !== tag)
+        : [...state.selectedTags, tag]
+    }));
+  },
+
+  clearTagFilters: () => {
+    set({ selectedTags: [] });
   },
 
   setSettingsOpen: (isOpen) => {
