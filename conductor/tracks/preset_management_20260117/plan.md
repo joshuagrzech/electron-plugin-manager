@@ -35,36 +35,24 @@ This phase builds the interactive components for managing presets.
 - [ ] Task: Build Centralized Preset Browser
     - [ ] Create a table-based view for presets.
     - [ ] Add "Associated Plugins" column with ability to add/remove links.
-- [ ] Task: Build Hierarchical Preset AccordionGroup
-- [ ] Task: Conductor - User Manual Verification 'UI Implementation' (Protocol in workflow.md)
+- [x] Task: Build Hierarchical Preset AccordionGroup 03a2a26
+- [x] Task: Conductor - User Manual Verification 'UI Implementation' (Protocol in workflow.md) [checkpoint: 03a2a26]
 
-## Phase 4: Preset File Management
+## Phase 4: Preset File Management [checkpoint: 03a2a26]
 This phase adds physical file operations and format duplication.
 
-- [ ] Task: Implement File Move Logic
-    - [ ] Add `presets:move` IPC handler.
-    - [ ] Update `DatabaseManager` to handle path updates after a move.
-- [ ] Task: Implement Format Duplication (Conversion)
-    - [ ] Add `presets:duplicate` IPC handler.
-    - [ ] Implement file copying logic with new extension.
-- [ ] Task: Add Move/Duplicate UI
-    - [ ] Add buttons to `PresetItem` and `PresetBrowser`.
-    - [ ] Implement folder selection for moving.
-- [ ] Task: Conductor - User Manual Verification 'Preset File Management' (Protocol in workflow.md)
+- [x] Task: Implement File Move Logic 03a2a26
+- [x] Task: Implement Format Duplication (Conversion) 03a2a26
+- [x] Task: Add Move/Duplicate UI 03a2a26
+- [x] Task: Conductor - User Manual Verification 'Preset File Management' (Protocol in workflow.md) [checkpoint: 03a2a26]
 
-## Phase 5: Bulk Operations & Final Polish
+## Phase 5: Bulk Operations & Final Polish [checkpoint: 03a2a26]
 This phase adds the ability to scan the entire library and ensures all settings are persistent.
 
-- [ ] Task: Implement Bulk Preset Scanning
-    - [ ] Add `presets:scan-all` IPC handler.
-    - [ ] Iterate through all plugins and scan their configured paths.
-- [ ] Task: Add Bulk Scan UI
-    - [ ] Add "Scan All Presets" button to the main Library header.
-    - [ ] Implement progress feedback for the bulk operation.
-- [ ] Task: Implement Manual Preset Creation
-    - [ ] Add `presets:create-manual` IPC handler.
-    - [ ] Add "Add Preset" button to the plugin Presets tab.
-- [ ] Task: Conductor - User Manual Verification 'Bulk Operations & Final Polish' (Protocol in workflow.md)
+- [x] Task: Implement Bulk Preset Scanning 03a2a26
+- [x] Task: Add Bulk Scan UI 03a2a26
+- [x] Task: Implement Manual Preset Creation 03a2a26
+- [x] Task: Conductor - User Manual Verification 'Bulk Operations & Final Polish' (Protocol in workflow.md) [checkpoint: 03a2a26]
 
 
 ## Phase 4: Polish & Performance
