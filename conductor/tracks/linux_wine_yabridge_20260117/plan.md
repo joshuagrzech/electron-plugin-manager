@@ -3,23 +3,11 @@
 ## Phase 1: Core Service & IPC (Main Process)
 This phase focuses on the backend logic to interact with `yabridgectl`, ensuring the application can detect the tool, manage paths, and trigger synchronization safely.
 
-- [ ] Task: Scaffold `YabridgeService` and Test Suite
-    - [ ] Create `src/main/services/YabridgeService.ts`
-    - [ ] Create `tests/main/services/YabridgeService.test.ts`
-    - [ ] Implement `checkInstallation()` method to verify `yabridgectl` presence.
-    - [ ] Implement `getStatus()` to parse current paths and state.
-- [ ] Task: Implement Path Management Logic
-    - [ ] Implement `addPath(path)` method (wrapper for `yabridgectl add`).
-    - [ ] Implement `removePath(path)` method (wrapper for `yabridgectl rm`).
-    - [ ] Ensure input validation to prevent command injection.
-- [ ] Task: Implement Sync Logic
-    - [ ] Implement `sync()` method (wrapper for `yabridgectl sync`).
-    - [ ] Handle stdout/stderr to provide progress feedback.
-- [ ] Task: Register IPC Handlers
-    - [ ] Create IPC channels in `src/shared/types.ts` for Yabridge operations.
-    - [ ] Register handlers in `src/main/index.ts` connecting to `YabridgeService`.
-    - [ ] Expose methods via `preload/index.ts`.
-- [ ] Task: Conductor - User Manual Verification 'Core Service & IPC' (Protocol in workflow.md)
+- [x] Task: Scaffold `YabridgeService` and Test Suite [ec32bf0]
+- [x] Task: Implement Path Management Logic [127b370]
+- [x] Task: Implement Sync Logic [34bfcb3]
+- [x] Task: Register IPC Handlers [f37b58c]
+- [~] Task: Conductor - User Manual Verification 'Core Service & IPC' (Protocol in workflow.md)
 
 ## Phase 2: State & Data Model (Frontend)
 This phase updates the frontend store to handle the new data structures for bridged plugins and Yabridge configuration.
