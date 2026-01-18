@@ -6,6 +6,7 @@ import { StarRating } from './components/StarRating'
 import { FavoriteToggle } from './components/FavoriteToggle'
 import { NoteEditor } from './components/NoteEditor'
 import { usePluginStore } from './store/usePluginStore'
+import { SettingsModal } from './components/SettingsModal'
 
 function App(): React.ReactElement {
   const { 
@@ -136,6 +137,7 @@ function App(): React.ReactElement {
             <p className="text-gray-500 text-center mt-10">No plugin selected</p>
           )}
         </DetailDrawer>
+        <SettingsModal />
       </div>
     </Layout>
   )
