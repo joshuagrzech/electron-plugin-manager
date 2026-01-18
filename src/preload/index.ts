@@ -4,7 +4,13 @@ import { electronAPI } from '@electron-toolkit/preload'
 // Custom APIs for renderer
 const api = {
   getPlugins: (): Promise<any[]> => ipcRenderer.invoke('db:get-plugins'),
-  startScan: (directories: string[]): Promise<void> => ipcRenderer.invoke('scanner:start', directories)
+  startScan: (directories: string[]): Promise<void> => ipcRenderer.invoke('scanner:start', directories),
+  selectDirectory: (): Promise<string[] | null> => ipcRenderer.invoke('dialog:openDirectory'),
+  updatePluginAnnotations: (id: string, updates: any): Promise<void> => ipcRenderer.invoke('db:update-plugin-annotations', id, updates),
+  getAllTags: (): Promise<any[]> => ipcRenderer.invoke('db:get-all-tags'),
+  getPluginTags: (pluginId: string): Promise<string[]> => ipcRenderer.invoke('db:get-plugin-tags', pluginId),
+  addPluginTag: (pluginId: string, tagName: string): Promise<void> => ipcRenderer.invoke('db:add-plugin-tag', pluginId, tagName),
+  removePluginTag: (pluginId: string, tagName: string): Promise<void> => ipcRenderer.invoke('db:remove-plugin-tag', pluginId, tagName)
 }
 
 // Use `contextBridge` APIs to expose Electron APIs to

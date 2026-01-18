@@ -1,4 +1,4 @@
-import { app, shell, BrowserWindow, ipcMain } from 'electron'
+import { app, shell, BrowserWindow, ipcMain, dialog } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
@@ -67,8 +67,35 @@ app.whenReady().then(() => {
     return dbManager.getAllPlugins()
   })
 
+  ipcMain.handle('db:update-plugin-annotations', (_, id, updates) => {
+    dbManager.updatePluginAnnotations(id, updates)
+  })
+
+  ipcMain.handle('db:get-all-tags', () => {
+    return dbManager.getAllTags()
+  })
+
+  ipcMain.handle('db:get-plugin-tags', (_, pluginId) => {
+    return dbManager.getPluginTags(pluginId)
+  })
+
+  ipcMain.handle('db:add-plugin-tag', (_, pluginId, tagName) => {
+    dbManager.addPluginTag(pluginId, tagName)
+  })
+
+  ipcMain.handle('db:remove-plugin-tag', (_, pluginId, tagName) => {
+    dbManager.removePluginTag(pluginId, tagName)
+  })
+
   ipcMain.handle('scanner:start', async (_, directories: string[]) => {
     await libraryService.scanAndPersist(directories)
+  })
+
+  ipcMain.handle('dialog:openDirectory', async () => {
+    const result = await dialog.showOpenDialog({
+      properties: ['openDirectory', 'multiSelections']
+    })
+    return result.canceled ? null : result.filePaths
   })
 
   createWindow()
