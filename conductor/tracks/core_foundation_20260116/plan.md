@@ -44,4 +44,4 @@
     - [ ] Subtask: Create Zustand store actions to call IPC methods.
     - [ ] Subtask: Fetch plugin list on app mount.
     - [ ] Subtask: Implement "Scan Now" button and progress indicator.
-- [ ] Task: Conductor - User Manual Verification 'Phase 4: Frontend - UI Implementation' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 4: Frontend - UI Implementation' (Protocol in workflow.md) [checkpoint: 97f7651]
