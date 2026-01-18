@@ -15,6 +15,12 @@ const api = {
   removePluginTag: (pluginId: string, tagName: string): Promise<void> => ipcRenderer.invoke('db:remove-plugin-tag', pluginId, tagName),
   deleteTagGlobal: (tagName: string): Promise<void> => ipcRenderer.invoke('db:delete-tag-global', tagName),
 
+  // Presets
+  getPresetsForPlugin: (pluginId: string): Promise<any[]> => ipcRenderer.invoke('db:get-presets-for-plugin', pluginId),
+  getAllPresets: (): Promise<any[]> => ipcRenderer.invoke('db:get-all-presets'),
+  upsertPreset: (preset: any): Promise<void> => ipcRenderer.invoke('db:upsert-preset', preset),
+  scanPresets: (pluginId: string, directories: string[]): Promise<void> => ipcRenderer.invoke('presets:scan', pluginId, directories),
+
   // Yabridge
   yabridgeCheckInstall: (): Promise<boolean> => ipcRenderer.invoke('yabridge:check-install'),
   yabridgeGetStatus: (): Promise<any> => ipcRenderer.invoke('yabridge:get-status'),

@@ -6,12 +6,17 @@ import { DatabaseManager } from './db/DatabaseManager'
 import { PluginScanner } from './services/PluginScanner'
 import { LibraryService } from './services/LibraryService'
 import { YabridgeService } from './services/YabridgeService'
+import { PresetParser } from './services/PresetParser'
+import { PresetService } from './services/PresetService'
+import { v4 as uuidv4 } from 'uuid'
 
 // Initialize Services
 let dbManager: DatabaseManager
 let pluginScanner: PluginScanner
 let libraryService: LibraryService
 let yabridgeService: YabridgeService
+let presetParser: PresetParser
+let presetService: PresetService
 
 function createWindow(): void {
   // Create the browser window.
@@ -66,10 +71,38 @@ app.whenReady().then(() => {
   pluginScanner = new PluginScanner()
   libraryService = new LibraryService(dbManager, pluginScanner)
   yabridgeService = new YabridgeService()
+  presetParser = new PresetParser()
+  presetService = new PresetService(presetParser)
 
   // IPC Handlers
   ipcMain.handle('db:get-plugins', () => {
     return dbManager.getAllPlugins()
+  })
+
+  // Preset Handlers
+  ipcMain.handle('db:get-presets-for-plugin', (_, pluginId) => {
+    return dbManager.getPresetsForPlugin(pluginId)
+  })
+
+  ipcMain.handle('db:get-all-presets', () => {
+    return dbManager.getAllPresets()
+  })
+
+  ipcMain.handle('db:upsert-preset', (_, preset) => {
+    return dbManager.upsertPreset(preset)
+  })
+
+  ipcMain.handle('presets:scan', async (_, pluginId, directories: string[]) => {
+    for (const dir of directories) {
+      const results = await presetService.scanDirectory(dir)
+      for (const result of results) {
+        dbManager.upsertPreset({
+          ...result,
+          id: uuidv4(),
+          plugin_id: pluginId
+        })
+      }
+    }
   })
 
   // Yabridge Handlers
