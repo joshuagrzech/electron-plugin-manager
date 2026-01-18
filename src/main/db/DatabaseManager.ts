@@ -28,6 +28,40 @@ export class DatabaseManager {
       );
     `;
     this.db.exec(createTableSql);
+
+    this.migrateV2();
+  }
+
+  private migrateV2(): void {
+    const columns = this.db.prepare("PRAGMA table_info(plugins)").all() as any[];
+    const columnNames = columns.map(c => c.name);
+
+    if (!columnNames.includes('rating')) {
+      this.db.exec(`ALTER TABLE plugins ADD COLUMN rating INTEGER CHECK (rating >= 0 AND rating <= 5)`);
+    }
+    if (!columnNames.includes('notes')) {
+      this.db.exec(`ALTER TABLE plugins ADD COLUMN notes TEXT`);
+    }
+    if (!columnNames.includes('is_favorite')) {
+      this.db.exec(`ALTER TABLE plugins ADD COLUMN is_favorite INTEGER DEFAULT 0`);
+    }
+
+    this.db.exec(`
+      CREATE TABLE IF NOT EXISTS tags (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT UNIQUE NOT NULL
+      );
+    `);
+
+    this.db.exec(`
+      CREATE TABLE IF NOT EXISTS plugin_tags (
+        plugin_id TEXT NOT NULL,
+        tag_id INTEGER NOT NULL,
+        PRIMARY KEY (plugin_id, tag_id),
+        FOREIGN KEY (plugin_id) REFERENCES plugins(id) ON DELETE CASCADE,
+        FOREIGN KEY (tag_id) REFERENCES tags(id) ON DELETE CASCADE
+      );
+    `);
   }
 
   public getDb(): Database.Database {
