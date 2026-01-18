@@ -39,7 +39,14 @@ export function PluginTable({ plugins }: PluginTableProps): React.ReactElement {
                       : 'hover:bg-gray-800/50'
                   }`}
                 >
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-200 font-medium">{plugin.name}</td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-200 font-medium">
+                    {plugin.name}
+                    {plugin.is_bridged && (
+                      <span className="ml-2 inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-purple-900/50 text-purple-200 border border-purple-800" title="Bridged Plugin">
+                        WINE
+                      </span>
+                    )}
+                  </td>
                   <td className="px-6 py-4 whitespace-nowrap">
                     <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
                       ${plugin.format === 'VST3' ? 'bg-blue-900 text-blue-200' : 
