@@ -12,13 +12,9 @@ This phase focuses on the backend logic to interact with `yabridgectl`, ensuring
 ## Phase 2: State & Data Model (Frontend)
 This phase updates the frontend store to handle the new data structures for bridged plugins and Yabridge configuration.
 
-- [ ] Task: Update `usePluginStore` or Create `useYabridgeStore`
-    - [ ] Define state interface for Yabridge status (installed, paths, syncStatus).
-    - [ ] Create actions to fetch status and trigger sync via IPC.
-- [ ] Task: Enhance Plugin Data Model
-    - [ ] Update `Plugin` type definition to include optional `isBridged` (boolean) or `format` variants.
-    - [ ] Update mock data generation to include bridged plugin examples for testing.
-- [ ] Task: Conductor - User Manual Verification 'State & Data Model' (Protocol in workflow.md)
+- [x] Task: Update `usePluginStore` or Create `useYabridgeStore` [38f6a83]
+- [x] Task: Enhance Plugin Data Model [updated]
+- [~] Task: Conductor - User Manual Verification 'State & Data Model' (Protocol in workflow.md)
 
 ## Phase 3: UI Implementation (Renderer)
 This phase implements the user interface components for managing Wine paths and viewing bridged plugins.

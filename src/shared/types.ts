@@ -21,5 +21,6 @@ export interface Plugin {
   rating?: number;
   notes?: string;
   is_favorite?: boolean;
+  is_bridged?: boolean;
   tags?: string[];
 }
