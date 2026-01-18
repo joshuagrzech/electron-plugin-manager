@@ -15,3 +15,8 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 - [x] **Track: UI Responsiveness Fix**
   *Link: [./conductor/tracks/ui_responsiveness_20260117/](./conductor/tracks/ui_responsiveness_20260117/)*
+
+---
+
+- [~] **Track: Universal Preset Management**
+*Link: [./conductor/tracks/preset_management_20260117/](./conductor/tracks/preset_management_20260117/)*
