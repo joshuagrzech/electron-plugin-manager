@@ -1,5 +1,10 @@
 export type PluginFormat = 'VST2' | 'VST3' | 'AU' | 'CLAP';
 
+export interface Tag {
+  id: number;
+  name: string;
+}
+
 export interface Plugin {
   id: string;
   name: string;
@@ -8,4 +13,8 @@ export interface Plugin {
   manufacturer?: string;
   version?: string;
   scanned_at?: string;
+  rating?: number;
+  notes?: string;
+  is_favorite?: boolean;
+  tags?: string[];
 }

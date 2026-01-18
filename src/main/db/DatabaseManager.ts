@@ -84,6 +84,71 @@ export class DatabaseManager {
 
   public getAllPlugins(): Plugin[] {
     const stmt = this.db.prepare('SELECT * FROM plugins ORDER BY name ASC');
-    return stmt.all() as Plugin[];
+    const plugins = stmt.all() as any[];
+    return plugins.map(p => ({
+      ...p,
+      is_favorite: Boolean(p.is_favorite)
+    }));
+  }
+
+  public updatePluginAnnotations(id: string, updates: { rating?: number, notes?: string, is_favorite?: boolean }): void {
+    const fields: string[] = [];
+    const params: any = { id };
+
+    if (updates.rating !== undefined) {
+      fields.push('rating = @rating');
+      params.rating = updates.rating;
+    }
+    if (updates.notes !== undefined) {
+      fields.push('notes = @notes');
+      params.notes = updates.notes;
+    }
+    if (updates.is_favorite !== undefined) {
+      fields.push('is_favorite = @is_favorite');
+      params.is_favorite = updates.is_favorite ? 1 : 0;
+    }
+
+    if (fields.length === 0) return;
+
+    const sql = `UPDATE plugins SET ${fields.join(', ')} WHERE id = @id`;
+    this.db.prepare(sql).run(params);
+  }
+
+  public getAllTags(): { id: number, name: string }[] {
+    return this.db.prepare('SELECT * FROM tags ORDER BY name ASC').all() as { id: number, name: string }[];
+  }
+
+  public getPluginTags(pluginId: string): string[] {
+    const rows = this.db.prepare(`
+      SELECT t.name FROM tags t
+      JOIN plugin_tags pt ON t.id = pt.tag_id
+      WHERE pt.plugin_id = ?
+      ORDER BY t.name ASC
+    `).all(pluginId) as { name: string }[];
+    return rows.map(r => r.name);
+  }
+
+  public addTag(name: string): number {
+    const insert = this.db.prepare('INSERT OR IGNORE INTO tags (name) VALUES (?)');
+    const info = insert.run(name);
+    
+    if (info.changes > 0) {
+      return info.lastInsertRowid as number;
+    }
+    
+    const row = this.db.prepare('SELECT id FROM tags WHERE name = ?').get(name) as { id: number };
+    return row.id;
+  }
+  
+  public addPluginTag(pluginId: string, tagName: string): void {
+    const tagId = this.addTag(tagName);
+    this.db.prepare('INSERT OR IGNORE INTO plugin_tags (plugin_id, tag_id) VALUES (?, ?)').run(pluginId, tagId);
+  }
+  
+  public removePluginTag(pluginId: string, tagName: string): void {
+    const tag = this.db.prepare('SELECT id FROM tags WHERE name = ?').get(tagName) as { id: number } | undefined;
+    if (!tag) return;
+    
+    this.db.prepare('DELETE FROM plugin_tags WHERE plugin_id = ? AND tag_id = ?').run(pluginId, tag.id);
   }
 }
