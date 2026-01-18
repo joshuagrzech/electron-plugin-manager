@@ -1,0 +1,66 @@
+
+import { describe, it, beforeEach, afterEach } from 'node:test';
+import assert from 'node:assert';
+import { YabridgeService } from '../../../src/main/services/YabridgeService';
+import child_process from 'node:child_process';
+import sinon from 'sinon';
+
+describe('YabridgeService', () => {
+  let yabridgeService;
+  let execStub;
+
+  beforeEach(() => {
+    yabridgeService = new YabridgeService();
+    execStub = sinon.stub(child_process, 'exec');
+  });
+
+  afterEach(() => {
+    sinon.restore();
+  });
+
+  describe('checkInstallation', () => {
+    it('should return true if yabridgectl is installed', async () => {
+      execStub.yields(null, 'yabridgectl 3.8.1', '');
+      const isInstalled = await yabridgeService.checkInstallation();
+      assert.strictEqual(isInstalled, true);
+    });
+
+    it('should return false if yabridgectl is not found', async () => {
+      execStub.yields(new Error('Command not found'), '', 'command not found');
+      const isInstalled = await yabridgeService.checkInstallation();
+      assert.strictEqual(isInstalled, false);
+    });
+  });
+
+  describe('getStatus', () => {
+    it('should parse yabridgectl status output correctly', async () => {
+      const mockOutput = `
+yabridge 3.8.1
+
+/home/user/.vst/yabridge (1 plugin)
+  - 'Plugin A.dll' (VST2)
+
+/home/user/.wine/drive_c/Program Files/Steinberg/VSTPlugins (0 plugins)
+`;
+      execStub.yields(null, mockOutput, '');
+      
+      const status = await yabridgeService.getStatus();
+      
+      assert.strictEqual(status.version, '3.8.1');
+      assert.strictEqual(status.paths.length, 2);
+      assert.strictEqual(status.paths[0], '/home/user/.vst/yabridge');
+      assert.strictEqual(status.paths[1], '/home/user/.wine/drive_c/Program Files/Steinberg/VSTPlugins');
+    });
+
+    it('should handle errors when fetching status', async () => {
+      execStub.yields(new Error('Process failed'), '', 'Error');
+      
+      try {
+        await yabridgeService.getStatus();
+        assert.fail('Should have thrown an error');
+      } catch (error) {
+        assert.ok(error);
+      }
+    });
+  });
+});
