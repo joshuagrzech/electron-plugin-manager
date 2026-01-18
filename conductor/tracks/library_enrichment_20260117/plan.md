@@ -12,7 +12,7 @@
 - [x] Task: Extend IPC Layer eb21b0c
     - [x] Task: Define IPC channels: `db:update-plugin-annotations`, `db:get-tags`. eb21b0c
     - [x] Task: Implement Main process handlers for the new annotation logic. eb21b0c
-- [ ] Task: Conductor - User Manual Verification 'Phase 1: Database & IPC Schema Updates' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 1: Database & IPC Schema Updates' (Protocol in workflow.md) [checkpoint: 5868fb7]
 
 ## Phase 2: Frontend - Detail Drawer & Components
 - [ ] Task: Implement Slide-over Detail Drawer
