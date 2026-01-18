@@ -1,13 +1,13 @@
 # Implementation Plan - Linux Wine & Yabridge Support
 
-## Phase 1: Core Service & IPC (Main Process)
+## Phase 1: Core Service & IPC (Main Process) [checkpoint: f9bd3f8]
 This phase focuses on the backend logic to interact with `yabridgectl`, ensuring the application can detect the tool, manage paths, and trigger synchronization safely.
 
 - [x] Task: Scaffold `YabridgeService` and Test Suite [ec32bf0]
 - [x] Task: Implement Path Management Logic [127b370]
 - [x] Task: Implement Sync Logic [34bfcb3]
 - [x] Task: Register IPC Handlers [f37b58c]
-- [~] Task: Conductor - User Manual Verification 'Core Service & IPC' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Core Service & IPC' (Protocol in workflow.md) [checkpoint: f9bd3f8]
 
 ## Phase 2: State & Data Model (Frontend)
 This phase updates the frontend store to handle the new data structures for bridged plugins and Yabridge configuration.
