@@ -6,10 +6,10 @@ import { Plugin } from '../../shared/types';
 export class DatabaseManager {
   private db: Database.Database;
 
-  constructor() {
-    const dbPath = process.env.NODE_ENV === 'development'
+  constructor(dbPathOverride?: string) {
+    const dbPath = dbPathOverride || (process.env.NODE_ENV === 'development'
       ? path.join(process.cwd(), 'plugins.dev.db')
-      : path.join(app.getPath('userData'), 'plugins.db');
+      : path.join(app.getPath('userData'), 'plugins.db'));
 
     this.db = new Database(dbPath);
     this.initializeSchema();
@@ -65,6 +65,7 @@ export class DatabaseManager {
 
     this.migrateV3();
     this.migrateV4();
+    this.migrateV5();
   }
 
   private migrateV3(): void {
@@ -82,6 +83,39 @@ export class DatabaseManager {
 
     if (!columnNames.includes('category')) {
       this.db.exec(`ALTER TABLE plugins ADD COLUMN category TEXT`);
+    }
+  }
+
+  private migrateV5(): void {
+    const tables = this.db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='presets'").all();
+    if (tables.length === 0) {
+      this.db.exec(`
+        CREATE TABLE presets (
+          id TEXT PRIMARY KEY,
+          name TEXT NOT NULL,
+          plugin_id TEXT NOT NULL,
+          path TEXT UNIQUE NOT NULL,
+          content TEXT,
+          category TEXT,
+          rating INTEGER CHECK (rating >= 0 AND rating <= 5),
+          notes TEXT,
+          author TEXT,
+          version TEXT,
+          created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+          FOREIGN KEY (plugin_id) REFERENCES plugins(id) ON DELETE CASCADE
+        );
+        CREATE INDEX idx_presets_name ON presets(name);
+        CREATE INDEX idx_presets_plugin_id ON presets(plugin_id);
+        CREATE INDEX idx_presets_category ON presets(category);
+
+        CREATE TABLE preset_tags (
+          preset_id TEXT NOT NULL,
+          tag_id INTEGER NOT NULL,
+          PRIMARY KEY (preset_id, tag_id),
+          FOREIGN KEY (preset_id) REFERENCES presets(id) ON DELETE CASCADE,
+          FOREIGN KEY (tag_id) REFERENCES tags(id) ON DELETE CASCADE
+        );
+      `);
     }
   }
 
