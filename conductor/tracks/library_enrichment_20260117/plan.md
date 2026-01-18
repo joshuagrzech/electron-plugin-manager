@@ -14,17 +14,10 @@
     - [x] Task: Implement Main process handlers for the new annotation logic. eb21b0c
 - [x] Task: Conductor - User Manual Verification 'Phase 1: Database & IPC Schema Updates' (Protocol in workflow.md) [checkpoint: 5868fb7]
 
-## Phase 2: Frontend - Detail Drawer & Components
+## Phase 2: Frontend - Detail Drawer & Components [checkpoint: b64588d]
 - [x] Task: Implement Slide-over Detail Drawer 3cac5cd
-    - [x] Task: Write tests for the `DetailDrawer` component (visibility toggle, animation classes). 3cac5cd
-    - [x] Task: Create `DetailDrawer` component using Tailwind transitions. 3cac5cd
-    - [x] Task: Wire up selection state in Zustand store to open the drawer. 3cac5cd
 - [x] Task: Build Annotation Components 629ac92
-    - [x] Task: Write tests for `StarRating` component (interaction and display). 629ac92
-    - [x] Task: Implement `StarRating` component. 629ac92
-    - [x] Task: Implement `NoteEditor` (auto-saving textarea). 629ac92
-    - [x] Task: Implement `FavoriteToggle` icon. 629ac92
-- [ ] Task: Conductor - User Manual Verification 'Phase 2: Frontend - Detail Drawer & Components' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 2: Frontend - Detail Drawer & Components' (Protocol in workflow.md) [checkpoint: b64588d]
 
 ## Phase 3: Frontend - Tagging System & Integration
 - [ ] Task: Implement Hybrid Tagging Component
