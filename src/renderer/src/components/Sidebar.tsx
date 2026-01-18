@@ -7,9 +7,22 @@ export function Sidebar(): React.ReactElement {
     allTags, 
     selectedTags, 
     toggleTagFilter, 
-    clearTagFilters 
+    clearTagFilters,
+    deleteTagGlobal,
+    selectedCategories,
+    toggleCategoryFilter,
+    clearCategoryFilters
   } = usePluginStore();
   const isLinux = window.api.platform === 'linux';
+
+  const categories = ['Instrument', 'Audio Effect', 'MIDI Effect', 'Utility', 'Unknown'];
+
+  const handleDeleteTag = (e: React.MouseEvent, tag: string) => {
+    e.stopPropagation();
+    if (confirm(`Are you sure you want to delete the tag "${tag}" globally?`)) {
+      deleteTagGlobal(tag);
+    }
+  };
 
   return (
     <aside className="w-64 bg-gray-950 border-r border-gray-800 flex flex-col z-20 shadow-xl overflow-hidden">
@@ -46,6 +59,39 @@ export function Sidebar(): React.ReactElement {
         </div>
       </nav>
 
+      {/* Categories Section */}
+      <div className="px-4 mb-6">
+        <div className="flex items-center justify-between mb-3 px-2">
+          <h3 className="text-xs font-bold text-gray-500 uppercase tracking-widest">Categories</h3>
+          {selectedCategories.length > 0 && (
+            <button 
+              onClick={clearCategoryFilters}
+              className="text-[10px] text-electric-blue hover:underline"
+            >
+              Clear
+            </button>
+          )}
+        </div>
+        <div className="space-y-1">
+          {categories.map(cat => (
+            <button
+              key={cat}
+              onClick={() => toggleCategoryFilter(cat)}
+              className={`w-full flex items-center justify-between px-3 py-1.5 rounded-md text-sm transition-all ${
+                selectedCategories.includes(cat)
+                  ? 'bg-purple-600/20 text-purple-300 border border-purple-600/30'
+                  : 'text-gray-400 hover:bg-gray-800/50 hover:text-gray-200 border border-transparent'
+              }`}
+            >
+              <span className="truncate">{cat}</span>
+              {selectedCategories.includes(cat) && (
+                <span className="text-xs">✓</span>
+              )}
+            </button>
+          ))}
+        </div>
+      </div>
+
       {/* Tags Section */}
       <div className="flex-1 px-4 flex flex-col min-h-0">
         <div className="flex items-center justify-between mb-3 px-2">
@@ -67,16 +113,25 @@ export function Sidebar(): React.ReactElement {
               <button
                 key={tag}
                 onClick={() => toggleTagFilter(tag)}
-                className={`w-full flex items-center justify-between px-3 py-1.5 rounded-md text-sm transition-all ${
+                className={`w-full group flex items-center justify-between px-3 py-1.5 rounded-md text-sm transition-all ${
                   selectedTags.includes(tag)
                     ? 'bg-blue-600/20 text-blue-300 border border-blue-600/30'
                     : 'text-gray-400 hover:bg-gray-800/50 hover:text-gray-200 border border-transparent'
                 }`}
               >
                 <span className="truncate">{tag}</span>
-                {selectedTags.includes(tag) && (
-                  <span className="text-xs">✓</span>
-                )}
+                <div className="flex items-center gap-2">
+                  {selectedTags.includes(tag) && (
+                    <span className="text-xs">✓</span>
+                  )}
+                  <span 
+                    onClick={(e) => handleDeleteTag(e, tag)}
+                    className="opacity-0 group-hover:opacity-100 text-gray-600 hover:text-red-500 transition-all px-1"
+                    title="Delete Global"
+                  >
+                    ✕
+                  </span>
+                </div>
               </button>
             ))
           )}

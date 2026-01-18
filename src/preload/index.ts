@@ -13,6 +13,7 @@ const api = {
   getPluginTags: (pluginId: string): Promise<string[]> => ipcRenderer.invoke('db:get-plugin-tags', pluginId),
   addPluginTag: (pluginId: string, tagName: string): Promise<void> => ipcRenderer.invoke('db:add-plugin-tag', pluginId, tagName),
   removePluginTag: (pluginId: string, tagName: string): Promise<void> => ipcRenderer.invoke('db:remove-plugin-tag', pluginId, tagName),
+  deleteTagGlobal: (tagName: string): Promise<void> => ipcRenderer.invoke('db:delete-tag-global', tagName),
 
   // Yabridge
   yabridgeCheckInstall: (): Promise<boolean> => ipcRenderer.invoke('yabridge:check-install'),

@@ -15,11 +15,10 @@ Transform the plugin library from a static list into an interactive management t
 - **Tag Filtering:** 
     - Implement a way to view all unique tags in the library.
     - Allow users to filter the plugin table by one or more selected tags.
-- **Editable Manufacturer:** 
-    - Change the Manufacturer field in the Detail View from static text to a hybrid input (similar to tagging).
-    - Provide suggestions from existing manufacturers in the database.
+    - Provide a way to delete a tag globally from the database and all plugins.
 - **Plugin Category:**
     - Each plugin must have a "Category" field (e.g., Instrument, Audio Effect, MIDI Effect, Utility).
+    - Allow users to filter the plugin library by selecting one or more categories.
     - Provide a predefined list of standard categories but allow custom ones if needed.
 - **Persistence:** All annotations (ratings, notes, tags, favorites, manufacturer, category) must be saved to the SQLite database via IPC.
 

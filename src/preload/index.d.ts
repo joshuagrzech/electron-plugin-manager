@@ -12,6 +12,7 @@ interface PluginManagerAPI {
   getPluginTags: (pluginId: string) => Promise<string[]>
   addPluginTag: (pluginId: string, tagName: string) => Promise<void>
   removePluginTag: (pluginId: string, tagName: string) => Promise<void>
+  deleteTagGlobal: (tagName: string) => Promise<void>
   
   yabridgeCheckInstall: () => Promise<boolean>
   yabridgeGetStatus: () => Promise<YabridgeStatus>

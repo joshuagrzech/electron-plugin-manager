@@ -103,6 +103,10 @@ app.whenReady().then(() => {
     dbManager.removePluginTag(pluginId, tagName)
   })
 
+  ipcMain.handle('db:delete-tag-global', (_, tagName) => {
+    dbManager.deleteTagGlobal(tagName)
+  })
+
   ipcMain.handle('scanner:start', async (_, directories: string[]) => {
     await libraryService.scanAndPersist(directories)
   })

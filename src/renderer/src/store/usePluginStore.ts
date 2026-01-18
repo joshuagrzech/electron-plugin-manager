@@ -10,6 +10,7 @@ interface PluginState {
   allTags: string[];
   allManufacturers: string[];
   selectedTags: string[];
+  selectedCategories: string[];
   loadPlugins: () => Promise<void>;
   startScan: (directories: string[]) => Promise<void>;
   selectAndScan: () => Promise<void>;
@@ -17,12 +18,15 @@ interface PluginState {
   setFilter: (filter: 'all' | 'native' | 'bridged') => void;
   toggleTagFilter: (tag: string) => void;
   clearTagFilters: () => void;
+  toggleCategoryFilter: (category: string) => void;
+  clearCategoryFilters: () => void;
   setSettingsOpen: (isOpen: boolean) => void;
   updatePlugin: (id: string, updates: Partial<Plugin>) => Promise<void>;
   loadAllTags: () => Promise<void>;
   loadAllManufacturers: () => Promise<void>;
   addTag: (pluginId: string, tag: string) => Promise<void>;
   removeTag: (pluginId: string, tag: string) => Promise<void>;
+  deleteTagGlobal: (tag: string) => Promise<void>;
 }
 
 export const usePluginStore = create<PluginState>((set, get) => ({
@@ -34,6 +38,7 @@ export const usePluginStore = create<PluginState>((set, get) => ({
   allTags: [],
   allManufacturers: [],
   selectedTags: [],
+  selectedCategories: [],
 
   loadPlugins: async () => {
     try {
@@ -107,6 +112,25 @@ export const usePluginStore = create<PluginState>((set, get) => ({
     }
   },
 
+  deleteTagGlobal: async (tag) => {
+    try {
+      // @ts-ignore
+      await window.api.deleteTagGlobal(tag);
+
+      // Update local state
+      set((state) => ({
+        plugins: state.plugins.map((p) => ({
+          ...p,
+          tags: (p.tags || []).filter((t) => t !== tag)
+        })),
+        allTags: state.allTags.filter((t) => t !== tag),
+        selectedTags: state.selectedTags.filter((t) => t !== tag)
+      }));
+    } catch (error) {
+      console.error('Failed to delete tag globally:', error);
+    }
+  },
+
   updatePlugin: async (id, updates) => {
     try {
       // 1. Update backend
@@ -172,6 +196,18 @@ export const usePluginStore = create<PluginState>((set, get) => ({
 
   clearTagFilters: () => {
     set({ selectedTags: [] });
+  },
+
+  toggleCategoryFilter: (category) => {
+    set((state) => ({
+      selectedCategories: state.selectedCategories.includes(category)
+        ? state.selectedCategories.filter((c) => c !== category)
+        : [...state.selectedCategories, category]
+    }));
+  },
+
+  clearCategoryFilters: () => {
+    set({ selectedCategories: [] });
   },
 
   setSettingsOpen: (isOpen) => {

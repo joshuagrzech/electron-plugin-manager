@@ -206,4 +206,8 @@ export class DatabaseManager {
     
     this.db.prepare('DELETE FROM plugin_tags WHERE plugin_id = ? AND tag_id = ?').run(pluginId, tag.id);
   }
+
+  public deleteTagGlobal(tagName: string): void {
+    this.db.prepare('DELETE FROM tags WHERE name = ?').run(tagName);
+  }
 }

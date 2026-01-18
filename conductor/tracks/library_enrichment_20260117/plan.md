@@ -34,3 +34,14 @@
 - [x] Task: Implement Sidebar Tag Cloud/List ac1f2c7
 - [x] Task: Implement Tag Filtering Logic ac1f2c7
 - [x] Task: Conductor - User Manual Verification 'Phase 5: Tag Filtering & Advanced UI' (Protocol in workflow.md) [checkpoint: ac1f2c7]
+
+## Phase 6: Advanced Filtering & Global Actions
+This phase adds more control over metadata and discovery.
+
+- [ ] Task: Global Tag Deletion
+    - [ ] Task: Add `deleteTagGlobal` to `DatabaseManager` and update IPC.
+    - [ ] Task: Add store action and Sidebar UI for global deletion.
+- [ ] Task: Category Filtering
+    - [ ] Task: Update store and Sidebar UI to support multi-category filtering.
+    - [ ] Task: Update `App.tsx` filter logic.
+- [ ] Task: Conductor - User Manual Verification 'Phase 6: Advanced Filtering & Global Actions' (Protocol in workflow.md)

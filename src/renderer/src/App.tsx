@@ -30,7 +30,10 @@ function App(): React.ReactElement {
     loadAllManufacturers,
     selectedTags,
     toggleTagFilter,
-    clearTagFilters
+    clearTagFilters,
+    selectedCategories,
+    toggleCategoryFilter,
+    clearCategoryFilters
   } = usePluginStore()
 
   useEffect(() => {
@@ -46,7 +49,12 @@ function App(): React.ReactElement {
     if (filter === 'bridged') result = result.filter(p => p.is_bridged);
     else if (filter === 'native') result = result.filter(p => !p.is_bridged);
 
-    // 2. Tag filter (AND logic)
+    // 2. Category filter (OR logic)
+    if (selectedCategories.length > 0) {
+      result = result.filter(p => selectedCategories.includes(p.category || 'Unknown'));
+    }
+
+    // 3. Tag filter (AND logic)
     if (selectedTags.length > 0) {
       result = result.filter(p => 
         selectedTags.every(tag => p.tags?.includes(tag))
@@ -54,7 +62,7 @@ function App(): React.ReactElement {
     }
 
     return result;
-  }, [plugins, filter, selectedTags]);
+  }, [plugins, filter, selectedTags, selectedCategories]);
 
   const selectedPlugin = useMemo(() => 
     plugins.find(p => p.id === selectedPluginId), 
