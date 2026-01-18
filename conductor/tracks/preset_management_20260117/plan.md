@@ -7,19 +7,27 @@ This phase establishes the foundation for preset storage and the scanning engine
 - [x] Task: Scaffold `PresetService` and `PresetParser` [695c073]
 - [x] Task: Implement Preset Persistence Logic [c1f85c4]
 - [x] Task: Register IPC Handlers for Presets [c393ad3]
-- [x] Task: Conductor - User Manual Verification 'Database & Backend Services' (Protocol in workflow.md) [checkpoint: 179529e]
+- [x] Task: Update Schema for Factory/User Paths (Migration V6) [028148d]
+- [x] Task: Implement Universal Recursive Scanner [028148d]
+- [~] Task: Conductor - User Manual Verification 'Database & Backend Services' (Protocol in workflow.md)
 
 ## Phase 2: Preset Store & Integration (Frontend) [checkpoint: 99b5377]
+This phase connects the backend to the UI and updates the application state.
+
 - [x] Task: Create `usePresetStore` [bf93e86]
 - [x] Task: Update Sidebar Navigation [91289b5]
-- [x] Task: Conductor - User Manual Verification 'Preset Store & Integration' (Protocol in workflow.md) [checkpoint: 99b5377]
+- [~] Task: Update Plugin State for Preset Paths
+    - [ ] Update `Plugin` type and store actions to handle factory/user path setting.
+- [ ] Task: Conductor - User Manual Verification 'Preset Store & Integration' (Protocol in workflow.md)
 
 ## Phase 3: UI Implementation
 This phase builds the interactive components for managing presets.
 
-- [~] Task: Implement Presets Tab in Detail Drawer
-    - [ ] Update `DetailDrawer` to include a tabbed interface (Info / Presets).
-    - [ ] Create `PresetList` component for the drawer.
+- [ ] Task: Implement Path Configuration in Drawer
+    - [ ] Add directory pickers for Factory and User preset locations in the Info tab.
+- [ ] Task: Build Hierarchical Preset Accordion
+    - [ ] Create a nested `PresetAccordion` component.
+    - [ ] Render presets grouped by their `folder_path`.
 - [ ] Task: Build Centralized Preset Browser
     - [ ] Create a table-based view for presets similar to `PluginTable`.
     - [ ] Implement sorting and filtering UI components.

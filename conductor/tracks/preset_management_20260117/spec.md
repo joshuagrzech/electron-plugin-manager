@@ -6,28 +6,28 @@ This feature introduces a centralized system for managing plugin presets. It goe
 ## 2. Functional Requirements
 
 ### 2.1 Preset Storage & Data Model
-*   **Database Schema:** A new `presets` table linked to the `plugins` table.
+*   **Database Schema:** 
+    *   New `presets` table linked to the `plugins` table.
+    *   The `plugins` table will be updated to include `factory_preset_path` and `user_preset_path`.
 *   **Metadata Fields:**
-    *   **Identification:** Name, Plugin ID, Category (e.g., "Lead", "Pluck").
+    *   **Identification:** Name, Plugin ID, Category, Parent Folder (relative to root scan path).
     *   **User Data:** Rating (1-5), Multi-line Notes/Description.
     *   **Taxonomy:** Tags (shared with the plugin tagging system).
     *   **Technical:** Author, Plugin Version (at time of creation), File Path (source).
-*   **Content Storage:** Store the raw text/data content of the preset in the database to allow for content-based searching (where applicable).
+*   **Content Storage:** Store the raw text/data content of the preset in the database if it is a known text-based format.
 
 ### 2.2 Preset Scanning & Extraction
-*   **Configurable Paths:** Users can define "Factory Library" and "User Library" paths per plugin or globally.
-*   **Recursive Scanner:** An asynchronous service that crawls directories for known preset extensions.
-*   **Format Parsers:** Initial support for extracting metadata from:
-    *   **XML/Plist:** (e.g., Apple `.aupreset`, some VST3).
-    *   **JSON/YAML:** (e.g., modern CLAP plugins, some VST3).
-    *   **Plain Text:** (e.g., u-he, Vital, and other text-heavy formats).
-*   **Heuristic Matching:** Attempt to match orphaned presets to plugins based on file naming or internal metadata keys.
+*   **Dual Paths:** Support for optional `Factory Library` and `User Library` paths per plugin.
+*   **Universal Indexing:** The scanner will index **all files** found in the target directories, regardless of extension.
+*   **Recursive Hierarchy:** The scan will be fully recursive and preserve the directory structure. Folder names will be stored to allow for hierarchical rendering.
+*   **Selective Analysis:** Metadata extraction will only trigger for known formats (JSON, XML, YAML, Plist). For all other files, the user can manually enter metadata.
 
 ### 2.3 User Interface (Integrated & Centralized)
-*   **Detail Drawer Integration:** A "Presets" tab in the existing plugin Detail Drawer showing all presets associated with that specific plugin.
-*   **Centralized Preset Browser:** A new standalone view (accessible via the Sidebar) providing a "bespoke spreadsheet" for presets across the entire library.
-    *   **Search/Filter:** Filter by Tags, Categories, Ratings, or Plugin Manufacturer.
-    *   **Batch Editing:** (Initial Phase) Allow tagging or rating multiple selected presets at once.
+*   **Detail Drawer Integration:** 
+    *   A "Presets" tab in the Detail Drawer.
+    *   **Accordion View:** Presets are rendered in a nested accordion view based on their folder structure.
+    *   **Location Config:** Inputs to set the Factory and User preset paths for the selected plugin.
+*   **Centralized Preset Browser:** A standalone view providing a cross-plugin "bespoke spreadsheet" for presets.
 
 ## 3. Non-Functional Requirements
 *   **Asynchronous Processing:** Scanning and parsing must happen in the background to keep the UI responsive.

@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Layout } from './components/Layout'
 import { PluginTable } from './components/PluginTable'
 import { DetailDrawer } from './components/DetailDrawer'
@@ -10,8 +10,10 @@ import { SettingsModal } from './components/SettingsModal'
 import { TaggingSystem } from './components/TaggingSystem'
 import { ManufacturerInput } from './components/ManufacturerInput'
 import { CategorySelector } from './components/CategorySelector'
+import { PresetList } from './components/PresetList'
 
 function App(): React.ReactElement {
+  const [detailTab, setDetailTab] = useState<'info' | 'presets'>('info')
   const { 
     plugins, 
     loadPlugins, 
@@ -133,81 +135,109 @@ function App(): React.ReactElement {
         onClose={() => setSelectedPluginId(null)}
       >
           {selectedPlugin ? (
-            <div className="space-y-6">
-              {/* Header with Title and Favorite */}
-              <div className="flex justify-between items-start">
-                <div>
-                  <h4 className="text-sm font-medium text-gray-500 uppercase tracking-wider mb-1">Name</h4>
-                  <p className="text-xl font-bold text-white break-words">{selectedPlugin.name}</p>
-                </div>
-                <FavoriteToggle 
-                  isFavorite={!!selectedPlugin.is_favorite} 
-                  onToggle={() => updatePlugin(selectedPlugin.id, { is_favorite: !selectedPlugin.is_favorite })} 
-                />
-              </div>
-              
-              {/* Rating */}
-              <div>
-                <h4 className="text-sm font-medium text-gray-500 uppercase tracking-wider mb-2">Rating</h4>
-                <StarRating 
-                  rating={selectedPlugin.rating || 0} 
-                  onChange={(r) => updatePlugin(selectedPlugin.id, { rating: r })} 
-                />
-              </div>
-
-              {/* Metadata Grid */}
-              <div className="grid grid-cols-2 gap-4 bg-gray-800/50 p-3 rounded-lg border border-gray-800">
-                <div>
-                  <h4 className="text-sm font-medium text-gray-500 uppercase tracking-wider mb-1">Format</h4>
-                  <p className="text-gray-300">{selectedPlugin.format}</p>
-                </div>
-                <div>
-                  <h4 className="text-sm font-medium text-gray-500 uppercase tracking-wider mb-1">Version</h4>
-                  <p className="text-gray-300 font-mono text-sm">{selectedPlugin.version || 'N/A'}</p>
-                </div>
-                <div>
-                  <h4 className="text-sm font-medium text-gray-500 uppercase tracking-wider mb-1">Manufacturer</h4>
-                  <ManufacturerInput
-                    value={selectedPlugin.manufacturer || ''}
-                    suggestions={allManufacturers}
-                    onChange={(val) => updatePlugin(selectedPlugin.id, { manufacturer: val })}
-                  />
-                </div>
-                <div>
-                  <h4 className="text-sm font-medium text-gray-500 uppercase tracking-wider mb-1">Category</h4>
-                  <CategorySelector
-                    value={selectedPlugin.category || ''}
-                    onChange={(val) => updatePlugin(selectedPlugin.id, { category: val })}
-                  />
-                </div>
+            <div className="flex flex-col h-full">
+              {/* Tabs */}
+              <div className="flex border-b border-gray-800 mb-6">
+                <button 
+                  onClick={() => setDetailTab('info')}
+                  className={`px-4 py-2 text-sm font-medium transition-colors border-b-2 ${
+                    detailTab === 'info' ? 'border-electric-blue text-white' : 'border-transparent text-gray-500 hover:text-gray-300'
+                  }`}
+                >
+                  Info
+                </button>
+                <button 
+                  onClick={() => setDetailTab('presets')}
+                  className={`px-4 py-2 text-sm font-medium transition-colors border-b-2 ${
+                    detailTab === 'presets' ? 'border-electric-blue text-white' : 'border-transparent text-gray-500 hover:text-gray-300'
+                  }`}
+                >
+                  Presets
+                </button>
               </div>
 
-              {/* Notes */}
-              <div>
-                <h4 className="text-sm font-medium text-gray-500 uppercase tracking-wider mb-2">Notes</h4>
-                <NoteEditor 
-                  value={selectedPlugin.notes || ''} 
-                  onChange={(val) => updatePlugin(selectedPlugin.id, { notes: val })} 
-                />
-              </div>
+              <div className="flex-1 overflow-y-auto space-y-6">
+                {detailTab === 'info' ? (
+                  <>
+                    {/* Header with Title and Favorite */}
+                    <div className="flex justify-between items-start">
+                      <div>
+                        <h4 className="text-sm font-medium text-gray-500 uppercase tracking-wider mb-1">Name</h4>
+                        <p className="text-xl font-bold text-white break-words">{selectedPlugin.name}</p>
+                      </div>
+                      <FavoriteToggle 
+                        isFavorite={!!selectedPlugin.is_favorite} 
+                        onToggle={() => updatePlugin(selectedPlugin.id, { is_favorite: !selectedPlugin.is_favorite })} 
+                      />
+                    </div>
+                    
+                    {/* Rating */}
+                    <div>
+                      <h4 className="text-sm font-medium text-gray-500 uppercase tracking-wider mb-2">Rating</h4>
+                      <StarRating 
+                        rating={selectedPlugin.rating || 0} 
+                        onChange={(r) => updatePlugin(selectedPlugin.id, { rating: r })} 
+                      />
+                    </div>
 
-              {/* Tags */}
-              <div>
-                <h4 className="text-sm font-medium text-gray-500 uppercase tracking-wider mb-2">Tags</h4>
-                <TaggingSystem
-                  tags={selectedPlugin.tags || []}
-                  suggestions={allTags}
-                  onAddTag={(tag) => addTag(selectedPlugin.id, tag)}
-                  onRemoveTag={(tag) => removeTag(selectedPlugin.id, tag)}
-                />
-              </div>
+                    {/* Metadata Grid */}
+                    <div className="grid grid-cols-2 gap-4 bg-gray-800/50 p-3 rounded-lg border border-gray-800">
+                      <div>
+                        <h4 className="text-sm font-medium text-gray-500 uppercase tracking-wider mb-1">Format</h4>
+                        <p className="text-gray-300">{selectedPlugin.format}</p>
+                      </div>
+                      <div>
+                        <h4 className="text-sm font-medium text-gray-500 uppercase tracking-wider mb-1">Version</h4>
+                        <p className="text-gray-300 font-mono text-sm">{selectedPlugin.version || 'N/A'}</p>
+                      </div>
+                      <div>
+                        <h4 className="text-sm font-medium text-gray-500 uppercase tracking-wider mb-1">Manufacturer</h4>
+                        <ManufacturerInput
+                          value={selectedPlugin.manufacturer || ''}
+                          suggestions={allManufacturers}
+                          onChange={(val) => updatePlugin(selectedPlugin.id, { manufacturer: val })}
+                        />
+                      </div>
+                      <div>
+                        <h4 className="text-sm font-medium text-gray-500 uppercase tracking-wider mb-1">Category</h4>
+                        <CategorySelector
+                          value={selectedPlugin.category || ''}
+                          onChange={(val) => updatePlugin(selectedPlugin.id, { category: val })}
+                        />
+                      </div>
+                    </div>
 
-              {/* Path */}
-              <div>
-                <h4 className="text-sm font-medium text-gray-500 uppercase tracking-wider mb-1">Path</h4>
-                <p className="text-gray-400 text-xs font-mono break-all bg-gray-900 p-2 rounded border border-gray-800">
-                  {selectedPlugin.path}
-                </p>
+                    {/* Notes */}
+                    <div>
+                      <h4 className="text-sm font-medium text-gray-500 uppercase tracking-wider mb-2">Notes</h4>
+                      <NoteEditor 
+                        value={selectedPlugin.notes || ''} 
+                        onChange={(val) => updatePlugin(selectedPlugin.id, { notes: val })} 
+                      />
+                    </div>
+
+                    {/* Tags */}
+                    <div>
+                      <h4 className="text-sm font-medium text-gray-500 uppercase tracking-wider mb-2">Tags</h4>
+                      <TaggingSystem
+                        tags={selectedPlugin.tags || []}
+                        suggestions={allTags}
+                        onAddTag={(tag) => addTag(selectedPlugin.id, tag)}
+                        onRemoveTag={(tag) => removeTag(selectedPlugin.id, tag)}
+                      />
+                    </div>
+
+                    {/* Path */}
+                    <div>
+                      <h4 className="text-sm font-medium text-gray-500 uppercase tracking-wider mb-1">Path</h4>
+                      <p className="text-gray-400 text-xs font-mono break-all bg-gray-900 p-2 rounded border border-gray-800">
+                        {selectedPlugin.path}
+                      </p>
+                    </div>
+                  </>
+                ) : (
+                  <PresetList pluginId={selectedPlugin.id} />
+                )}
               </div>
             </div>
           ) : (
@@ -215,7 +245,6 @@ function App(): React.ReactElement {
           )}
         </DetailDrawer>
         <SettingsModal />
-      </div>
     </Layout>
   )
 }
