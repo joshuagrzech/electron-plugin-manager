@@ -62,6 +62,17 @@ export class DatabaseManager {
         FOREIGN KEY (tag_id) REFERENCES tags(id) ON DELETE CASCADE
       );
     `);
+
+    this.migrateV3();
+  }
+
+  private migrateV3(): void {
+    const columns = this.db.prepare("PRAGMA table_info(plugins)").all() as any[];
+    const columnNames = columns.map(c => c.name);
+
+    if (!columnNames.includes('is_bridged')) {
+      this.db.exec(`ALTER TABLE plugins ADD COLUMN is_bridged INTEGER DEFAULT 0`);
+    }
   }
 
   public getDb(): Database.Database {
@@ -70,16 +81,24 @@ export class DatabaseManager {
 
   public upsertPlugin(plugin: Plugin): void {
     const stmt = this.db.prepare(`
-      INSERT INTO plugins (id, name, path, format, manufacturer, version)
-      VALUES (@id, @name, @path, @format, @manufacturer, @version)
+      INSERT INTO plugins (id, name, path, format, manufacturer, version, is_bridged)
+      VALUES (@id, @name, @path, @format, @manufacturer, @version, @is_bridged)
       ON CONFLICT(path) DO UPDATE SET
         name = excluded.name,
         format = excluded.format,
         manufacturer = excluded.manufacturer,
         version = excluded.version,
+        is_bridged = excluded.is_bridged,
         scanned_at = CURRENT_TIMESTAMP
     `);
-    stmt.run(plugin);
+    
+    // Ensure boolean is converted to 0/1 for SQLite
+    const params = {
+      ...plugin,
+      is_bridged: plugin.is_bridged ? 1 : 0
+    };
+    
+    stmt.run(params);
   }
 
   public getAllPlugins(): Plugin[] {
@@ -87,7 +106,8 @@ export class DatabaseManager {
     const plugins = stmt.all() as any[];
     return plugins.map(p => ({
       ...p,
-      is_favorite: Boolean(p.is_favorite)
+      is_favorite: Boolean(p.is_favorite),
+      is_bridged: Boolean(p.is_bridged)
     }));
   }
 

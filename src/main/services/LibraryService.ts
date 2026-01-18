@@ -31,13 +31,16 @@ export class LibraryService {
     if (ext === '.component') format = 'AU';
     if (ext === '.clap') format = 'CLAP';
 
+    const isBridged = filePath.includes('yabridge') || filePath.includes('.wine');
+
     return {
       id: uuidv4(),
       name: name,
       path: filePath,
       format: format,
       manufacturer: 'Unknown', // To be enhanced with metadata extraction later
-      version: '1.0.0'
+      version: '1.0.0',
+      is_bridged: isBridged
     };
   }
 }
