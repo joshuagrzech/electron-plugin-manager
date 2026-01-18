@@ -5,16 +5,19 @@ interface PluginState {
   plugins: Plugin[];
   isScanning: boolean;
   selectedPluginId: string | null;
+  filter: 'all' | 'native' | 'bridged';
   loadPlugins: () => Promise<void>;
   startScan: (directories: string[]) => Promise<void>;
   selectAndScan: () => Promise<void>;
   setSelectedPluginId: (id: string | null) => void;
+  setFilter: (filter: 'all' | 'native' | 'bridged') => void;
 }
 
 export const usePluginStore = create<PluginState>((set, get) => ({
   plugins: [],
   isScanning: false,
   selectedPluginId: null,
+  filter: 'all',
 
   loadPlugins: async () => {
     try {
@@ -55,5 +58,9 @@ export const usePluginStore = create<PluginState>((set, get) => ({
 
   setSelectedPluginId: (id: string | null) => {
     set({ selectedPluginId: id });
+  },
+
+  setFilter: (filter) => {
+    set({ filter });
   }
 }));

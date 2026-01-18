@@ -8,11 +8,27 @@ import { NoteEditor } from './components/NoteEditor'
 import { usePluginStore } from './store/usePluginStore'
 
 function App(): React.ReactElement {
-  const { plugins, loadPlugins, selectAndScan, isScanning, selectedPluginId, setSelectedPluginId } = usePluginStore()
+  const { 
+    plugins, 
+    loadPlugins, 
+    selectAndScan, 
+    isScanning, 
+    selectedPluginId, 
+    setSelectedPluginId,
+    filter,
+    setFilter
+  } = usePluginStore()
 
   useEffect(() => {
     loadPlugins()
   }, [loadPlugins])
+
+  const filteredPlugins = useMemo(() => {
+    if (filter === 'all') return plugins;
+    if (filter === 'bridged') return plugins.filter(p => p.is_bridged);
+    if (filter === 'native') return plugins.filter(p => !p.is_bridged);
+    return plugins;
+  }, [plugins, filter]);
 
   const selectedPlugin = useMemo(() => 
     plugins.find(p => p.id === selectedPluginId), 
@@ -22,26 +38,39 @@ function App(): React.ReactElement {
     <Layout>
       <div className="h-full flex flex-col">
         <header className="px-6 py-4 border-b border-gray-800 bg-gray-900/50 flex justify-between items-center backdrop-blur-md sticky top-0 z-20">
-          <h2 className="text-lg font-semibold text-white tracking-tight">Library <span className="text-gray-500 text-sm ml-2 font-normal">({plugins.length} plugins)</span></h2>
-          <button 
-            onClick={selectAndScan}
-            disabled={isScanning}
-            className={`px-4 py-2 text-white text-sm font-medium rounded-md shadow-sm transition-all duration-200 active:scale-95 ${
-              isScanning ? 'bg-gray-700 cursor-not-allowed opacity-75' : 'bg-electric-blue hover:bg-blue-600 hover:shadow-md'
-            }`}
-          >
-            {isScanning ? (
-              <span className="flex items-center gap-2">
-                <svg className="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                </svg>
-                Scanning...
-              </span>
-            ) : 'Scan Plugins'}
-          </button>
+          <h2 className="text-lg font-semibold text-white tracking-tight">
+            Library <span className="text-gray-500 text-sm ml-2 font-normal">({filteredPlugins.length} / {plugins.length})</span>
+          </h2>
+          <div className="flex items-center gap-4">
+            <select
+              value={filter}
+              onChange={(e) => setFilter(e.target.value as any)}
+              className="bg-gray-800 text-gray-200 text-sm rounded border border-gray-700 px-3 py-1.5 focus:outline-none focus:border-electric-blue"
+            >
+              <option value="all">All Plugins</option>
+              <option value="native">Native Only</option>
+              <option value="bridged">Bridged Only</option>
+            </select>
+            <button 
+              onClick={selectAndScan}
+              disabled={isScanning}
+              className={`px-4 py-2 text-white text-sm font-medium rounded-md shadow-sm transition-all duration-200 active:scale-95 ${
+                isScanning ? 'bg-gray-700 cursor-not-allowed opacity-75' : 'bg-electric-blue hover:bg-blue-600 hover:shadow-md'
+              }`}
+            >
+              {isScanning ? (
+                <span className="flex items-center gap-2">
+                  <svg className="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                  </svg>
+                  Scanning...
+                </span>
+              ) : 'Scan Plugins'}
+            </button>
+          </div>
         </header>
-        <PluginTable plugins={plugins} />
+        <PluginTable plugins={filteredPlugins} />
         
         <DetailDrawer 
           isOpen={!!selectedPluginId} 
