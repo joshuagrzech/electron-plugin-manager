@@ -5,6 +5,11 @@ export interface Tag {
   name: string;
 }
 
+export interface YabridgeStatus {
+  version: string;
+  paths: string[];
+}
+
 export interface Plugin {
   id: string;
   name: string;

@@ -10,7 +10,14 @@ const api = {
   getAllTags: (): Promise<any[]> => ipcRenderer.invoke('db:get-all-tags'),
   getPluginTags: (pluginId: string): Promise<string[]> => ipcRenderer.invoke('db:get-plugin-tags', pluginId),
   addPluginTag: (pluginId: string, tagName: string): Promise<void> => ipcRenderer.invoke('db:add-plugin-tag', pluginId, tagName),
-  removePluginTag: (pluginId: string, tagName: string): Promise<void> => ipcRenderer.invoke('db:remove-plugin-tag', pluginId, tagName)
+  removePluginTag: (pluginId: string, tagName: string): Promise<void> => ipcRenderer.invoke('db:remove-plugin-tag', pluginId, tagName),
+
+  // Yabridge
+  yabridgeCheckInstall: (): Promise<boolean> => ipcRenderer.invoke('yabridge:check-install'),
+  yabridgeGetStatus: (): Promise<any> => ipcRenderer.invoke('yabridge:get-status'),
+  yabridgeAddPath: (path: string): Promise<void> => ipcRenderer.invoke('yabridge:add-path', path),
+  yabridgeRemovePath: (path: string): Promise<void> => ipcRenderer.invoke('yabridge:remove-path', path),
+  yabridgeSync: (): Promise<{ stdout: string; stderr: string }> => ipcRenderer.invoke('yabridge:sync')
 }
 
 // Use `contextBridge` APIs to expose Electron APIs to

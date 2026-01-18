@@ -1,5 +1,5 @@
 import { ElectronAPI } from '@electron-toolkit/preload'
-import { Plugin } from '../shared/types'
+import { Plugin, YabridgeStatus } from '../shared/types'
 
 interface PluginManagerAPI {
   getPlugins: () => Promise<Plugin[]>
@@ -10,6 +10,12 @@ interface PluginManagerAPI {
   getPluginTags: (pluginId: string) => Promise<string[]>
   addPluginTag: (pluginId: string, tagName: string) => Promise<void>
   removePluginTag: (pluginId: string, tagName: string) => Promise<void>
+  
+  yabridgeCheckInstall: () => Promise<boolean>
+  yabridgeGetStatus: () => Promise<YabridgeStatus>
+  yabridgeAddPath: (path: string) => Promise<void>
+  yabridgeRemovePath: (path: string) => Promise<void>
+  yabridgeSync: () => Promise<{ stdout: string; stderr: string }>
 }
 
 declare global {

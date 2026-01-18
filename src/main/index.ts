@@ -5,11 +5,13 @@ import icon from '../../resources/icon.png?asset'
 import { DatabaseManager } from './db/DatabaseManager'
 import { PluginScanner } from './services/PluginScanner'
 import { LibraryService } from './services/LibraryService'
+import { YabridgeService } from './services/YabridgeService'
 
 // Initialize Services
 let dbManager: DatabaseManager
 let pluginScanner: PluginScanner
 let libraryService: LibraryService
+let yabridgeService: YabridgeService
 
 function createWindow(): void {
   // Create the browser window.
@@ -63,11 +65,19 @@ app.whenReady().then(() => {
   dbManager = new DatabaseManager()
   pluginScanner = new PluginScanner()
   libraryService = new LibraryService(dbManager, pluginScanner)
+  yabridgeService = new YabridgeService()
 
   // IPC Handlers
   ipcMain.handle('db:get-plugins', () => {
     return dbManager.getAllPlugins()
   })
+
+  // Yabridge Handlers
+  ipcMain.handle('yabridge:check-install', () => yabridgeService.checkInstallation())
+  ipcMain.handle('yabridge:get-status', () => yabridgeService.getStatus())
+  ipcMain.handle('yabridge:add-path', (_, path) => yabridgeService.addPath(path))
+  ipcMain.handle('yabridge:remove-path', (_, path) => yabridgeService.removePath(path))
+  ipcMain.handle('yabridge:sync', () => yabridgeService.sync())
 
   ipcMain.handle('db:update-plugin-annotations', (_, id, updates) => {
     dbManager.updatePluginAnnotations(id, updates)

@@ -1,10 +1,6 @@
 import child_process from 'child_process';
 import { promisify } from 'util';
-
-export interface YabridgeStatus {
-  version: string;
-  paths: string[];
-}
+import { YabridgeStatus } from '../../shared/types';
 
 export class YabridgeService {
   async checkInstallation(): Promise<boolean> {
