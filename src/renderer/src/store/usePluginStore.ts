@@ -6,11 +6,13 @@ interface PluginState {
   isScanning: boolean;
   selectedPluginId: string | null;
   filter: 'all' | 'native' | 'bridged';
+  isSettingsOpen: boolean;
   loadPlugins: () => Promise<void>;
   startScan: (directories: string[]) => Promise<void>;
   selectAndScan: () => Promise<void>;
   setSelectedPluginId: (id: string | null) => void;
   setFilter: (filter: 'all' | 'native' | 'bridged') => void;
+  setSettingsOpen: (isOpen: boolean) => void;
 }
 
 export const usePluginStore = create<PluginState>((set, get) => ({
@@ -18,6 +20,7 @@ export const usePluginStore = create<PluginState>((set, get) => ({
   isScanning: false,
   selectedPluginId: null,
   filter: 'all',
+  isSettingsOpen: false,
 
   loadPlugins: async () => {
     try {
@@ -62,5 +65,9 @@ export const usePluginStore = create<PluginState>((set, get) => ({
 
   setFilter: (filter) => {
     set({ filter });
+  },
+
+  setSettingsOpen: (isOpen) => {
+    set({ isSettingsOpen: isOpen });
   }
 }));

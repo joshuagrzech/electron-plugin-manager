@@ -19,18 +19,10 @@ This phase updates the frontend store to handle the new data structures for brid
 ## Phase 3: UI Implementation (Renderer)
 This phase implements the user interface components for managing Wine paths and viewing bridged plugins.
 
-- [ ] Task: Create `YabridgeSettings` Component
-    - [ ] Design a settings panel section for "Linux / Yabridge".
-    - [ ] Implement list view of current monitored paths.
-    - [ ] Implement "Add Path" form/button with directory picker.
-    - [ ] Implement "Sync" button with loading state/log output.
-- [ ] Task: Update `PluginTable` for Bridged Plugins
-    - [ ] Create a `BridgeIcon` or badge component.
-    - [ ] Modify `PluginTable` rows to render this icon if `plugin.isBridged` is true.
-- [ ] Task: Implement Filtering Logic
-    - [ ] Update the sidebar filter to include a "Bridged" category or toggle.
-    - [ ] Connect filter UI to the store's filtering logic.
-- [ ] Task: Conductor - User Manual Verification 'UI Implementation' (Protocol in workflow.md)
+- [x] Task: Create `YabridgeSettings` Component [17196fb]
+- [x] Task: Update `PluginTable` for Bridged Plugins [05d42a5]
+- [x] Task: Implement Filtering Logic [7bd529e]
+- [~] Task: Conductor - User Manual Verification 'UI Implementation' (Protocol in workflow.md)
 
 ## Phase 4: Integration & Polish
 This phase ensures the feature works end-to-end and handles edge cases gracefully.
