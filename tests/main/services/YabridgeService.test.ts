@@ -63,4 +63,29 @@ yabridge 3.8.1
       }
     });
   });
+
+  describe('addPath', () => {
+    it('should execute yabridgectl add with correct path', async () => {
+      execStub.yields(null, '', '');
+      await yabridgeService.addPath('/home/user/vst');
+      assert.ok(execStub.calledWith("yabridgectl add '/home/user/vst'"));
+    });
+
+    it('should reject invalid paths', async () => {
+      try {
+        await yabridgeService.addPath('/home/user/vst; rm -rf /');
+        assert.fail('Should have rejected unsafe path');
+      } catch (error) {
+        assert.match(error.message, /Invalid path/);
+      }
+    });
+  });
+
+  describe('removePath', () => {
+    it('should execute yabridgectl rm with correct path', async () => {
+      execStub.yields(null, '', '');
+      await yabridgeService.removePath('/home/user/vst');
+      assert.ok(execStub.calledWith("yabridgectl rm '/home/user/vst'"));
+    });
+  });
 });

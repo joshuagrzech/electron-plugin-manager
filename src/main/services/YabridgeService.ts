@@ -25,6 +25,33 @@ export class YabridgeService {
     }
   }
 
+  async addPath(path: string): Promise<void> {
+    this.validatePath(path);
+    const safePath = this.escapePath(path);
+    await this.execCommand(`yabridgectl add '${safePath}'`);
+  }
+
+  async removePath(path: string): Promise<void> {
+    this.validatePath(path);
+    const safePath = this.escapePath(path);
+    await this.execCommand(`yabridgectl rm '${safePath}'`);
+  }
+
+  private validatePath(path: string): void {
+    if (!path || path.trim() === '') {
+      throw new Error('Invalid path: Path cannot be empty');
+    }
+    // Basic injection prevention for obvious control characters
+    if (/[;&|`$]/.test(path)) {
+      throw new Error('Invalid path: Contains unsafe characters');
+    }
+  }
+
+  private escapePath(path: string): string {
+    // Escape single quotes for shell usage
+    return path.replace(/'/g, "'\\''");
+  }
+
   // Wrapper to allow easier testing/mocking if needed, 
   // though stubbing child_process.exec should work if done before this is called.
   private execCommand(command: string): Promise<{ stdout: string; stderr: string }> {
