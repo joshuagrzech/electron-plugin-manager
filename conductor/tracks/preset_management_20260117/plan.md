@@ -12,13 +12,9 @@ This phase establishes the foundation for preset storage and the scanning engine
 ## Phase 2: Preset Store & Integration (Frontend)
 This phase connects the backend to the UI and updates the application state.
 
-- [ ] Task: Create `usePresetStore`
-    - [ ] Define state for the preset list, current scanning status, and search filters.
-    - [ ] Implement actions for loading, updating, and triggering scans.
-- [ ] Task: Update Sidebar Navigation
-    - [ ] Add "Presets" icon/link to the Sidebar.
-    - [ ] Create a routing mechanism (or simple state toggle) to switch between Plugin and Preset views.
-- [ ] Task: Conductor - User Manual Verification 'Preset Store & Integration' (Protocol in workflow.md)
+- [x] Task: Create `usePresetStore` [bf93e86]
+- [x] Task: Update Sidebar Navigation [91289b5]
+- [~] Task: Conductor - User Manual Verification 'Preset Store & Integration' (Protocol in workflow.md)
 
 ## Phase 3: UI Implementation
 This phase builds the interactive components for managing presets.
