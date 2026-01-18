@@ -20,7 +20,7 @@
 - [x] Task: Conductor - User Manual Verification 'Phase 2: Frontend - Detail Drawer & Components' (Protocol in workflow.md) [checkpoint: b64588d]
 
 ## Phase 3: Frontend - Tagging System & Integration
-- [ ] Task: Implement Hybrid Tagging Component
+- [~] Task: Implement Hybrid Tagging Component
     - [ ] Task: Write tests for the Tagging component (input, suggestions, tag removal).
     - [ ] Task: Implement tagging UI with an input field and suggestion dropdown.
     - [ ] Task: Integrate with `db:get-tags` for suggestions.

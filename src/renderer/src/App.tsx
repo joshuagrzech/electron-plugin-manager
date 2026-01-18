@@ -7,6 +7,7 @@ import { FavoriteToggle } from './components/FavoriteToggle'
 import { NoteEditor } from './components/NoteEditor'
 import { usePluginStore } from './store/usePluginStore'
 import { SettingsModal } from './components/SettingsModal'
+import { TaggingSystem } from './components/TaggingSystem'
 
 function App(): React.ReactElement {
   const { 
@@ -18,12 +19,17 @@ function App(): React.ReactElement {
     setSelectedPluginId,
     filter,
     setFilter,
-    updatePlugin
+    updatePlugin,
+    allTags,
+    loadAllTags,
+    addTag,
+    removeTag
   } = usePluginStore()
 
   useEffect(() => {
     loadPlugins()
-  }, [loadPlugins])
+    loadAllTags()
+  }, [loadPlugins, loadAllTags])
 
   const filteredPlugins = useMemo(() => {
     if (filter === 'all') return plugins;
@@ -123,6 +129,17 @@ function App(): React.ReactElement {
                 <NoteEditor 
                   value={selectedPlugin.notes || ''} 
                   onChange={(val) => updatePlugin(selectedPlugin.id, { notes: val })} 
+                />
+              </div>
+
+              {/* Tags */}
+              <div>
+                <h4 className="text-sm font-medium text-gray-500 uppercase tracking-wider mb-2">Tags</h4>
+                <TaggingSystem
+                  tags={selectedPlugin.tags || []}
+                  suggestions={allTags}
+                  onAddTag={(tag) => addTag(selectedPlugin.id, tag)}
+                  onRemoveTag={(tag) => removeTag(selectedPlugin.id, tag)}
                 />
               </div>
 

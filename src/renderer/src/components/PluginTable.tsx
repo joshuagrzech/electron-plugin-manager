@@ -15,7 +15,9 @@ export function PluginTable({ plugins }: PluginTableProps): React.ReactElement {
         <table className="min-w-full divide-y divide-gray-800 relative">
           <thead className="bg-gray-800 sticky top-0 z-10 shadow-sm">
             <tr>
+              <th scope="col" className="w-10 px-4 py-3 bg-gray-800 text-left"></th>
               <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider bg-gray-800">Name</th>
+              <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider bg-gray-800">Rating</th>
               <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider bg-gray-800">Format</th>
               <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider bg-gray-800">Manufacturer</th>
               <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider bg-gray-800">Version</th>
@@ -24,7 +26,7 @@ export function PluginTable({ plugins }: PluginTableProps): React.ReactElement {
           <tbody className="bg-gray-900 divide-y divide-gray-800">
             {plugins.length === 0 ? (
               <tr>
-                <td colSpan={4} className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 italic text-center">
+                <td colSpan={6} className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 italic text-center">
                   No plugins found. Click 'Scan Plugins' to start.
                 </td>
               </tr>
@@ -39,6 +41,11 @@ export function PluginTable({ plugins }: PluginTableProps): React.ReactElement {
                       : 'hover:bg-gray-800/50'
                   }`}
                 >
+                  <td className="px-4 py-4 whitespace-nowrap text-center">
+                    {plugin.is_favorite ? (
+                      <span className="text-red-500" title="Favorite">❤️</span>
+                    ) : null}
+                  </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-200 font-medium">
                     {plugin.name}
                     {plugin.is_bridged && (
@@ -46,6 +53,12 @@ export function PluginTable({ plugins }: PluginTableProps): React.ReactElement {
                         WINE
                       </span>
                     )}
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-yellow-500">
+                    <span className="opacity-80">
+                      {'★'.repeat(plugin.rating || 0)}
+                      <span className="opacity-20">{'★'.repeat(5 - (plugin.rating || 0))}</span>
+                    </span>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
                     <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full 

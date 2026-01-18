@@ -7,6 +7,7 @@ interface PluginState {
   selectedPluginId: string | null;
   filter: 'all' | 'native' | 'bridged';
   isSettingsOpen: boolean;
+  allTags: string[];
   loadPlugins: () => Promise<void>;
   startScan: (directories: string[]) => Promise<void>;
   selectAndScan: () => Promise<void>;
@@ -14,6 +15,9 @@ interface PluginState {
   setFilter: (filter: 'all' | 'native' | 'bridged') => void;
   setSettingsOpen: (isOpen: boolean) => void;
   updatePlugin: (id: string, updates: Partial<Plugin>) => Promise<void>;
+  loadAllTags: () => Promise<void>;
+  addTag: (pluginId: string, tag: string) => Promise<void>;
+  removeTag: (pluginId: string, tag: string) => Promise<void>;
 }
 
 export const usePluginStore = create<PluginState>((set, get) => ({
@@ -22,6 +26,7 @@ export const usePluginStore = create<PluginState>((set, get) => ({
   selectedPluginId: null,
   filter: 'all',
   isSettingsOpen: false,
+  allTags: [],
 
   loadPlugins: async () => {
     try {
@@ -30,6 +35,58 @@ export const usePluginStore = create<PluginState>((set, get) => ({
       set({ plugins });
     } catch (error) {
       console.error('Failed to load plugins:', error);
+    }
+  },
+
+  loadAllTags: async () => {
+    try {
+      // @ts-ignore
+      const tags = await window.api.getAllTags();
+      set({ allTags: tags.map((t: any) => t.name) });
+    } catch (error) {
+      console.error('Failed to load all tags:', error);
+    }
+  },
+
+  addTag: async (pluginId, tag) => {
+    try {
+      // @ts-ignore
+      await window.api.addPluginTag(pluginId, tag);
+      
+      // Update local state
+      set((state) => ({
+        plugins: state.plugins.map((p) => {
+          if (p.id === pluginId) {
+            const currentTags = p.tags || [];
+            if (!currentTags.includes(tag)) {
+              return { ...p, tags: [...currentTags, tag] };
+            }
+          }
+          return p;
+        }),
+        allTags: state.allTags.includes(tag) ? state.allTags : [...state.allTags, tag]
+      }));
+    } catch (error) {
+      console.error('Failed to add tag:', error);
+    }
+  },
+
+  removeTag: async (pluginId, tag) => {
+    try {
+      // @ts-ignore
+      await window.api.removePluginTag(pluginId, tag);
+
+      // Update local state
+      set((state) => ({
+        plugins: state.plugins.map((p) => {
+          if (p.id === pluginId) {
+            return { ...p, tags: (p.tags || []).filter((t) => t !== tag) };
+          }
+          return p;
+        })
+      }));
+    } catch (error) {
+      console.error('Failed to remove tag:', error);
     }
   },
 

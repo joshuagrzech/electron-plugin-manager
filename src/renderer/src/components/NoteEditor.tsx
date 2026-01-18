@@ -14,10 +14,18 @@ export function NoteEditor({ value, onChange, placeholder }: NoteEditorProps): R
     setLocalValue(value);
   }, [value]);
 
+  // Debounce updates
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (localValue !== value) {
+        onChange(localValue);
+      }
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [localValue, onChange, value]);
+
   const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    const newValue = e.target.value;
-    setLocalValue(newValue);
-    onChange(newValue);
+    setLocalValue(e.target.value);
   };
 
   return (

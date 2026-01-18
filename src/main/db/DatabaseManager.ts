@@ -104,11 +104,21 @@ export class DatabaseManager {
   public getAllPlugins(): Plugin[] {
     const stmt = this.db.prepare('SELECT * FROM plugins ORDER BY name ASC');
     const plugins = stmt.all() as any[];
-    return plugins.map(p => ({
-      ...p,
-      is_favorite: Boolean(p.is_favorite),
-      is_bridged: Boolean(p.is_bridged)
-    }));
+    
+    return plugins.map(p => {
+      const tags = this.db.prepare(`
+        SELECT t.name FROM tags t
+        JOIN plugin_tags pt ON t.id = pt.tag_id
+        WHERE pt.plugin_id = ?
+      `).all(p.id) as { name: string }[];
+
+      return {
+        ...p,
+        is_favorite: Boolean(p.is_favorite),
+        is_bridged: Boolean(p.is_bridged),
+        tags: tags.map(t => t.name)
+      };
+    });
   }
 
   public updatePluginAnnotations(id: string, updates: { rating?: number, notes?: string, is_favorite?: boolean }): void {
