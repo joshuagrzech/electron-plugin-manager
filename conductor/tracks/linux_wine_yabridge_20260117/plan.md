@@ -27,10 +27,6 @@ This phase implements the user interface components for managing Wine paths and 
 ## Phase 4: Integration & Polish
 This phase ensures the feature works end-to-end and handles edge cases gracefully.
 
-- [ ] Task: Platform Guarding
-    - [ ] Ensure `YabridgeSettings` is only visible/accessible on Linux.
-    - [ ] specific logic to hide/show UI elements based on `window.electron.platform`.
-- [ ] Task: Error Handling & Empty States
-    - [ ] Handle case where `yabridgectl` is missing (show guide/link).
-    - [ ] Handle sync failures gracefully in the UI.
-- [ ] Task: Conductor - User Manual Verification 'Integration & Polish' (Protocol in workflow.md)
+- [x] Task: Platform Guarding [effb34a]
+- [x] Task: Error Handling & Empty States
+- [~] Task: Conductor - User Manual Verification 'Integration & Polish' (Protocol in workflow.md)
