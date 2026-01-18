@@ -8,6 +8,7 @@ const api = {
   startScan: (directories: string[]): Promise<void> => ipcRenderer.invoke('scanner:start', directories),
   selectDirectory: (): Promise<string[] | null> => ipcRenderer.invoke('dialog:openDirectory'),
   updatePluginAnnotations: (id: string, updates: any): Promise<void> => ipcRenderer.invoke('db:update-plugin-annotations', id, updates),
+  getAllManufacturers: (): Promise<string[]> => ipcRenderer.invoke('db:get-all-manufacturers'),
   getAllTags: (): Promise<any[]> => ipcRenderer.invoke('db:get-all-tags'),
   getPluginTags: (pluginId: string): Promise<string[]> => ipcRenderer.invoke('db:get-plugin-tags', pluginId),
   addPluginTag: (pluginId: string, tagName: string): Promise<void> => ipcRenderer.invoke('db:add-plugin-tag', pluginId, tagName),

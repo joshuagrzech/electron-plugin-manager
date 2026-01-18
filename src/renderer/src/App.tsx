@@ -8,6 +8,8 @@ import { NoteEditor } from './components/NoteEditor'
 import { usePluginStore } from './store/usePluginStore'
 import { SettingsModal } from './components/SettingsModal'
 import { TaggingSystem } from './components/TaggingSystem'
+import { ManufacturerInput } from './components/ManufacturerInput'
+import { CategorySelector } from './components/CategorySelector'
 
 function App(): React.ReactElement {
   const { 
@@ -23,13 +25,16 @@ function App(): React.ReactElement {
     allTags,
     loadAllTags,
     addTag,
-    removeTag
+    removeTag,
+    allManufacturers,
+    loadAllManufacturers
   } = usePluginStore()
 
   useEffect(() => {
     loadPlugins()
     loadAllTags()
-  }, [loadPlugins, loadAllTags])
+    loadAllManufacturers()
+  }, [loadPlugins, loadAllTags, loadAllManufacturers])
 
   const filteredPlugins = useMemo(() => {
     if (filter === 'all') return plugins;
@@ -117,9 +122,20 @@ function App(): React.ReactElement {
                   <h4 className="text-sm font-medium text-gray-500 uppercase tracking-wider mb-1">Version</h4>
                   <p className="text-gray-300 font-mono text-sm">{selectedPlugin.version || 'N/A'}</p>
                 </div>
-                <div className="col-span-2">
+                <div>
                   <h4 className="text-sm font-medium text-gray-500 uppercase tracking-wider mb-1">Manufacturer</h4>
-                  <p className="text-gray-300">{selectedPlugin.manufacturer || 'Unknown'}</p>
+                  <ManufacturerInput
+                    value={selectedPlugin.manufacturer || ''}
+                    suggestions={allManufacturers}
+                    onChange={(val) => updatePlugin(selectedPlugin.id, { manufacturer: val })}
+                  />
+                </div>
+                <div>
+                  <h4 className="text-sm font-medium text-gray-500 uppercase tracking-wider mb-1">Category</h4>
+                  <CategorySelector
+                    value={selectedPlugin.category || ''}
+                    onChange={(val) => updatePlugin(selectedPlugin.id, { category: val })}
+                  />
                 </div>
               </div>
 

@@ -12,7 +12,16 @@ Transform the plugin library from a static list into an interactive management t
     - As users type, the system suggests existing tags to maintain consistency.
     - Pressing Enter creates a new tag if it doesn't exist.
 - **Favorites:** A simple toggle (heart/star icon) to mark "top-tier" plugins for quick filtering.
-- **Persistence:** All annotations (ratings, notes, tags, favorites) must be saved to the SQLite database via IPC.
+- **Tag Filtering:** 
+    - Implement a way to view all unique tags in the library.
+    - Allow users to filter the plugin table by one or more selected tags.
+- **Editable Manufacturer:** 
+    - Change the Manufacturer field in the Detail View from static text to a hybrid input (similar to tagging).
+    - Provide suggestions from existing manufacturers in the database.
+- **Plugin Category:**
+    - Each plugin must have a "Category" field (e.g., Instrument, Audio Effect, MIDI Effect, Utility).
+    - Provide a predefined list of standard categories but allow custom ones if needed.
+- **Persistence:** All annotations (ratings, notes, tags, favorites, manufacturer, category) must be saved to the SQLite database via IPC.
 
 ## Non-Functional Requirements
 - **Responsive Animations:** The detail drawer should open and close with a smooth CSS transition (Tailwind `transition-transform`).
@@ -25,6 +34,9 @@ Transform the plugin library from a static list into an interactive management t
 - [ ] Users can assign a 1-5 star rating.
 - [ ] Users can enter and save long-form text notes.
 - [ ] Users can add tags; the system provides suggestions from the pool of existing tags.
+- [ ] Users can filter the library by selecting tags.
+- [ ] Users can edit the Manufacturer name; the system suggests existing manufacturers.
+- [ ] Users can set a Category for each plugin.
 - [ ] Closing and reopening the app preserves all user annotations.
 
 ## Out of Scope

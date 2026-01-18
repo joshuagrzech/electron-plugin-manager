@@ -64,6 +64,7 @@ export class DatabaseManager {
     `);
 
     this.migrateV3();
+    this.migrateV4();
   }
 
   private migrateV3(): void {
@@ -75,27 +76,38 @@ export class DatabaseManager {
     }
   }
 
+  private migrateV4(): void {
+    const columns = this.db.prepare("PRAGMA table_info(plugins)").all() as any[];
+    const columnNames = columns.map(c => c.name);
+
+    if (!columnNames.includes('category')) {
+      this.db.exec(`ALTER TABLE plugins ADD COLUMN category TEXT`);
+    }
+  }
+
   public getDb(): Database.Database {
     return this.db;
   }
 
   public upsertPlugin(plugin: Plugin): void {
     const stmt = this.db.prepare(`
-      INSERT INTO plugins (id, name, path, format, manufacturer, version, is_bridged)
-      VALUES (@id, @name, @path, @format, @manufacturer, @version, @is_bridged)
+      INSERT INTO plugins (id, name, path, format, manufacturer, version, is_bridged, category)
+      VALUES (@id, @name, @path, @format, @manufacturer, @version, @is_bridged, @category)
       ON CONFLICT(path) DO UPDATE SET
         name = excluded.name,
         format = excluded.format,
         manufacturer = excluded.manufacturer,
         version = excluded.version,
         is_bridged = excluded.is_bridged,
+        category = COALESCE(excluded.category, plugins.category),
         scanned_at = CURRENT_TIMESTAMP
     `);
     
     // Ensure boolean is converted to 0/1 for SQLite
     const params = {
       ...plugin,
-      is_bridged: plugin.is_bridged ? 1 : 0
+      is_bridged: plugin.is_bridged ? 1 : 0,
+      category: plugin.category || null
     };
     
     stmt.run(params);
@@ -121,7 +133,7 @@ export class DatabaseManager {
     });
   }
 
-  public updatePluginAnnotations(id: string, updates: { rating?: number, notes?: string, is_favorite?: boolean }): void {
+  public updatePluginAnnotations(id: string, updates: { rating?: number, notes?: string, is_favorite?: boolean, manufacturer?: string, category?: string }): void {
     const fields: string[] = [];
     const params: any = { id };
 
@@ -137,11 +149,24 @@ export class DatabaseManager {
       fields.push('is_favorite = @is_favorite');
       params.is_favorite = updates.is_favorite ? 1 : 0;
     }
+    if (updates.manufacturer !== undefined) {
+      fields.push('manufacturer = @manufacturer');
+      params.manufacturer = updates.manufacturer;
+    }
+    if (updates.category !== undefined) {
+      fields.push('category = @category');
+      params.category = updates.category;
+    }
 
     if (fields.length === 0) return;
 
     const sql = `UPDATE plugins SET ${fields.join(', ')} WHERE id = @id`;
     this.db.prepare(sql).run(params);
+  }
+
+  public getAllManufacturers(): string[] {
+    const rows = this.db.prepare('SELECT DISTINCT manufacturer FROM plugins WHERE manufacturer IS NOT NULL AND manufacturer != \'Unknown\' ORDER BY manufacturer ASC').all() as { manufacturer: string }[];
+    return rows.map(r => r.manufacturer);
   }
 
   public getAllTags(): { id: number, name: string }[] {

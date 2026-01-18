@@ -7,6 +7,7 @@ interface PluginManagerAPI {
   startScan: (directories: string[]) => Promise<void>
   selectDirectory: () => Promise<string[] | null>
   updatePluginAnnotations: (id: string, updates: Partial<Plugin>) => Promise<void>
+  getAllManufacturers: () => Promise<string[]>
   getAllTags: () => Promise<{ id: number; name: string }[]>
   getPluginTags: (pluginId: string) => Promise<string[]>
   addPluginTag: (pluginId: string, tagName: string) => Promise<void>

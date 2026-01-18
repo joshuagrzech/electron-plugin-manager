@@ -83,6 +83,10 @@ app.whenReady().then(() => {
     dbManager.updatePluginAnnotations(id, updates)
   })
 
+  ipcMain.handle('db:get-all-manufacturers', () => {
+    return dbManager.getAllManufacturers()
+  })
+
   ipcMain.handle('db:get-all-tags', () => {
     return dbManager.getAllTags()
   })

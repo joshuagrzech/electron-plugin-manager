@@ -8,6 +8,7 @@ interface PluginState {
   filter: 'all' | 'native' | 'bridged';
   isSettingsOpen: boolean;
   allTags: string[];
+  allManufacturers: string[];
   loadPlugins: () => Promise<void>;
   startScan: (directories: string[]) => Promise<void>;
   selectAndScan: () => Promise<void>;
@@ -16,6 +17,7 @@ interface PluginState {
   setSettingsOpen: (isOpen: boolean) => void;
   updatePlugin: (id: string, updates: Partial<Plugin>) => Promise<void>;
   loadAllTags: () => Promise<void>;
+  loadAllManufacturers: () => Promise<void>;
   addTag: (pluginId: string, tag: string) => Promise<void>;
   removeTag: (pluginId: string, tag: string) => Promise<void>;
 }
@@ -27,6 +29,7 @@ export const usePluginStore = create<PluginState>((set, get) => ({
   filter: 'all',
   isSettingsOpen: false,
   allTags: [],
+  allManufacturers: [],
 
   loadPlugins: async () => {
     try {
@@ -35,6 +38,16 @@ export const usePluginStore = create<PluginState>((set, get) => ({
       set({ plugins });
     } catch (error) {
       console.error('Failed to load plugins:', error);
+    }
+  },
+
+  loadAllManufacturers: async () => {
+    try {
+      // @ts-ignore
+      const manufacturers = await window.api.getAllManufacturers();
+      set({ allManufacturers: manufacturers });
+    } catch (error) {
+      console.error('Failed to load all manufacturers:', error);
     }
   },
 
@@ -100,6 +113,11 @@ export const usePluginStore = create<PluginState>((set, get) => ({
       set((state) => ({
         plugins: state.plugins.map((p) => (p.id === id ? { ...p, ...updates } : p))
       }));
+
+      // 3. Refresh lists if relevant fields changed
+      if (updates.manufacturer) {
+        get().loadAllManufacturers();
+      }
     } catch (error) {
       console.error('Failed to update plugin:', error);
     }

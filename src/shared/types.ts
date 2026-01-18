@@ -17,6 +17,7 @@ export interface Plugin {
   format: PluginFormat;
   manufacturer?: string;
   version?: string;
+  category?: string;
   scanned_at?: string;
   rating?: number;
   notes?: string;
