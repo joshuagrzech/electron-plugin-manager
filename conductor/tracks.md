@@ -9,3 +9,9 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 - [~] **Track: Library Enrichment & User Annotations**
   *Link: [./conductor/tracks/library_enrichment_20260117/](./conductor/tracks/library_enrichment_20260117/)*
+
+- [ ] **Track: Linux Wine & Yabridge Support**
+  *Link: [./conductor/tracks/linux_wine_yabridge_20260117/](./conductor/tracks/linux_wine_yabridge_20260117/)*
+
+- [~] **Track: UI Responsiveness Fix**
+  *Link: [./conductor/tracks/ui_responsiveness_20260117/](./conductor/tracks/ui_responsiveness_20260117/)*
