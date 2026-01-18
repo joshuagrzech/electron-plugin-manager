@@ -2,6 +2,9 @@ import { useEffect, useMemo } from 'react'
 import { Layout } from './components/Layout'
 import { PluginTable } from './components/PluginTable'
 import { DetailDrawer } from './components/DetailDrawer'
+import { StarRating } from './components/StarRating'
+import { FavoriteToggle } from './components/FavoriteToggle'
+import { NoteEditor } from './components/NoteEditor'
 import { usePluginStore } from './store/usePluginStore'
 
 function App(): React.ReactElement {
@@ -46,12 +49,29 @@ function App(): React.ReactElement {
         >
           {selectedPlugin ? (
             <div className="space-y-6">
-              <div>
-                <h4 className="text-sm font-medium text-gray-500 uppercase tracking-wider mb-1">Name</h4>
-                <p className="text-xl font-bold text-white">{selectedPlugin.name}</p>
+              {/* Header with Title and Favorite */}
+              <div className="flex justify-between items-start">
+                <div>
+                  <h4 className="text-sm font-medium text-gray-500 uppercase tracking-wider mb-1">Name</h4>
+                  <p className="text-xl font-bold text-white break-words">{selectedPlugin.name}</p>
+                </div>
+                <FavoriteToggle 
+                  isFavorite={!!selectedPlugin.is_favorite} 
+                  onToggle={() => console.log('Toggle Favorite', selectedPlugin.id)} 
+                />
               </div>
               
-              <div className="grid grid-cols-2 gap-4">
+              {/* Rating */}
+              <div>
+                <h4 className="text-sm font-medium text-gray-500 uppercase tracking-wider mb-2">Rating</h4>
+                <StarRating 
+                  rating={selectedPlugin.rating || 0} 
+                  onChange={(r) => console.log('Set Rating', r)} 
+                />
+              </div>
+
+              {/* Metadata Grid */}
+              <div className="grid grid-cols-2 gap-4 bg-gray-800/50 p-3 rounded-lg border border-gray-800">
                 <div>
                   <h4 className="text-sm font-medium text-gray-500 uppercase tracking-wider mb-1">Format</h4>
                   <p className="text-gray-300">{selectedPlugin.format}</p>
@@ -60,23 +80,27 @@ function App(): React.ReactElement {
                   <h4 className="text-sm font-medium text-gray-500 uppercase tracking-wider mb-1">Version</h4>
                   <p className="text-gray-300 font-mono text-sm">{selectedPlugin.version || 'N/A'}</p>
                 </div>
-              </div>
-              
-              <div>
-                <h4 className="text-sm font-medium text-gray-500 uppercase tracking-wider mb-1">Manufacturer</h4>
-                <p className="text-gray-300">{selectedPlugin.manufacturer || 'Unknown'}</p>
+                <div className="col-span-2">
+                  <h4 className="text-sm font-medium text-gray-500 uppercase tracking-wider mb-1">Manufacturer</h4>
+                  <p className="text-gray-300">{selectedPlugin.manufacturer || 'Unknown'}</p>
+                </div>
               </div>
 
+              {/* Notes */}
+              <div>
+                <h4 className="text-sm font-medium text-gray-500 uppercase tracking-wider mb-2">Notes</h4>
+                <NoteEditor 
+                  value={selectedPlugin.notes || ''} 
+                  onChange={(val) => console.log('Notes changed', val)} 
+                />
+              </div>
+
+              {/* Path */}
               <div>
                 <h4 className="text-sm font-medium text-gray-500 uppercase tracking-wider mb-1">Path</h4>
-                <p className="text-gray-400 text-xs font-mono break-all bg-gray-800 p-2 rounded">
+                <p className="text-gray-400 text-xs font-mono break-all bg-gray-900 p-2 rounded border border-gray-800">
                   {selectedPlugin.path}
                 </p>
-              </div>
-              
-              {/* Placeholders for future annotations */}
-              <div className="pt-4 border-t border-gray-800">
-                <p className="text-gray-500 text-sm italic">Annotation tools coming soon...</p>
               </div>
             </div>
           ) : (
