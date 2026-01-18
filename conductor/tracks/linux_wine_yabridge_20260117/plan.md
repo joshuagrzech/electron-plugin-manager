@@ -9,12 +9,12 @@ This phase focuses on the backend logic to interact with `yabridgectl`, ensuring
 - [x] Task: Register IPC Handlers [f37b58c]
 - [x] Task: Conductor - User Manual Verification 'Core Service & IPC' (Protocol in workflow.md) [checkpoint: f9bd3f8]
 
-## Phase 2: State & Data Model (Frontend)
+## Phase 2: State & Data Model (Frontend) [checkpoint: fa459a0]
 This phase updates the frontend store to handle the new data structures for bridged plugins and Yabridge configuration.
 
 - [x] Task: Update `usePluginStore` or Create `useYabridgeStore` [38f6a83]
 - [x] Task: Enhance Plugin Data Model [updated]
-- [~] Task: Conductor - User Manual Verification 'State & Data Model' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'State & Data Model' (Protocol in workflow.md) [checkpoint: fa459a0]
 
 ## Phase 3: UI Implementation (Renderer)
 This phase implements the user interface components for managing Wine paths and viewing bridged plugins.
