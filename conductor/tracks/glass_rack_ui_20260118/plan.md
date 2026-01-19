@@ -37,7 +37,7 @@ Migrate the primary plugin management interface.
 - [x] Task: Redesign Detail Panel [a160394]
     - [ ] Implement slide-in animation with Framer Motion.
     - [ ] Update typography and spacing to match the new system.
-- [ ] Task: Implement Toast Notifications
+- [x] Task: Implement Toast Notifications [12988f8]
     - [ ] Replace any alert/console logs with Radix Toast notifications.
 - [ ] Task: Conductor - User Manual Verification 'Phase 3: Plugin Discovery & Detail View Redesign' (Protocol in workflow.md)
 
