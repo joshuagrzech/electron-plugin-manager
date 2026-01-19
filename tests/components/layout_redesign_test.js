@@ -14,7 +14,8 @@ try {
 
   // Check for glass morphism utility usage (e.g., backdrop-blur, bg-opacity)
   // We expect Tailwind classes for glass effect
-  const hasGlassEffect = content.includes('backdrop-blur') || content.includes('bg-opacity') || content.includes('blur-')
+  const hasGlassEffect =
+    content.includes('backdrop-blur') || content.includes('bg-opacity') || content.includes('blur-')
   assert.ok(
     hasGlassEffect,
     'Layout should use glass morphism classes (backdrop-blur, bg-opacity, or blur-)'

@@ -54,7 +54,7 @@ Implement the dashboard for system health and updates.
     - [x] Sub-task: Create `HealthPanel` component for broken paths.
 
     - [x] Sub-task: Write tests for data rendering in lists.
-- [ ] Task: Conductor - User Manual Verification 'Phase 3' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 3' (Protocol in workflow.md)
 
 ## Phase 4: Data Integration & Polish
 

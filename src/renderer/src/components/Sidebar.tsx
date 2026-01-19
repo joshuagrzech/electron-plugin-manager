@@ -15,14 +15,14 @@ export function Sidebar(): React.ReactElement {
     currentView,
     setCurrentView
   } = usePluginStore()
-  
+
   const { activeMode, setActiveMode } = useAppStore()
-  
+
   const isLinux = window.api.platform === 'linux'
 
   const modes = [
     { id: 'find-sound' as AppMode, label: 'Find a Sound', icon: Search, color: 'text-cyan-400' },
-    { id: 'maintenance' as AppMode, label: 'Maintenance', icon: Activity, color: 'text-amber-400' },
+    { id: 'maintenance' as AppMode, label: 'Maintenance', icon: Activity, color: 'text-amber-400' }
   ]
 
   return (

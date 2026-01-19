@@ -47,7 +47,7 @@ function testDetailDrawer() {
     }
 
     // 4. Check Motion Logic
-    if (!content.includes('initial={{ x: \'100%\'') || !content.includes('animate={{ x: 0')) {
+    if (!content.includes("initial={{ x: '100%'") || !content.includes('animate={{ x: 0')) {
       throw new Error('Missing Framer Motion animation props for drawer')
     }
 

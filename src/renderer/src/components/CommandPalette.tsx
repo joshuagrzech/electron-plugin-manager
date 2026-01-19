@@ -1,9 +1,16 @@
-
 import { Command } from 'cmdk'
 import { useEffect, useState } from 'react'
 import { usePluginStore } from '../store/usePluginStore'
 import { useAppStore } from '../store/useAppStore'
-import { Library, ListMusic, Settings, Search, Activity, Search as FindSoundIcon, Plug } from 'lucide-react'
+import {
+  Library,
+  ListMusic,
+  Settings,
+  Search,
+  Activity,
+  Search as FindSoundIcon,
+  Plug
+} from 'lucide-react'
 
 export const CommandPalette = (): JSX.Element => {
   const [open, setOpen] = useState(false)
@@ -76,11 +83,13 @@ export const CommandPalette = (): JSX.Element => {
             <Command.Item
               key={plugin.id}
               value={`${plugin.name} ${plugin.manufacturer}`}
-              onSelect={() => runCommand(() => {
-                setActiveMode('find-sound')
-                setCurrentView('plugins')
-                setSelectedPluginId(plugin.id)
-              })}
+              onSelect={() =>
+                runCommand(() => {
+                  setActiveMode('find-sound')
+                  setCurrentView('plugins')
+                  setSelectedPluginId(plugin.id)
+                })
+              }
               className="relative flex cursor-pointer select-none items-center rounded-md px-2 py-2 text-sm outline-none aria-selected:bg-slate-800 aria-selected:text-slate-100 text-slate-400 transition-colors"
             >
               <Plug className="mr-2 h-4 w-4" />
