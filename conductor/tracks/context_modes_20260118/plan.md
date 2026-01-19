@@ -19,7 +19,7 @@ Establish the "Glass Rack" visual identity and the main application shell.
     - [x] Sub-task: Implement "Active Pill" animation in Sidebar.
 - [ ] Task: Conductor - User Manual Verification 'Phase 1' (Protocol in workflow.md)
 
-## Phase 2: Mode 1 - "Find a Sound" (Creative)
+## Phase 2: Mode 1 - "Find a Sound" (Creative) [checkpoint: c84c9cd]
 
 Implement the search-driven interface for plugin discovery.
 
