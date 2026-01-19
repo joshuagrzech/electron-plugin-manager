@@ -3,7 +3,7 @@
 ## Phase 1: Foundation & Design Tokens
 Establish the base theme, typography, and component library foundation.
 
-- [ ] Task: Update Tailwind Configuration
+- [x] Task: Update Tailwind Configuration [47b9817]
     - [ ] Update `tailwind.config.js` with `slate-950`, `cyan-400` accents, and shadcn/ui variables.
     - [ ] Configure Inter typography as the default font.
 - [ ] Task: Initialize shadcn/ui & Radix UI
