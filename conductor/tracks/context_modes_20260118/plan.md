@@ -23,12 +23,11 @@ Establish the "Glass Rack" visual identity and the main application shell.
 
 Implement the search-driven interface for plugin discovery.
 
-- [ ] Task: Implement Command Palette (cmdk)
-  - [ ] Sub-task: Install `cmdk`.
-  - [ ] Sub-task: Create `CommandPalette` component with custom "Glass" styling.
-  - [ ] Sub-task: Connect `CommandPalette` to plugin store search.
-  - [ ] Sub-task: Write tests for search input handling.
-- [ ] Task: Implement Plugin Card Component
+- [x] Task: Implement Command Palette (cmdk) 3b5836f
+    - [x] Sub-task: Install `cmdk`.
+    - [x] Sub-task: Create `CommandPalette` component with custom "Glass" styling.
+    - [x] Sub-task: Connect `CommandPalette` to plugin store search.
+    - [x] Sub-task: Write tests for search input handling.- [ ] Task: Implement Plugin Card Component
   - [ ] Sub-task: Create `PluginCard` with logo placeholder, name, vendor, and tags.
   - [ ] Sub-task: Implement hover effects (scale + glow).
   - [ ] Sub-task: Write snapshot tests for `PluginCard`.
