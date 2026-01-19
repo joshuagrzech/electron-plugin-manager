@@ -6,7 +6,7 @@ Establish the base theme, typography, and component library foundation.
 - [x] Task: Update Tailwind Configuration [47b9817]
     - [ ] Update `tailwind.config.js` with `slate-950`, `cyan-400` accents, and shadcn/ui variables.
     - [ ] Configure Inter typography as the default font.
-- [ ] Task: Initialize shadcn/ui & Radix UI
+- [x] Task: Initialize shadcn/ui & Radix UI [5ae52b8]
     - [ ] Install necessary dependencies (`shadcn/ui` CLI, `radix-ui` primitives).
     - [ ] Set up the `components/ui` directory and base primitives (Button, Input, Dialog, etc.).
 - [ ] Task: Set up Framer Motion & cmdk
