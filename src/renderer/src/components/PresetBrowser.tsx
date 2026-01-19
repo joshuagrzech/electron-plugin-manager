@@ -1,9 +1,15 @@
-import React, { useEffect, useMemo } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
 import { usePresetStore } from '../store/usePresetStore'
 import { usePluginStore } from '../store/usePluginStore'
 import { StarRating } from './StarRating'
 import { FavoriteToggle } from './FavoriteToggle'
 import { Preset, Plugin } from '../../../shared/types'
+import { Search, Filter, Plus, X, Tag } from 'lucide-react'
+import { Button } from './ui/button'
+import { Badge } from './ui/badge'
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from './ui/accordion'
+import { cn } from '../lib/utils'
 
 export function PresetBrowser(): React.ReactElement {
   const {
@@ -19,6 +25,7 @@ export function PresetBrowser(): React.ReactElement {
   } = usePresetStore()
   const { plugins } = usePluginStore()
   const [selectedTags, setSelectedTags] = React.useState<string[]>([])
+  const [showFilters, setShowFilters] = useState(false)
 
   useEffect(() => {
     loadPresets()
@@ -39,138 +46,140 @@ export function PresetBrowser(): React.ReactElement {
   }
 
   return (
-    <div className="flex-1 flex flex-col min-h-0">
+    <div className="flex-1 flex flex-col min-h-0 bg-background/50">
       {/* Filter Bar */}
-      <div className="px-6 py-4 bg-gray-900/30 border-b border-gray-800 flex flex-col gap-4">
-        <div className="flex items-center gap-4">
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search presets..."
-            className="flex-1 bg-gray-800 border border-gray-700 rounded-md px-3 py-1.5 text-sm text-white focus:outline-none focus:border-electric-blue transition-all"
-          />
+      <div className="px-6 py-4 border-b border-border/50 flex flex-col gap-4 bg-muted/10 backdrop-blur-sm z-10">
+        <div className="flex items-center gap-3">
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search presets..."
+              className="w-full bg-secondary/50 border border-border rounded-md pl-10 pr-4 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all placeholder:text-muted-foreground"
+            />
+          </div>
+          <Button
+            variant={showFilters ? 'secondary' : 'ghost'}
+            size="sm"
+            onClick={() => setShowFilters(!showFilters)}
+            className="h-9 px-3"
+          >
+            <Filter className="h-4 w-4 mr-2" />
+            Filters
+            {selectedTags.length > 0 && (
+              <Badge variant="secondary" className="ml-2 h-5 px-1.5 text-[10px]">
+                {selectedTags.length}
+              </Badge>
+            )}
+          </Button>
         </div>
 
-        {allTags.length > 0 && (
-          <div className="flex flex-wrap gap-2">
-            {allTags.map((tag) => (
-              <button
-                key={tag}
-                onClick={() => toggleTag(tag)}
-                className={`px-2 py-0.5 rounded text-[10px] border transition-all ${
-                  selectedTags.includes(tag)
-                    ? 'bg-blue-600/20 text-blue-300 border-blue-600/50'
-                    : 'bg-gray-800/50 text-gray-500 border-gray-700 hover:border-gray-600'
-                }`}
-              >
-                {tag}
-              </button>
-            ))}
-          </div>
-        )}
+        <AnimatePresence>
+          {showFilters && allTags.length > 0 && (
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: 'auto', opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              className="overflow-hidden"
+            >
+              <div className="flex flex-wrap gap-2 pt-2 pb-1">
+                {allTags.map((tag) => (
+                  <Badge
+                    key={tag}
+                    variant={selectedTags.includes(tag) ? 'default' : 'outline'}
+                    className={cn(
+                      "cursor-pointer hover:bg-primary/90 transition-colors",
+                      !selectedTags.includes(tag) && "hover:bg-muted text-muted-foreground"
+                    )}
+                    onClick={() => toggleTag(tag)}
+                  >
+                    {tag}
+                  </Badge>
+                ))}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
-      <div className="flex-1 overflow-auto p-6">
-        <div className="bg-gray-900 rounded-lg border border-gray-800 shadow-xl overflow-hidden">
-          <table className="min-w-full divide-y divide-gray-800">
-            <thead className="bg-gray-800 sticky top-0 z-10">
-              <tr>
-                <th scope="col" className="w-10 px-4 py-3"></th>
-                <th
-                  scope="col"
-                  className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider"
-                >
-                  Name
-                </th>
-                <th
-                  scope="col"
-                  className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider"
-                >
-                  Rating
-                </th>
-                <th
-                  scope="col"
-                  className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider"
-                >
-                  Category
-                </th>
-                <th
-                  scope="col"
-                  className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider"
-                >
-                  Associated Plugins
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-800 bg-gray-900/50">
-              {filteredPresets.length === 0 ? (
-                <tr>
-                  <td colSpan={5} className="px-6 py-10 text-center text-gray-500 italic text-sm">
-                    No presets found matching your filters.
-                  </td>
-                </tr>
-              ) : (
-                filteredPresets.map((preset) => (
-                  <tr key={preset.id} className="hover:bg-gray-800/30 transition-colors group">
-                    <td className="px-4 py-4 text-center">
-                      <FavoriteToggle
-                        isFavorite={!!preset.is_favorite}
-                        onToggle={() =>
-                          updatePresetAnnotations(preset.id, { is_favorite: !preset.is_favorite })
-                        }
-                        size="sm"
-                      />
-                    </td>
-                    <td className="px-6 py-4">
-                      <div
-                        className="text-sm text-gray-200 font-medium truncate max-w-[250px]"
-                        title={preset.name}
-                      >
-                        {preset.name}
+      <div className="flex-1 overflow-auto p-6 scrollbar-thin scrollbar-thumb-secondary">
+        <div className="space-y-4">
+          <AnimatePresence mode="popLayout">
+            {filteredPresets.length === 0 ? (
+               <motion.div 
+                 initial={{ opacity: 0 }} 
+                 animate={{ opacity: 1 }}
+                 className="flex flex-col items-center justify-center py-20 text-muted-foreground"
+               >
+                 <Search className="h-12 w-12 mb-4 opacity-20" />
+                 <p>No presets found matching your filters.</p>
+               </motion.div>
+            ) : (
+              <Accordion type="single" collapsible className="space-y-2">
+                {filteredPresets.map((preset, index) => (
+                  <motion.div
+                    key={preset.id}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: index * 0.05 }}
+                  >
+                    <AccordionItem value={preset.id} className="border border-border/50 rounded-lg bg-card/30 overflow-hidden shadow-sm hover:shadow-md transition-all duration-200">
+                      <div className="flex items-center px-4 py-3 gap-4">
+                         <FavoriteToggle
+                            isFavorite={!!preset.is_favorite}
+                            onToggle={() =>
+                              updatePresetAnnotations(preset.id, { is_favorite: !preset.is_favorite })
+                            }
+                            size="sm"
+                          />
+                          <AccordionTrigger className="flex-1 hover:no-underline py-0">
+                            <div className="flex flex-col items-start gap-1 text-left">
+                              <span className="font-medium text-foreground">{preset.name}</span>
+                              <div className="flex items-center gap-2">
+                                <Badge variant="secondary" className="text-[10px] h-4 px-1 font-normal bg-secondary/50 text-muted-foreground">
+                                  {preset.category || 'Uncategorized'}
+                                </Badge>
+                                <div className="flex gap-1">
+                                  {(preset.tags || []).slice(0, 3).map(t => (
+                                    <span key={t} className="text-[10px] text-muted-foreground/70">#{t}</span>
+                                  ))}
+                                </div>
+                              </div>
+                            </div>
+                          </AccordionTrigger>
+                          <div className="flex items-center gap-4 mr-2">
+                            <StarRating
+                              rating={preset.rating || 0}
+                              onChange={(r) => updatePresetAnnotations(preset.id, { rating: r })}
+                              size="sm"
+                            />
+                          </div>
                       </div>
-                      <div className="flex flex-wrap gap-1 mt-1">
-                        {(preset.tags || []).map((t) => (
-                          <span
-                            key={t}
-                            className="text-[8px] text-blue-500 bg-blue-900/10 px-1 rounded border border-blue-800/10"
-                          >
-                            {t}
-                          </span>
-                        ))}
-                      </div>
-                    </td>
-                    <td className="px-6 py-4">
-                      <StarRating
-                        rating={preset.rating || 0}
-                        onChange={(r) => updatePresetAnnotations(preset.id, { rating: r })}
-                        size="sm"
-                      />
-                    </td>
-                    <td className="px-6 py-4">
-                      <span className="text-[10px] text-gray-500 font-mono uppercase bg-gray-900/50 px-1.5 py-0.5 rounded border border-gray-800">
-                        {preset.category || '-'}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4">
-                      <AssociationManager
-                        preset={preset}
-                        plugins={plugins}
-                        onAssociate={async (pid: string) => {
-                          await associatePlugin(preset.id, pid)
-                          loadPresets() // Reload to reflect association
-                        }}
-                        onDisassociate={async (pid: string) => {
-                          await disassociatePlugin(preset.id, pid)
-                          loadPresets() // Reload
-                        }}
-                      />
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
+                      <AccordionContent className="bg-muted/10 px-4 pb-4 pt-2">
+                        <div className="pt-4 border-t border-border/30">
+                          <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Linked Plugins</h4>
+                          <AssociationManager
+                            preset={preset}
+                            plugins={plugins}
+                            onAssociate={async (pid: string) => {
+                              await associatePlugin(preset.id, pid)
+                              loadPresets() 
+                            }}
+                            onDisassociate={async (pid: string) => {
+                              await disassociatePlugin(preset.id, pid)
+                              loadPresets() 
+                            }}
+                          />
+                        </div>
+                      </AccordionContent>
+                    </AccordionItem>
+                  </motion.div>
+                ))}
+              </Accordion>
+            )}
+          </AnimatePresence>
         </div>
       </div>
     </div>
@@ -201,34 +210,38 @@ function AssociationManager({
   )
 
   return (
-    <div className="flex flex-wrap gap-1.5 items-center">
+    <div className="flex flex-wrap gap-2 items-center">
       {associatedPlugins.map((p) => (
-        <span
+        <Badge
           key={p.id}
-          className="bg-blue-900/20 text-blue-400 border border-blue-800/30 rounded px-1.5 py-0.5 text-[10px] flex items-center gap-1 group/chip"
+          variant="secondary"
+          className="pl-2 pr-1 py-1 flex items-center gap-1 group/chip bg-primary/10 text-primary hover:bg-primary/20 border-primary/20"
         >
           {p.name}
           <button
             onClick={() => onDisassociate(p.id)}
-            className="hover:text-white transition-colors opacity-30 group-hover/chip:opacity-100"
+            className="ml-1 p-0.5 rounded-full hover:bg-destructive/20 hover:text-destructive transition-colors"
           >
-            ✕
+            <X className="h-3 w-3" />
           </button>
-        </span>
+        </Badge>
       ))}
 
       {availablePlugins.length > 0 && (
-        <div className="relative">
+        <div className="relative inline-block group">
+          <Button variant="outline" size="sm" className="h-6 text-xs px-2 border-dashed border-muted-foreground/40 text-muted-foreground hover:text-foreground">
+            <Plus className="h-3 w-3 mr-1" /> Link Plugin
+          </Button>
           <select
             onChange={(e) => {
               if (e.target.value) onAssociate(e.target.value)
               e.target.value = ''
             }}
-            className="bg-transparent border-none text-[10px] text-blue-500 hover:text-blue-400 focus:outline-none cursor-pointer appearance-none outline-none"
+            className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
           >
-            <option value="">+ Link Plugin</option>
+            <option value="">Select Plugin...</option>
             {availablePlugins.map((p) => (
-              <option key={p.id} value={p.id} className="bg-gray-900 text-gray-300">
+              <option key={p.id} value={p.id}>
                 {p.name}
               </option>
             ))}
