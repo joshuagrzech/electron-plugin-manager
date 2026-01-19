@@ -13,6 +13,7 @@
 - **Component Primitives:** Radix UI
 - **Icons:** Lucide React
 - **Animations:** Framer Motion
+- **Virtualization:** TanStack Virtual (@tanstack/react-virtual)
 - **Command Interface:** cmdk
 - **Utility Libraries:** `clsx`, `tailwind-merge`, `class-variance-authority`
 
