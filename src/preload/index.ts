@@ -64,7 +64,15 @@ const api = {
   yabridgeRemovePath: (path: string): Promise<void> =>
     ipcRenderer.invoke('yabridge:remove-path', path),
   yabridgeSync: (): Promise<{ stdout: string; stderr: string }> =>
-    ipcRenderer.invoke('yabridge:sync')
+    ipcRenderer.invoke('yabridge:sync'),
+  yabridgeGetLastSync: (): Promise<string | null> => ipcRenderer.invoke('yabridge:last-sync'),
+
+  // Maintenance
+  getMaintenanceDiskUsage: (): Promise<number> => ipcRenderer.invoke('maintenance:disk-usage'),
+  getMaintenanceBrokenPaths: (): Promise<{
+    count: number
+    plugins: Array<{ id: string; name: string; path: string }>
+  }> => ipcRenderer.invoke('maintenance:broken-paths')
 }
 
 // Use `contextBridge` APIs to expose Electron APIs to

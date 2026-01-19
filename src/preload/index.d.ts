@@ -36,6 +36,13 @@ interface PluginManagerAPI {
   yabridgeAddPath: (path: string) => Promise<void>
   yabridgeRemovePath: (path: string) => Promise<void>
   yabridgeSync: () => Promise<{ stdout: string; stderr: string }>
+  yabridgeGetLastSync: () => Promise<string | null>
+
+  getMaintenanceDiskUsage: () => Promise<number>
+  getMaintenanceBrokenPaths: () => Promise<{
+    count: number
+    plugins: Array<{ id: string; name: string; path: string }>
+  }>
 }
 
 declare global {
