@@ -20,6 +20,7 @@ export interface Plugin {
   category?: string
   scanned_at?: string
   rating?: number
+  logo?: string
   notes?: string
   is_favorite?: boolean
   is_bridged?: boolean

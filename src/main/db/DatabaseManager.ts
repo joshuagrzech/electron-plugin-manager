@@ -82,6 +82,7 @@ export class DatabaseManager {
     this.migrateV6()
     this.migrateV7()
     this.migrateV8()
+    this.migrateV9()
   }
 
   private migrateV3(): void {
@@ -198,14 +199,23 @@ export class DatabaseManager {
     }
   }
 
+  private migrateV9(): void {
+    const columns = this.db.prepare('PRAGMA table_info(plugins)').all() as ColumnInfo[]
+    const columnNames = columns.map((c) => c.name)
+
+    if (!columnNames.includes('logo')) {
+      this.db.exec(`ALTER TABLE plugins ADD COLUMN logo TEXT`)
+    }
+  }
+
   public getDb(): Database.Database {
     return this.db
   }
 
   public upsertPlugin(plugin: Plugin): void {
     const stmt = this.db.prepare(`
-      INSERT INTO plugins (id, name, path, format, manufacturer, version, is_bridged, category, factory_preset_path, user_preset_path)
-      VALUES (@id, @name, @path, @format, @manufacturer, @version, @is_bridged, @category, @factory_preset_path, @user_preset_path)
+      INSERT INTO plugins (id, name, path, format, manufacturer, version, is_bridged, category, factory_preset_path, user_preset_path, logo)
+      VALUES (@id, @name, @path, @format, @manufacturer, @version, @is_bridged, @category, @factory_preset_path, @user_preset_path, @logo)
       ON CONFLICT(path) DO UPDATE SET
         name = excluded.name,
         format = excluded.format,
@@ -215,6 +225,7 @@ export class DatabaseManager {
         category = COALESCE(excluded.category, plugins.category),
         factory_preset_path = COALESCE(excluded.factory_preset_path, plugins.factory_preset_path),
         user_preset_path = COALESCE(excluded.user_preset_path, plugins.user_preset_path),
+        logo = COALESCE(excluded.logo, plugins.logo),
         scanned_at = CURRENT_TIMESTAMP
     `)
 
@@ -224,7 +235,8 @@ export class DatabaseManager {
       is_bridged: plugin.is_bridged ? 1 : 0,
       category: plugin.category || null,
       factory_preset_path: plugin.factory_preset_path || null,
-      user_preset_path: plugin.user_preset_paths?.[0] || null
+      user_preset_path: plugin.user_preset_paths?.[0] || null,
+      logo: plugin.logo || null
     }
 
     stmt.run(params)
@@ -344,22 +356,26 @@ export class DatabaseManager {
     updates: {
       rating?: number
       notes?: string
-      is_favorite?: boolean
-      manufacturer?: string
-      category?: string
-      factory_preset_path?: string
-      user_preset_path?: string
-    }
-  ): void {
-    const fields: string[] = []
-    const params: Record<string, unknown> = { id }
-
-    if (updates.rating !== undefined) {
-      fields.push('rating = @rating')
-      params.rating = updates.rating
-    }
-    if (updates.notes !== undefined) {
-      fields.push('notes = @notes')
+          is_favorite?: boolean
+          manufacturer?: string
+          category?: string
+          factory_preset_path?: string
+          user_preset_path?: string
+          logo?: string
+        }
+      ): void {
+        const fields: string[] = []
+        const params: Record<string, unknown> = { id }
+      
+        if (updates.rating !== undefined) {
+          fields.push('rating = @rating')
+          params.rating = updates.rating
+        }
+        if (updates.logo !== undefined) {
+          fields.push('logo = @logo')
+          params.logo = updates.logo
+        }
+        if (updates.notes !== undefined) {      fields.push('notes = @notes')
       params.notes = updates.notes
     }
     if (updates.is_favorite !== undefined) {
