@@ -13,8 +13,8 @@ Transform the existing plugin manager into a production assistant by fixing inco
 Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Maintenance Mode Completion** - Replace placeholders with real installation health data
-- [ ] **Phase 2: Five-Mode Restructure** - Split "Find a Sound" into Make/Find modes with smooth transitions
-- [ ] **Phase 3: Session Tracking & Discovery** - Add session prep and explore modes with usage analytics
+- [x] **Phase 2: Five-Mode Restructure** - Split "Find a Sound" into Make/Find modes with smooth transitions
+- [x] **Phase 3: Session Tracking & Discovery** - Add session prep and explore modes with usage analytics
 - [ ] **Phase 4: Knowledge Base & Preset Enhancement** - Add plugin learning features and improve preset management
 
 ## Phase Details
@@ -49,9 +49,9 @@ Plans:
 **Plans**: 3 plans
 
 Plans:
-- [ ] 02-01-PLAN.md — Mode infrastructure and view components (5 modes, extracted views)
-- [ ] 02-02-PLAN.md — Keyboard shortcuts and animation integration (AnimatePresence)
-- [ ] 02-03-PLAN.md — Verification checkpoint (test all modes and transitions)
+- [x] 02-01-PLAN.md — Mode infrastructure and view components (5 modes, extracted views)
+- [x] 02-02-PLAN.md — Keyboard shortcuts and animation integration (AnimatePresence)
+- [x] 02-03-PLAN.md — Verification checkpoint (test all modes and transitions)
 
 ### Phase 3: Session Tracking & Discovery
 **Goal**: Users can track plugin usage in sessions and rediscover forgotten plugins through analytics
@@ -63,7 +63,7 @@ Plans:
   3. Session Prep mode displays recent sessions with plugin lists
   4. Explore mode shows plugins not used recently (6+ months) for rediscovery
   5. Explore mode groups plugins by vendor with usage statistics
-**Plans**: 11 plans
+**Plans**: 8 plans
 
 Plans:
 - [x] 03-01-PLAN.md — Database foundation for session tracking
@@ -85,10 +85,13 @@ Plans:
   3. Knowledge base content is searchable across all plugins
   4. Find a Sound mode searches presets across all plugins with tag filtering
   5. User can view and manage preset file locations consistently
-**Plans**: TBD
+**Plans**: 4 plans
 
 Plans:
-- [ ] TBD (during planning)
+- [ ] 04-01-PLAN.md — Knowledge base database schema (FTS5, migrations, CRUD)
+- [ ] 04-02-PLAN.md — Preset search enhancement (FTS5, combined filtering)
+- [ ] 04-03-PLAN.md — Knowledge base UI (tabbed editor, IPC wiring)
+- [ ] 04-04-PLAN.md — Preset discovery UI (search, location manager)
 
 ## Progress
 
@@ -100,7 +103,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4
 | 1. Maintenance Mode Completion | 2/2 | ✓ Complete | 2026-01-18 |
 | 2. Five-Mode Restructure | 3/3 | ✓ Complete | 2026-01-18 |
 | 3. Session Tracking & Discovery | 8/8 | ✓ Complete | 2026-01-19 |
-| 4. Knowledge Base & Preset Enhancement | 0/TBD | Not started | - |
+| 4. Knowledge Base & Preset Enhancement | 0/4 | Ready | - |
 
 ---
 *Last updated: 2026-01-19*
