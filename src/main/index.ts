@@ -10,6 +10,7 @@ import { LibraryService } from './services/LibraryService'
 import { YabridgeService } from './services/YabridgeService'
 import { PresetParser } from './services/PresetParser'
 import { PresetService } from './services/PresetService'
+import { MaintenanceService } from './services/MaintenanceService'
 import { v4 as uuidv4 } from 'uuid'
 
 // Initialize Services
@@ -19,6 +20,7 @@ let libraryService: LibraryService
 let yabridgeService: YabridgeService
 let presetParser: PresetParser
 let presetService: PresetService
+let maintenanceService: MaintenanceService
 
 function createWindow(): void {
   // Create the browser window.
@@ -75,6 +77,7 @@ app.whenReady().then(() => {
   yabridgeService = new YabridgeService()
   presetParser = new PresetParser()
   presetService = new PresetService(presetParser)
+  maintenanceService = new MaintenanceService(dbManager)
 
   // IPC Handlers
   ipcMain.handle('db:get-plugins', () => {
@@ -249,6 +252,18 @@ app.whenReady().then(() => {
   ipcMain.handle('yabridge:add-path', (_, path) => yabridgeService.addPath(path))
   ipcMain.handle('yabridge:remove-path', (_, path) => yabridgeService.removePath(path))
   ipcMain.handle('yabridge:sync', () => yabridgeService.sync())
+  ipcMain.handle('yabridge:last-sync', async () => {
+    return yabridgeService.getLastSyncTimestamp()
+  })
+
+  // Maintenance Handlers
+  ipcMain.handle('maintenance:disk-usage', async () => {
+    return maintenanceService.calculateDiskUsage()
+  })
+
+  ipcMain.handle('maintenance:broken-paths', async () => {
+    return maintenanceService.detectBrokenPaths()
+  })
 
   ipcMain.handle('db:update-plugin-annotations', (_, id, updates) => {
     dbManager.updatePluginAnnotations(id, updates)
