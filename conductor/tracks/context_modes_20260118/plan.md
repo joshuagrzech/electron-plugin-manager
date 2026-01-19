@@ -37,7 +37,7 @@ Implement the search-driven interface for plugin discovery.
   - [x] Sub-task: Integrate `PluginCard` into the grid.
 - [x] Task: Conductor - User Manual Verification 'Phase 2' (Protocol in workflow.md)
 
-## Phase 3: Mode 2 - "Maintenance" (Technical)
+## Phase 3: Mode 2 - "Maintenance" (Technical) [checkpoint: 1ae5cd2]
 
 Implement the dashboard for system health and updates.
 
