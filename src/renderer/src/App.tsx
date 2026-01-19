@@ -15,7 +15,10 @@ import { PresetBrowser } from './components/PresetBrowser'
 import { usePresetStore } from './store/usePresetStore'
 import { Toaster } from './components/ui/toaster'
 
+import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts'
+
 function App(): React.ReactElement {
+  useKeyboardShortcuts()
   const [detailTab, setDetailTab] = useState<'info' | 'presets'>('info')
   const {
     plugins,
