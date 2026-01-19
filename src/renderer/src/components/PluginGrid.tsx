@@ -1,5 +1,4 @@
-
-import React, { useRef, useMemo } from 'react'
+import React, { useRef } from 'react'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { Plugin } from '../../../shared/types'
 import { PluginCard } from './PluginCard'
@@ -13,19 +12,19 @@ export const PluginGrid: React.FC<PluginGridProps> = ({ plugins }) => {
   const parentRef = useRef<HTMLDivElement>(null)
   const { setSelectedPluginId } = usePluginStore()
 
-  // We'll use a responsive grid. Since virtualization works best with fixed sizes or 
-  // known counts, we'll calculate columns based on container width if possible, 
+  // We'll use a responsive grid. Since virtualization works best with fixed sizes or
+  // known counts, we'll calculate columns based on container width if possible,
   // or use a fixed column count for the prototype.
   // For a more robust solution, we'd use a ResizeObserver.
   const columns = 4 // Placeholder fixed columns, should ideally be dynamic
-  
+
   const rowCount = Math.ceil(plugins.length / columns)
 
   const rowVirtualizer = useVirtualizer({
     count: rowCount,
     getScrollElement: () => parentRef.current,
     estimateSize: () => 300, // Card height (280) + gap (20)
-    overscan: 3,
+    overscan: 3
   })
 
   return (
@@ -37,7 +36,7 @@ export const PluginGrid: React.FC<PluginGridProps> = ({ plugins }) => {
       <div
         className="relative w-full"
         style={{
-          height: `${rowVirtualizer.getTotalSize()}px`,
+          height: `${rowVirtualizer.getTotalSize()}px`
         }}
       >
         {rowVirtualizer.getVirtualItems().map((virtualRow) => {
@@ -50,13 +49,13 @@ export const PluginGrid: React.FC<PluginGridProps> = ({ plugins }) => {
               className="absolute top-0 left-0 w-full grid grid-cols-4 gap-6"
               style={{
                 height: `280px`,
-                transform: `translateY(${virtualRow.start}px)`,
+                transform: `translateY(${virtualRow.start}px)`
               }}
             >
               {rowPlugins.map((plugin) => (
-                <PluginCard 
-                  key={plugin.id} 
-                  plugin={plugin} 
+                <PluginCard
+                  key={plugin.id}
+                  plugin={plugin}
                   onClick={() => setSelectedPluginId(plugin.id)}
                 />
               ))}
@@ -64,11 +63,11 @@ export const PluginGrid: React.FC<PluginGridProps> = ({ plugins }) => {
           )
         })}
       </div>
-      
+
       {plugins.length === 0 && (
         <div className="h-full flex flex-col items-center justify-center text-slate-500 space-y-4">
           <div className="w-16 h-16 rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center">
-             <span className="text-2xl">?</span>
+            <span className="text-2xl">?</span>
           </div>
           <p className="text-sm font-medium">No plugins found matching your search.</p>
         </div>
