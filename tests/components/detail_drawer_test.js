@@ -31,14 +31,14 @@ function testDetailDrawer() {
 
     // 3. Check Tailwind Classes for Drawer behavior
     // Expect fixed positioning, right aligned, h-full, width, transition, transform
+    // Note: Transitions now handled by Framer Motion (initial, animate, exit)
     const expectedClasses = [
       'fixed',
       'right-0',
       'top-0',
       'h-full',
-      'transition-transform',
       'z-50', // High z-index
-      'bg-gray-900' // Dark theme
+      'bg-card' // Theme-aware background
     ]
 
     const missingClasses = expectedClasses.filter((c) => !content.includes(c))
@@ -46,9 +46,9 @@ function testDetailDrawer() {
       throw new Error(`Missing expected Tailwind classes: ${missingClasses.join(', ')}`)
     }
 
-    // 4. Check Translation Logic (Translate X based on isOpen)
-    if (!content.includes('translate-x-0') || !content.includes('translate-x-full')) {
-      throw new Error('Missing translate-x toggle classes for open/close state')
+    // 4. Check Motion Logic
+    if (!content.includes('initial={{ x: \'100%\'') || !content.includes('animate={{ x: 0')) {
+      throw new Error('Missing Framer Motion animation props for drawer')
     }
 
     console.log('PASS: DetailDrawer structure and style requirements met.')

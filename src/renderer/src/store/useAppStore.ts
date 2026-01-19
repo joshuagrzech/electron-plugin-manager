@@ -1,4 +1,3 @@
-
 import { create } from 'zustand'
 
 export type AppMode = 'find-sound' | 'maintenance'
