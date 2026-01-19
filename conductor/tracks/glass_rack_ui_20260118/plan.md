@@ -17,7 +17,7 @@ Establish the base theme, typography, and component library foundation.
 ## Phase 2: Core Layout & Navigation Redesign
 Refactor the main shell of the application to the "Glass Rack" aesthetic.
 
-- [ ] Task: Redesign Main Layout Shell
+- [x] Task: Redesign Main Layout Shell [40decbd]
     - [ ] Update `Layout.tsx` with glass morphism (backdrop blur, border transparency).
     - [ ] Implement global focus indicators (3px `cyan-400` rings).
 - [ ] Task: Redesign Sidebar Component
