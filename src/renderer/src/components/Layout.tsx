@@ -1,5 +1,6 @@
 import React from 'react'
 import { Sidebar } from './Sidebar'
+import { CommandPalette } from './CommandPalette'
 
 interface LayoutProps {
   children: React.ReactNode
@@ -8,6 +9,7 @@ interface LayoutProps {
 export function Layout({ children }: LayoutProps): React.ReactElement {
   return (
     <div className="flex h-screen w-full bg-background text-foreground overflow-hidden font-sans selection:bg-cyan-400 selection:text-black">
+      <CommandPalette />
       {/* Background with Glass Morphism */}
       <div className="absolute inset-0 bg-background/80 backdrop-blur-3xl -z-10" />
       
