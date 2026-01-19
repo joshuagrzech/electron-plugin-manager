@@ -1,6 +1,9 @@
 import React from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
 import { Plugin } from '../../../shared/types'
 import { usePluginStore } from '../store/usePluginStore'
+import { Badge } from './ui/badge'
+import { cn } from '../lib/utils'
 
 interface PluginTableProps {
   plugins: Plugin[]
@@ -10,146 +13,128 @@ export function PluginTable({ plugins }: PluginTableProps): React.ReactElement {
   const { selectedPluginId, setSelectedPluginId } = usePluginStore()
 
   return (
-    <div className="flex-1 overflow-auto p-6">
-      <div className="bg-gray-900 rounded-lg border border-gray-800 shadow-xl overflow-hidden">
-        <table className="min-w-full divide-y divide-gray-800 relative">
-          <thead className="bg-gray-800 sticky top-0 z-10 shadow-sm">
+    <div className="flex-1 overflow-auto p-6 scrollbar-thin scrollbar-thumb-secondary scrollbar-track-transparent">
+      <div className="rounded-xl border border-border/40 bg-card/30 backdrop-blur-sm shadow-xl overflow-hidden">
+        <table className="min-w-full text-left">
+          <thead className="bg-muted/50 sticky top-0 z-10 backdrop-blur-md">
             <tr>
-              <th scope="col" className="w-10 px-4 py-3 bg-gray-800 text-left"></th>
-              <th
-                scope="col"
-                className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider bg-gray-800"
-              >
-                Name
-              </th>
-              <th
-                scope="col"
-                className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider bg-gray-800"
-              >
-                Rating
-              </th>
-              <th
-                scope="col"
-                className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider bg-gray-800"
-              >
-                Category
-              </th>
-              <th
-                scope="col"
-                className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider bg-gray-800"
-              >
-                Format
-              </th>
-              <th
-                scope="col"
-                className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider bg-gray-800"
-              >
-                Tags
-              </th>
-              <th
-                scope="col"
-                className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider bg-gray-800"
-              >
-                Manufacturer
-              </th>
-              <th
-                scope="col"
-                className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider bg-gray-800"
-              >
-                Version
-              </th>
+              <th scope="col" className="w-10 px-4 py-3 font-medium text-muted-foreground"></th>
+              <th scope="col" className="px-6 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Name</th>
+              <th scope="col" className="px-6 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Rating</th>
+              <th scope="col" className="px-6 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Category</th>
+              <th scope="col" className="px-6 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Format</th>
+              <th scope="col" className="px-6 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Tags</th>
+              <th scope="col" className="px-6 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Manufacturer</th>
+              <th scope="col" className="px-6 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Version</th>
             </tr>
           </thead>
-          <tbody className="bg-gray-900 divide-y divide-gray-800">
-            {plugins.length === 0 ? (
-              <tr>
-                <td
-                  colSpan={8}
-                  className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 italic text-center"
+          <tbody className="divide-y divide-border/40">
+            <AnimatePresence>
+              {plugins.length === 0 ? (
+                <motion.tr
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
                 >
-                  No plugins found. Click &apos;Scan Plugins&apos; to start.
-                </td>
-              </tr>
-            ) : (
-              plugins.map((plugin) => (
-                <tr
-                  key={plugin.id}
-                  onClick={() => setSelectedPluginId(plugin.id)}
-                  className={`cursor-pointer transition-colors ${
-                    selectedPluginId === plugin.id
-                      ? 'bg-blue-900/30 hover:bg-blue-900/40'
-                      : 'hover:bg-gray-800/50'
-                  }`}
-                >
-                  <td className="px-4 py-4 whitespace-nowrap text-center">
-                    {plugin.is_favorite ? (
-                      <span className="text-red-500" title="Favorite">
-                        ❤️
-                      </span>
-                    ) : null}
+                  <td
+                    colSpan={8}
+                    className="px-6 py-12 text-center text-muted-foreground italic"
+                  >
+                    No plugins found. Press <kbd className="px-1 py-0.5 rounded bg-muted text-xs mx-1">Cmd+K</kbd> to search or scan.
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-200 font-medium">
-                    {plugin.name}
-                    {plugin.is_bridged && (
-                      <span
-                        className="ml-2 inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-purple-900/50 text-purple-200 border border-purple-800"
-                        title="Bridged Plugin"
-                      >
-                        WINE
-                      </span>
+                </motion.tr>
+              ) : (
+                plugins.map((plugin) => (
+                  <motion.tr
+                    key={plugin.id}
+                    layoutId={`plugin-${plugin.id}`}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -10 }}
+                    transition={{ type: "spring", stiffness: 500, damping: 30 }}
+                    onClick={() => setSelectedPluginId(plugin.id)}
+                    className={cn(
+                      "cursor-pointer transition-all duration-200 group relative",
+                      selectedPluginId === plugin.id
+                        ? 'bg-primary/10 hover:bg-primary/15'
+                        : 'hover:bg-muted/30 hover:shadow-[0_0_15px_-3px_rgba(56,189,248,0.1)] hover:z-10'
                     )}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-yellow-500">
-                    <span className="opacity-80">
-                      {'★'.repeat(plugin.rating || 0)}
-                      <span className="opacity-20">{'★'.repeat(5 - (plugin.rating || 0))}</span>
-                    </span>
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
-                    <span className="px-2 py-0.5 bg-gray-800 border border-gray-700 rounded text-xs text-gray-300">
-                      {plugin.category || 'Unknown'}
-                    </span>
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <span
-                      className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full
-                      ${
-                        plugin.format === 'VST3'
-                          ? 'bg-blue-900 text-blue-200'
-                          : plugin.format === 'VST2'
-                            ? 'bg-green-900 text-green-200'
-                            : 'bg-gray-700 text-gray-200'
-                      }`}
-                    >
-                      {plugin.format}
-                    </span>
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="flex gap-1 max-w-[150px] overflow-hidden">
-                      {(plugin.tags || []).slice(0, 2).map((tag) => (
-                        <span
-                          key={tag}
-                          className="px-1.5 py-0.5 bg-blue-900/20 text-blue-400 border border-blue-800/30 rounded text-[10px] whitespace-nowrap"
+                  >
+                    <td className="px-4 py-4 text-center">
+                      {plugin.is_favorite && (
+                        <motion.span 
+                          initial={{ scale: 0 }} 
+                          animate={{ scale: 1 }}
+                          className="text-red-500 drop-shadow-[0_0_8px_rgba(239,68,68,0.5)]" 
+                          title="Favorite"
                         >
-                          {tag}
-                        </span>
-                      ))}
-                      {(plugin.tags || []).length > 2 && (
-                        <span className="text-[10px] text-gray-600">
-                          +{(plugin.tags || []).length - 2}
-                        </span>
+                          ❤️
+                        </motion.span>
                       )}
-                    </div>
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
-                    {plugin.manufacturer || '-'}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-400 font-mono">
-                    {plugin.version || '-'}
-                  </td>
-                </tr>
-              ))
-            )}
+                    </td>
+                    <td className="px-6 py-4">
+                      <div className="flex items-center gap-2">
+                        <span className="font-medium text-foreground group-hover:text-primary transition-colors">
+                          {plugin.name}
+                        </span>
+                        {plugin.is_bridged && (
+                          <Badge variant="destructive" className="text-[10px] px-1 py-0 h-4">WINE</Badge>
+                        )}
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 text-yellow-500/80 group-hover:text-yellow-400 transition-colors">
+                      <span className="text-sm tracking-wide">
+                        {'★'.repeat(plugin.rating || 0)}
+                        <span className="opacity-20">{'★'.repeat(5 - (plugin.rating || 0))}</span>
+                      </span>
+                    </td>
+                    <td className="px-6 py-4">
+                      <Badge variant="outline" className="text-xs bg-muted/50 font-normal">
+                        {plugin.category || 'Unknown'}
+                      </Badge>
+                    </td>
+                    <td className="px-6 py-4">
+                      <span
+                        className={cn(
+                          "px-2 py-0.5 inline-flex text-[10px] font-bold rounded-full border shadow-sm",
+                          plugin.format === 'VST3'
+                            ? 'bg-blue-500/10 text-blue-400 border-blue-500/20'
+                            : plugin.format === 'VST2'
+                              ? 'bg-green-500/10 text-green-400 border-green-500/20'
+                              : 'bg-gray-500/10 text-gray-400 border-gray-500/20'
+                        )}
+                      >
+                        {plugin.format}
+                      </span>
+                    </td>
+                    <td className="px-6 py-4">
+                      <div className="flex gap-1 flex-wrap max-w-[200px]">
+                        {(plugin.tags || []).slice(0, 3).map((tag) => (
+                          <Badge 
+                            key={tag} 
+                            variant="secondary" 
+                            className="text-[10px] px-1.5 py-0 h-5 font-normal bg-secondary/50"
+                          >
+                            {tag}
+                          </Badge>
+                        ))}
+                        {(plugin.tags || []).length > 3 && (
+                          <span className="text-[10px] text-muted-foreground self-center">
+                            +{(plugin.tags || []).length - 3}
+                          </span>
+                        )}
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 text-sm text-muted-foreground group-hover:text-foreground transition-colors">
+                      {plugin.manufacturer || '-'}
+                    </td>
+                    <td className="px-6 py-4 text-xs font-mono text-muted-foreground/70">
+                      {plugin.version || '-'}
+                    </td>
+                  </motion.tr>
+                ))
+              )}
+            </AnimatePresence>
           </tbody>
         </table>
       </div>
