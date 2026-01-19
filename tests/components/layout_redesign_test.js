@@ -3,12 +3,12 @@ const path = require('path')
 const assert = require('assert')
 
 const projectRoot = path.resolve(__dirname, '../../')
-const layoutPath = path.join(projectRoot, 'src/renderer/src/components/Layout.tsx')
+const layoutPath = path.join(projectRoot, 'src/renderer/src/components/MainLayout.tsx')
 
 console.log('Testing Layout Component Redesign...')
 
 try {
-  assert.ok(fs.existsSync(layoutPath), 'Layout.tsx should exist')
+  assert.ok(fs.existsSync(layoutPath), 'MainLayout.tsx should exist')
 
   const content = fs.readFileSync(layoutPath, 'utf8')
 

@@ -4,7 +4,7 @@ const assert = require('assert')
 
 const projectRoot = path.resolve(__dirname, '../../')
 const commandPalettePath = path.join(projectRoot, 'src/renderer/src/components/CommandPalette.tsx')
-const layoutPath = path.join(projectRoot, 'src/renderer/src/components/Layout.tsx')
+const layoutPath = path.join(projectRoot, 'src/renderer/src/components/MainLayout.tsx')
 
 console.log('Testing Command Palette Implementation...')
 
@@ -24,7 +24,7 @@ try {
   )
 
   // 2. Verify Integration in Layout
-  assert.ok(fs.existsSync(layoutPath), 'Layout.tsx should exist')
+  assert.ok(fs.existsSync(layoutPath), 'MainLayout.tsx should exist')
   const layoutContent = fs.readFileSync(layoutPath, 'utf8')
 
   assert.ok(layoutContent.includes('CommandPalette'), 'Layout should render CommandPalette')

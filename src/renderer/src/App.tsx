@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Layout } from './components/Layout'
+import { MainLayout } from './components/MainLayout'
 import { PluginTable } from './components/PluginTable'
 import { DetailDrawer } from './components/DetailDrawer'
 import { StarRating } from './components/StarRating'
@@ -75,7 +75,7 @@ function App(): React.ReactElement {
   )
 
   return (
-    <Layout>
+    <MainLayout>
       {currentView === 'plugins' ? (
         <div className="h-full flex flex-col">
           <header className="px-6 py-4 border-b border-gray-800 bg-gray-900/50 flex justify-between items-center backdrop-blur-md sticky top-0 z-20">
@@ -416,7 +416,7 @@ function App(): React.ReactElement {
       </DetailDrawer>
       <SettingsModal />
       <Toaster />
-    </Layout>
+    </MainLayout>
   )
 }
 

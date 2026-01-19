@@ -3,7 +3,7 @@ const path = require('path')
 const assert = require('assert')
 
 const projectRoot = path.resolve(__dirname, '../../')
-const layoutPath = path.join(projectRoot, 'src/renderer/src/components/Layout.tsx')
+const layoutPath = path.join(projectRoot, 'src/renderer/src/components/MainLayout.tsx')
 const pluginTablePath = path.join(projectRoot, 'src/renderer/src/components/PluginTable.tsx')
 
 console.log('Testing Keyboard Navigation & Polish...')
