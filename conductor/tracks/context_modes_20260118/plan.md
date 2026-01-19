@@ -60,13 +60,20 @@ Implement the dashboard for system health and updates.
 
 Ensure real data flows from the backend to the new UI.
 
-- [ ] Task: Update Plugin Data Schema
-  - [ ] Sub-task: Verify `Plugin` interface in `types.ts` matches PRD (added `logo`, `rating`, `tags`).
-  - [ ] Sub-task: Update SQLite schema to include new fields if missing.
-- [ ] Task: Connect Frontend to Main Process
-  - [ ] Sub-task: Ensure IPC channels for `getPlugins`, `scanPlugins` are hooked up to Zustand stores.
-  - [ ] Sub-task: Verify real-time updates from scanner appear in the UI.
-- [ ] Task: Final Polish & Accessibility
-  - [ ] Sub-task: Audit tab order and focus rings (Cyan-400).
-  - [ ] Sub-task: Verify `prefers-reduced-motion` behavior.
-- [ ] Task: Conductor - User Manual Verification 'Phase 4' (Protocol in workflow.md)
+- [x] Task: Update Plugin Data Schema d4acf6d
+
+    - [x] Sub-task: Verify `Plugin` interface in `types.ts` matches PRD (added `logo`, `rating`, `tags`).
+
+    - [x] Sub-task: Update SQLite schema to include new fields if missing.
+
+- [x] Task: Connect Frontend to Main Process d4acf6d
+
+    - [x] Sub-task: Ensure IPC channels for `getPlugins`, `scanPlugins` are hooked up to Zustand stores.
+
+    - [x] Sub-task: Verify real-time updates from scanner appear in the UI.
+
+- [x] Task: Final Polish & Accessibility d4acf6d
+
+    - [x] Sub-task: Audit tab order and focus rings (Cyan-400).
+
+    - [x] Sub-task: Verify `prefers-reduced-motion` behavior.- [ ] Task: Conductor - User Manual Verification 'Phase 4' (Protocol in workflow.md)
