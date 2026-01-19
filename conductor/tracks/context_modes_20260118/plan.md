@@ -14,9 +14,9 @@ Establish the "Glass Rack" visual identity and the main application shell.
 - [x] Task: Implement Mode Switching State a0edbe5
     - [x] Sub-task: Create `useAppStore` (Zustand) for managing active mode.
     - [x] Sub-task: Implement keyboard shortcuts (Cmd+1, Cmd+2) listener.
-    - [x] Sub-task: Write integration test for shortcut -> mode change.- [ ] Task: Add Framer Motion Transitions
-  - [ ] Sub-task: Add `AnimatePresence` to Layout for mode transitions.
-  - [ ] Sub-task: Implement "Active Pill" animation in Sidebar.
+    - [x] Sub-task: Write integration test for shortcut -> mode change.- [x] Task: Add Framer Motion Transitions ccdd1b2
+    - [x] Sub-task: Add `AnimatePresence` to Layout for mode transitions.
+    - [x] Sub-task: Implement "Active Pill" animation in Sidebar.
 - [ ] Task: Conductor - User Manual Verification 'Phase 1' (Protocol in workflow.md)
 
 ## Phase 2: Mode 1 - "Find a Sound" (Creative)
