@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 
-export type AppMode = 'find-sound' | 'maintenance'
+export type AppMode = 'make-sound' | 'find-sound' | 'maintenance' | 'session-prep' | 'explore'
 
 interface AppState {
   activeMode: AppMode
@@ -8,6 +8,6 @@ interface AppState {
 }
 
 export const useAppStore = create<AppState>((set) => ({
-  activeMode: 'find-sound',
+  activeMode: 'make-sound',
   setActiveMode: (mode) => set({ activeMode: mode })
 }))

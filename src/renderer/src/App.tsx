@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react'
-import { PluginGrid } from './components/PluginGrid'
+import { AnimatePresence, motion } from 'framer-motion'
 import { MainLayout } from './components/MainLayout'
 import { DetailDrawer } from './components/DetailDrawer'
 import { StarRating } from './components/StarRating'
@@ -11,11 +11,13 @@ import { TaggingSystem } from './components/TaggingSystem'
 import { ManufacturerInput } from './components/ManufacturerInput'
 import { CategorySelector } from './components/CategorySelector'
 import { PresetList } from './components/PresetList'
-import { PresetBrowser } from './components/PresetBrowser'
-import { usePresetStore } from './store/usePresetStore'
 import { useAppStore } from './store/useAppStore'
 import { Toaster } from './components/ui/toaster'
 import { MaintenanceView } from './components/MaintenanceView'
+import { MakeASoundView } from './components/MakeASoundView'
+import { FindASoundView } from './components/FindASoundView'
+import { SessionPrepView } from './components/SessionPrepView'
+import { ExploreView } from './components/ExploreView'
 import { Plug } from 'lucide-react'
 
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts'
@@ -26,11 +28,8 @@ function App(): React.ReactElement {
   const {
     plugins,
     loadPlugins,
-    isScanning: isPluginScanning,
     selectedPluginId,
     setSelectedPluginId,
-    filter,
-    setFilter,
     updatePlugin,
     allTags,
     loadAllTags,
@@ -38,17 +37,11 @@ function App(): React.ReactElement {
     removeTag,
     allManufacturers,
     loadAllManufacturers,
-    selectedTags,
-    selectedCategories,
-    currentView,
     addPresetPath,
     removePresetPath
   } = usePluginStore()
 
   const { activeMode } = useAppStore()
-
-  const { scanAllPresets, isScanning: isPresetScanning } = usePresetStore()
-  const isScanning = isPluginScanning || isPresetScanning
 
   useEffect(() => {
     loadPlugins()
@@ -56,87 +49,75 @@ function App(): React.ReactElement {
     loadAllManufacturers()
   }, [loadPlugins, loadAllTags, loadAllManufacturers])
 
-  const filteredPlugins = useMemo(() => {
-    let result = plugins
-
-    // 1. Platform/Bridge filter
-    if (filter === 'bridged') result = result.filter((p) => p.is_bridged)
-    else if (filter === 'native') result = result.filter((p) => !p.is_bridged)
-
-    // 2. Category filter (OR logic)
-    if (selectedCategories.length > 0) {
-      result = result.filter((p) => selectedCategories.includes(p.category || 'Unknown'))
-    }
-
-    // 3. Tag filter (AND logic)
-    if (selectedTags.length > 0) {
-      result = result.filter((p) => selectedTags.every((tag) => p.tags?.includes(tag)))
-    }
-
-    return result
-  }, [plugins, filter, selectedTags, selectedCategories])
-
   const selectedPlugin = useMemo(
     () => plugins.find((p) => p.id === selectedPluginId),
     [plugins, selectedPluginId]
   )
 
-  const renderFindSoundMode = () => {
-    if (currentView === 'presets') {
-      return (
-        <div className="h-full flex flex-col">
-          <header className="px-8 py-6 border-b border-slate-800 bg-slate-900/50 flex justify-between items-center backdrop-blur-md sticky top-0 z-20">
-            <h2 className="text-xl font-black text-slate-100 tracking-tighter uppercase">
-              Presets <span className="text-cyan-400">Browser</span>
-            </h2>
-          </header>
-          <PresetBrowser />
-        </div>
-      )
-    }
-
-    return (
-      <div className="h-full flex flex-col">
-        <header className="px-8 py-6 border-b border-slate-800 bg-slate-900/50 flex justify-between items-center backdrop-blur-md sticky top-0 z-20">
-          <h2 className="text-xl font-black text-slate-100 tracking-tighter uppercase">
-            Library <span className="text-cyan-400">Explorer</span>
-            <span className="text-slate-500 text-[10px] ml-4 font-bold tracking-widest">
-              ({filteredPlugins.length} / {plugins.length})
-            </span>
-          </h2>
-          <div className="flex items-center gap-4">
-            <select
-              value={filter}
-              onChange={(e) =>
-                setFilter(e.target.value as 'all' | 'native' | 'bridged' | 'favorites')
-              }
-              className="bg-slate-950 text-slate-400 text-xs font-bold rounded-lg border border-slate-800 px-3 py-2 focus:outline-none focus:border-cyan-400 transition-colors uppercase tracking-widest"
-            >
-              <option value="all">All Plugins</option>
-              <option value="native">Native Only</option>
-              <option value="bridged">Bridged Only</option>
-            </select>
-            <button
-              onClick={scanAllPresets}
-              disabled={isScanning}
-              className={`px-4 py-2 text-slate-950 text-xs font-black uppercase tracking-widest rounded-lg shadow-sm transition-all duration-200 active:scale-95 ${
-                isScanning
-                  ? 'bg-slate-800 cursor-not-allowed opacity-75'
-                  : 'bg-cyan-400 hover:bg-cyan-300 hover:shadow-cyan-400/20'
-              }`}
-            >
-              Scan All Presets
-            </button>
-          </div>
-        </header>
-        <PluginGrid plugins={filteredPlugins} />
-      </div>
-    )
-  }
-
   return (
     <MainLayout>
-      {activeMode === 'find-sound' ? renderFindSoundMode() : <MaintenanceView />}
+      <AnimatePresence mode="wait">
+        {activeMode === 'make-sound' && (
+          <motion.div
+            key="make-sound"
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: 20 }}
+            transition={{ type: 'spring', bounce: 0.2, duration: 0.6 }}
+            className="h-full"
+          >
+            <MakeASoundView />
+          </motion.div>
+        )}
+        {activeMode === 'find-sound' && (
+          <motion.div
+            key="find-sound"
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: 20 }}
+            transition={{ type: 'spring', bounce: 0.2, duration: 0.6 }}
+            className="h-full"
+          >
+            <FindASoundView />
+          </motion.div>
+        )}
+        {activeMode === 'maintenance' && (
+          <motion.div
+            key="maintenance"
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: 20 }}
+            transition={{ type: 'spring', bounce: 0.2, duration: 0.6 }}
+            className="h-full"
+          >
+            <MaintenanceView />
+          </motion.div>
+        )}
+        {activeMode === 'session-prep' && (
+          <motion.div
+            key="session-prep"
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: 20 }}
+            transition={{ type: 'spring', bounce: 0.2, duration: 0.6 }}
+            className="h-full"
+          >
+            <SessionPrepView />
+          </motion.div>
+        )}
+        {activeMode === 'explore' && (
+          <motion.div
+            key="explore"
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: 20 }}
+            transition={{ type: 'spring', bounce: 0.2, duration: 0.6 }}
+            className="h-full"
+          >
+            <ExploreView />
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <DetailDrawer isOpen={!!selectedPluginId} onClose={() => setSelectedPluginId(null)}>
         {selectedPlugin ? (
@@ -271,7 +252,7 @@ function App(): React.ReactElement {
                   </div>
 
                   {/* Preset Locations */}
-                  <div className="space-y-4 pt-4 border-t border-slate-800 pb-10">
+                  <div className="space-y-4 pt-4 border-t border-gray-800 pb-10">
                     <div>
                       <div className="flex justify-between items-center mb-2">
                         <h4 className="text-[10px] font-black text-slate-500 uppercase tracking-widest">

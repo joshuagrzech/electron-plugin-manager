@@ -42,18 +42,17 @@ Implement the search-driven interface for plugin discovery.
 Implement the dashboard for system health and updates.
 
 - [x] Task: Implement Dashboard Status Cards d1ed432
+  - [x] Sub-task: Create `StatusCard` component (Icon + Metric + Label).
 
-    - [x] Sub-task: Create `StatusCard` component (Icon + Metric + Label).
-
-    - [x] Sub-task: Implement `DashboardHeader` grid layout.
+  - [x] Sub-task: Implement `DashboardHeader` grid layout.
 
 - [x] Task: Implement Updates & Health Panels d1ed432
+  - [x] Sub-task: Create `UpdateList` component using Radix Scroll Area.
 
-    - [x] Sub-task: Create `UpdateList` component using Radix Scroll Area.
+  - [x] Sub-task: Create `HealthPanel` component for broken paths.
 
-    - [x] Sub-task: Create `HealthPanel` component for broken paths.
+  - [x] Sub-task: Write tests for data rendering in lists.
 
-    - [x] Sub-task: Write tests for data rendering in lists.
 - [x] Task: Conductor - User Manual Verification 'Phase 3' (Protocol in workflow.md)
 
 ## Phase 4: Data Integration & Polish
@@ -61,19 +60,16 @@ Implement the dashboard for system health and updates.
 Ensure real data flows from the backend to the new UI.
 
 - [x] Task: Update Plugin Data Schema d4acf6d
+  - [x] Sub-task: Verify `Plugin` interface in `types.ts` matches PRD (added `logo`, `rating`, `tags`).
 
-    - [x] Sub-task: Verify `Plugin` interface in `types.ts` matches PRD (added `logo`, `rating`, `tags`).
-
-    - [x] Sub-task: Update SQLite schema to include new fields if missing.
+  - [x] Sub-task: Update SQLite schema to include new fields if missing.
 
 - [x] Task: Connect Frontend to Main Process d4acf6d
+  - [x] Sub-task: Ensure IPC channels for `getPlugins`, `scanPlugins` are hooked up to Zustand stores.
 
-    - [x] Sub-task: Ensure IPC channels for `getPlugins`, `scanPlugins` are hooked up to Zustand stores.
-
-    - [x] Sub-task: Verify real-time updates from scanner appear in the UI.
+  - [x] Sub-task: Verify real-time updates from scanner appear in the UI.
 
 - [x] Task: Final Polish & Accessibility d4acf6d
+  - [x] Sub-task: Audit tab order and focus rings (Cyan-400).
 
-    - [x] Sub-task: Audit tab order and focus rings (Cyan-400).
-
-    - [x] Sub-task: Verify `prefers-reduced-motion` behavior.- [ ] Task: Conductor - User Manual Verification 'Phase 4' (Protocol in workflow.md)
+  - [x] Sub-task: Verify `prefers-reduced-motion` behavior.- [x] Task: Conductor - User Manual Verification 'Phase 4' (Protocol in workflow.md)

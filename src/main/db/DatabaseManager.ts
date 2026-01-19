@@ -356,26 +356,27 @@ export class DatabaseManager {
     updates: {
       rating?: number
       notes?: string
-          is_favorite?: boolean
-          manufacturer?: string
-          category?: string
-          factory_preset_path?: string
-          user_preset_path?: string
-          logo?: string
-        }
-      ): void {
-        const fields: string[] = []
-        const params: Record<string, unknown> = { id }
-      
-        if (updates.rating !== undefined) {
-          fields.push('rating = @rating')
-          params.rating = updates.rating
-        }
-        if (updates.logo !== undefined) {
-          fields.push('logo = @logo')
-          params.logo = updates.logo
-        }
-        if (updates.notes !== undefined) {      fields.push('notes = @notes')
+      is_favorite?: boolean
+      manufacturer?: string
+      category?: string
+      factory_preset_path?: string
+      user_preset_path?: string
+      logo?: string
+    }
+  ): void {
+    const fields: string[] = []
+    const params: Record<string, unknown> = { id }
+
+    if (updates.rating !== undefined) {
+      fields.push('rating = @rating')
+      params.rating = updates.rating
+    }
+    if (updates.logo !== undefined) {
+      fields.push('logo = @logo')
+      params.logo = updates.logo
+    }
+    if (updates.notes !== undefined) {
+      fields.push('notes = @notes')
       params.notes = updates.notes
     }
     if (updates.is_favorite !== undefined) {

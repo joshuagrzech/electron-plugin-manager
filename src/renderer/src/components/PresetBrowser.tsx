@@ -38,10 +38,11 @@ export function PresetBrowser(): React.ReactElement {
     searchQuery,
     setSearchQuery,
     allTags,
-    loadAllTags
+    loadAllTags,
+    selectedTags,
+    toggleTagFilter
   } = usePresetStore()
   const { plugins } = usePluginStore()
-  const [selectedTags, setSelectedTags] = React.useState<string[]>([])
   const [showFilters, setShowFilters] = useState(false)
 
   useEffect(() => {
@@ -59,7 +60,7 @@ export function PresetBrowser(): React.ReactElement {
   }, [presets, searchQuery, selectedTags])
 
   const toggleTag = (tag: string): void => {
-    setSelectedTags((prev) => (prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]))
+    toggleTagFilter(tag)
   }
 
   return (

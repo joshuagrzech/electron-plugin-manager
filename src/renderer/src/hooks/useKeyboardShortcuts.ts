@@ -1,19 +1,23 @@
 import { useEffect } from 'react'
-import { useAppStore } from '../store/useAppStore'
+import { useAppStore, AppMode } from '../store/useAppStore'
 
 export function useKeyboardShortcuts(): void {
   const { setActiveMode } = useAppStore()
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent): void => {
-      // Cmd/Ctrl + 1 or 2
-      if ((event.metaKey || event.ctrlKey) && (event.key === '1' || event.key === '2')) {
+      const modeMap: Record<string, AppMode> = {
+        '1': 'make-sound',
+        '2': 'find-sound',
+        '3': 'maintenance',
+        '4': 'session-prep',
+        '5': 'explore'
+      }
+
+      // Cmd/Ctrl + 1-5
+      if ((event.metaKey || event.ctrlKey) && event.key >= '1' && event.key <= '5') {
         event.preventDefault()
-        if (event.key === '1') {
-          setActiveMode('find-sound')
-        } else if (event.key === '2') {
-          setActiveMode('maintenance')
-        }
+        setActiveMode(modeMap[event.key])
       }
     }
 

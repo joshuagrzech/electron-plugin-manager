@@ -1,28 +1,57 @@
 import React from 'react'
 import { motion } from 'framer-motion'
-import { Search, Library, Settings, Tag, Check, ShieldCheck, Activity } from 'lucide-react'
+import {
+  Search,
+  Settings,
+  Tag,
+  Check,
+  ShieldCheck,
+  Activity,
+  Music,
+  ClipboardList,
+  Compass
+} from 'lucide-react'
 import { usePluginStore } from '../store/usePluginStore'
+import { usePresetStore } from '../store/usePresetStore'
 import { useAppStore, AppMode } from '../store/useAppStore'
 import { cn } from '../lib/utils'
 
 export function Sidebar(): React.ReactElement {
   const {
     setSettingsOpen,
-    allTags,
-    selectedTags,
-    toggleTagFilter,
-    clearTagFilters,
-    currentView,
-    setCurrentView
+    allTags: pluginTags,
+    selectedTags: selectedPluginTags,
+    toggleTagFilter: togglePluginTag,
+    clearTagFilters: clearPluginTags
   } = usePluginStore()
+
+  const {
+    allTags: presetTags,
+    selectedTags: selectedPresetTags,
+    toggleTagFilter: togglePresetTag,
+    clearTagFilters: clearPresetTags
+  } = usePresetStore()
 
   const { activeMode, setActiveMode } = useAppStore()
 
   const isLinux = window.api.platform === 'linux'
 
+  const activeTags = activeMode === 'make-sound' ? pluginTags : presetTags
+  const activeSelectedTags = activeMode === 'make-sound' ? selectedPluginTags : selectedPresetTags
+  const activeToggleTag = activeMode === 'make-sound' ? togglePluginTag : togglePresetTag
+  const activeClearTags = activeMode === 'make-sound' ? clearPluginTags : clearPresetTags
+
   const modes = [
+    { id: 'make-sound' as AppMode, label: 'Make a Sound', icon: Music, color: 'text-purple-400' },
     { id: 'find-sound' as AppMode, label: 'Find a Sound', icon: Search, color: 'text-cyan-400' },
-    { id: 'maintenance' as AppMode, label: 'Maintenance', icon: Activity, color: 'text-amber-400' }
+    { id: 'maintenance' as AppMode, label: 'Maintenance', icon: Activity, color: 'text-amber-400' },
+    {
+      id: 'session-prep' as AppMode,
+      label: 'Session Prep',
+      icon: ClipboardList,
+      color: 'text-emerald-400'
+    },
+    { id: 'explore' as AppMode, label: 'Explore', icon: Compass, color: 'text-rose-400' }
   ]
 
   return (
@@ -79,7 +108,7 @@ export function Sidebar(): React.ReactElement {
                   layoutId="active-dot"
                   className={cn(
                     'absolute right-4 w-1.5 h-1.5 rounded-full blur-[2px] z-10',
-                    mode.id === 'find-sound' ? 'bg-cyan-400' : 'bg-amber-400'
+                    mode.color.replace('text-', 'bg-')
                   )}
                 />
               )}
@@ -90,72 +119,46 @@ export function Sidebar(): React.ReactElement {
 
       {/* Sub-Navigation (Creative/Technical context) */}
       <nav className="px-6 flex-1 overflow-y-auto space-y-8 pb-8 custom-scrollbar">
-        {activeMode === 'find-sound' ? (
+        {activeMode === 'make-sound' || activeMode === 'find-sound' ? (
           <div>
-            <div className="flex items-center gap-2 text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-4 px-2">
-              <Library className="w-3 h-3" />
-              Library Views
-            </div>
-            <div className="space-y-1">
-              <button
-                onClick={() => setCurrentView('plugins')}
-                className={cn(
-                  'w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm transition-colors',
-                  currentView === 'plugins'
-                    ? 'bg-cyan-400/10 text-cyan-400'
-                    : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'
-                )}
-              >
-                Plugins
-              </button>
-              <button
-                onClick={() => setCurrentView('presets')}
-                className={cn(
-                  'w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm transition-colors',
-                  currentView === 'presets'
-                    ? 'bg-cyan-400/10 text-cyan-400'
-                    : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'
-                )}
-              >
-                Presets
-              </button>
-            </div>
-
             <div className="mt-8">
               <div className="flex items-center justify-between mb-4 px-2">
                 <div className="flex items-center gap-2 text-[10px] font-bold text-slate-500 uppercase tracking-widest">
                   <Tag className="w-3 h-3" />
                   Smart Tags
                 </div>
-                {selectedTags.length > 0 && (
+                {activeSelectedTags.length > 0 && (
                   <button
-                    onClick={clearTagFilters}
-                    className="text-[10px] text-cyan-400 hover:underline"
+                    onClick={activeClearTags}
+                    className={cn(
+                      'text-[10px] hover:underline',
+                      activeMode === 'make-sound' ? 'text-purple-400' : 'text-cyan-400'
+                    )}
                   >
                     Clear
                   </button>
                 )}
               </div>
               <div className="space-y-1">
-                {allTags.map((tag) => (
+                {activeTags.map((tag) => (
                   <button
                     key={tag}
-                    onClick={() => toggleTagFilter(tag)}
+                    onClick={() => activeToggleTag(tag)}
                     className={cn(
                       'w-full flex items-center justify-between px-3 py-1.5 rounded-md text-xs transition-all',
-                      selectedTags.includes(tag)
-                        ? 'bg-slate-800 text-cyan-400 border-slate-700'
+                      activeSelectedTags.includes(tag)
+                        ? `bg-slate-800 border-slate-700 ${activeMode === 'make-sound' ? 'text-purple-400' : 'text-cyan-400'}`
                         : 'text-slate-500 hover:text-slate-300 hover:bg-slate-800/30'
                     )}
                   >
                     <span>#{tag}</span>
-                    {selectedTags.includes(tag) && <Check className="w-3 h-3" />}
+                    {activeSelectedTags.includes(tag) && <Check className="w-3 h-3" />}
                   </button>
                 ))}
               </div>
             </div>
           </div>
-        ) : (
+        ) : activeMode === 'maintenance' ? (
           <div>
             <div className="flex items-center gap-2 text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-4 px-2">
               <ShieldCheck className="w-3 h-3" />
@@ -179,7 +182,7 @@ export function Sidebar(): React.ReactElement {
               )}
             </div>
           </div>
-        )}
+        ) : null}
       </nav>
 
       {/* Profile Area */}

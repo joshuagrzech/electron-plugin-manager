@@ -6,10 +6,13 @@ interface PresetState {
   isScanning: boolean
   searchQuery: string
   allTags: string[]
+  selectedTags: string[]
 
   loadPresets: (pluginId?: string) => Promise<void>
   loadAllTags: () => Promise<void>
   setSearchQuery: (query: string) => void
+  toggleTagFilter: (tag: string) => void
+  clearTagFilters: () => void
   scanPresets: (pluginId: string, directories: string[]) => Promise<void>
   scanAllPresets: () => Promise<void>
   updatePreset: (preset: Preset) => Promise<void>
@@ -28,6 +31,7 @@ export const usePresetStore = create<PresetState>((set, get) => ({
   isScanning: false,
   searchQuery: '',
   allTags: [],
+  selectedTags: [],
 
   loadPresets: async (pluginId) => {
     try {
@@ -51,6 +55,18 @@ export const usePresetStore = create<PresetState>((set, get) => ({
 
   setSearchQuery: (query) => {
     set({ searchQuery: query })
+  },
+
+  toggleTagFilter: (tag) => {
+    set((state) => ({
+      selectedTags: state.selectedTags.includes(tag)
+        ? state.selectedTags.filter((t) => t !== tag)
+        : [...state.selectedTags, tag]
+    }))
+  },
+
+  clearTagFilters: () => {
+    set({ selectedTags: [] })
   },
 
   scanPresets: async (pluginId, directories) => {

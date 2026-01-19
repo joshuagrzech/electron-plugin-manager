@@ -12,9 +12,12 @@ interface PluginState {
   selectedTags: string[]
   selectedCategories: string[]
   currentView: 'plugins' | 'presets'
+  scanPaths: string[]
   loadPlugins: () => Promise<void>
-  startScan: (directories: string[]) => Promise<void>
+  startScan: (directories?: string[]) => Promise<void>
   selectAndScan: () => Promise<void>
+  addScanPath: (path: string) => void
+  removeScanPath: (path: string) => void
   setSelectedPluginId: (id: string | null) => void
   setFilter: (filter: 'all' | 'native' | 'bridged' | 'favorites') => void
   toggleTagFilter: (tag: string) => void
@@ -44,14 +47,45 @@ export const usePluginStore = create<PluginState>((set, get) => ({
   selectedTags: [],
   selectedCategories: [],
   currentView: 'plugins',
+  scanPaths: JSON.parse(localStorage.getItem('scanPaths') || '[]'),
 
   loadPlugins: async () => {
     try {
       const plugins = await window.api.getPlugins()
       set({ plugins })
+
+      // Auto-include yabridge paths on Linux
+      if (window.api.platform === 'linux') {
+        try {
+          const isInstalled = await window.api.yabridgeCheckInstall()
+          if (isInstalled) {
+            const status = await window.api.yabridgeGetStatus()
+            const currentPaths = get().scanPaths
+            const newPaths = [...new Set([...currentPaths, ...status.paths])]
+            if (newPaths.length > currentPaths.length) {
+              set({ scanPaths: newPaths })
+              localStorage.setItem('scanPaths', JSON.stringify(newPaths))
+            }
+          }
+        } catch (e) {
+          console.error('Failed to auto-include yabridge paths:', e)
+        }
+      }
     } catch (error) {
       console.error('Failed to load plugins:', error)
     }
+  },
+
+  addScanPath: (path) => {
+    const newPaths = [...new Set([...get().scanPaths, path])]
+    set({ scanPaths: newPaths })
+    localStorage.setItem('scanPaths', JSON.stringify(newPaths))
+  },
+
+  removeScanPath: (path) => {
+    const newPaths = get().scanPaths.filter((p) => p !== path)
+    set({ scanPaths: newPaths })
+    localStorage.setItem('scanPaths', JSON.stringify(newPaths))
   },
 
   loadAllManufacturers: async () => {
@@ -225,16 +259,21 @@ export const usePluginStore = create<PluginState>((set, get) => ({
     }
   },
 
-  startScan: async (directories: string[]) => {
+  startScan: async (directories) => {
     set({ isScanning: true })
     try {
-      await window.api.startScan(directories)
+      const pathsToScan = directories || get().scanPaths
+      if (pathsToScan.length === 0) {
+        throw new Error('No scan paths configured')
+      }
+      await window.api.startScan(pathsToScan)
       // Refresh list after scan
       const plugins = await window.api.getPlugins()
       set({ plugins, isScanning: false })
     } catch (error) {
       console.error('Failed to scan:', error)
       set({ isScanning: false })
+      throw error
     }
   },
 
@@ -242,7 +281,9 @@ export const usePluginStore = create<PluginState>((set, get) => ({
     try {
       const directories = await window.api.selectDirectory()
       if (directories && directories.length > 0) {
-        await get().startScan(directories)
+        // Add to permanent paths
+        directories.forEach((dir) => get().addScanPath(dir))
+        await get().startScan()
       }
     } catch (error) {
       console.error('Failed to select directory:', error)
