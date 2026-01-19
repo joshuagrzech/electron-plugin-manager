@@ -1,4 +1,7 @@
 import child_process from 'child_process'
+import { app } from 'electron'
+import path from 'path'
+import { promises as fs } from 'fs'
 import { YabridgeStatus } from '../../shared/types'
 
 export class YabridgeService {
@@ -57,7 +60,29 @@ export class YabridgeService {
   }
 
   async sync(): Promise<{ stdout: string; stderr: string }> {
-    return this.execCommand('yabridgectl sync')
+    const result = await this.execCommand('yabridgectl sync')
+    await this.storeLastSyncTimestamp()
+    return result
+  }
+
+  async getLastSyncTimestamp(): Promise<string | null> {
+    const timestampPath = path.join(app.getPath('userData'), 'yabridge-last-sync.txt')
+    try {
+      const timestamp = await fs.readFile(timestampPath, 'utf-8')
+      return timestamp.trim()
+    } catch {
+      return null // File doesn't exist or can't be read
+    }
+  }
+
+  private async storeLastSyncTimestamp(): Promise<void> {
+    const timestamp = new Date().toISOString()
+    const timestampPath = path.join(app.getPath('userData'), 'yabridge-last-sync.txt')
+    try {
+      await fs.writeFile(timestampPath, timestamp, 'utf-8')
+    } catch (error) {
+      console.error('Failed to store yabridge sync timestamp:', error)
+    }
   }
 
   private validatePath(path: string): void {
