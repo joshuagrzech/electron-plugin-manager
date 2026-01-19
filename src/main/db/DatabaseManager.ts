@@ -15,7 +15,9 @@ import {
   SessionTypeBreakdown,
   ProjectBreakdown,
   DurationStats,
-  PluginUsage
+  PluginUsage,
+  VendorStats,
+  PluginWithLastUsed
 } from '../../shared/types'
 
 interface ColumnInfo {
@@ -1336,6 +1338,53 @@ export class DatabaseManager {
     `
       )
       .all(limit) as PluginUsage[]
+
+    return results
+  }
+
+  public getPluginsByLastUsed(monthsAgo: number = 6): PluginWithLastUsed[] {
+    const results = this.db
+      .prepare(
+        `
+      SELECT
+        p.*,
+        MAX(s.date) as lastUsedDate,
+        CASE
+          WHEN MAX(s.date) IS NULL THEN NULL
+          ELSE CAST((julianday('now') - julianday(MAX(s.date))) / 30.44 AS INTEGER)
+        END as monthsSinceUse
+      FROM plugins p
+      LEFT JOIN session_plugins sp ON p.id = sp.plugin_id
+      LEFT JOIN sessions s ON sp.session_id = s.id
+      GROUP BY p.id
+      HAVING MAX(s.date) < date('now', '-' || ? || ' months')
+         OR MAX(s.date) IS NULL
+      ORDER BY lastUsedDate ASC NULLS FIRST
+    `
+      )
+      .all(monthsAgo) as PluginWithLastUsed[]
+
+    return results
+  }
+
+  public getVendorStatistics(): VendorStats[] {
+    const results = this.db
+      .prepare(
+        `
+      SELECT
+        p.manufacturer as vendor,
+        COUNT(DISTINCT p.id) as pluginCount,
+        COUNT(DISTINCT sp.session_id) as sessionCount,
+        MAX(s.date) as lastUsed
+      FROM plugins p
+      LEFT JOIN session_plugins sp ON p.id = sp.plugin_id
+      LEFT JOIN sessions s ON sp.session_id = s.id
+      WHERE p.manufacturer IS NOT NULL AND p.manufacturer != ''
+      GROUP BY p.manufacturer
+      ORDER BY sessionCount DESC
+    `
+      )
+      .all() as VendorStats[]
 
     return results
   }

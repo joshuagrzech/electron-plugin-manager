@@ -141,3 +141,15 @@ export interface PluginUsage {
   usageCount: number
   totalSessionDuration: number
 }
+
+export interface VendorStats {
+  vendor: string
+  pluginCount: number
+  sessionCount: number
+  lastUsed: string | null
+}
+
+export interface PluginWithLastUsed extends Plugin {
+  lastUsedDate: string | null
+  monthsSinceUse: number | null
+}
