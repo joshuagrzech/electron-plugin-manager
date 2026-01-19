@@ -13,6 +13,7 @@ import { CategorySelector } from './components/CategorySelector'
 import { PresetList } from './components/PresetList'
 import { PresetBrowser } from './components/PresetBrowser'
 import { usePresetStore } from './store/usePresetStore'
+import { Toaster } from './components/ui/toaster'
 
 function App(): React.ReactElement {
   const [detailTab, setDetailTab] = useState<'info' | 'presets'>('info')
@@ -414,6 +415,7 @@ function App(): React.ReactElement {
         )}
       </DetailDrawer>
       <SettingsModal />
+      <Toaster />
     </Layout>
   )
 }
