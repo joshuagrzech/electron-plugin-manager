@@ -97,6 +97,7 @@ export interface SessionWithPlugins extends Session {
 export interface ProjectWithStats extends Project {
   session_count: number
   total_duration_seconds: number
+  last_session_date: string | null
 }
 
 export interface SessionTypeStats {
@@ -104,4 +105,39 @@ export interface SessionTypeStats {
   count: number
   total_seconds: number
   avg_seconds: number
+}
+
+// Analytics Types
+export interface AnalyticsSummary {
+  thisWeek: { sessionCount: number; totalDuration: number }
+  thisMonth: { sessionCount: number; totalDuration: number }
+  allTime: { sessionCount: number; totalDuration: number }
+}
+
+export interface SessionTypeBreakdown {
+  sessionType: SessionType
+  sessionCount: number
+  totalDuration: number
+}
+
+export interface ProjectBreakdown {
+  projectId: string | null
+  projectName: string
+  projectColor: string
+  sessionCount: number
+  totalDuration: number
+}
+
+export interface DurationStats {
+  averageDuration: number
+  minDuration: number
+  maxDuration: number
+  totalSessions: number
+}
+
+export interface PluginUsage {
+  pluginId: string
+  pluginName: string
+  usageCount: number
+  totalSessionDuration: number
 }

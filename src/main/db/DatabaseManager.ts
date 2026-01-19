@@ -10,7 +10,12 @@ import {
   Project,
   ProjectWithStats,
   SessionType,
-  SessionTypeStats
+  SessionTypeStats,
+  AnalyticsSummary,
+  SessionTypeBreakdown,
+  ProjectBreakdown,
+  DurationStats,
+  PluginUsage
 } from '../../shared/types'
 
 interface ColumnInfo {
@@ -960,14 +965,44 @@ export class DatabaseManager {
         `
       SELECT
         COUNT(*) as session_count,
-        COALESCE(SUM(duration_seconds), 0) as total_duration_seconds
+        COALESCE(SUM(duration_seconds), 0) as total_duration_seconds,
+        MAX(date) as last_session_date
       FROM sessions
       WHERE project_id = ?
     `
       )
-      .get(projectId) as { session_count: number; total_duration_seconds: number }
+      .get(projectId) as {
+      session_count: number
+      total_duration_seconds: number
+      last_session_date: string | null
+    }
 
     return { ...project, ...stats }
+  }
+
+  public getAllProjectsWithStats(includeArchived: boolean = false): ProjectWithStats[] {
+    const projects = this.getAllProjects(includeArchived)
+
+    return projects.map((project) => {
+      const stats = this.db
+        .prepare(
+          `
+        SELECT
+          COUNT(*) as session_count,
+          COALESCE(SUM(duration_seconds), 0) as total_duration_seconds,
+          MAX(date) as last_session_date
+        FROM sessions
+        WHERE project_id = ?
+      `
+        )
+        .get(project.id) as {
+        session_count: number
+        total_duration_seconds: number
+        last_session_date: string | null
+      }
+
+      return { ...project, ...stats }
+    })
   }
 
   public updateProject(id: string, updates: Partial<Omit<Project, 'id' | 'created_at'>>): void {
@@ -1179,5 +1214,129 @@ export class DatabaseManager {
       .all() as { name: string }[]
 
     return tags.map((t) => t.name)
+  }
+
+  // Analytics Methods
+
+  public getAnalyticsSummary(): AnalyticsSummary {
+    // This Week (last 7 days)
+    const thisWeek = this.db
+      .prepare(
+        `
+      SELECT
+        COUNT(*) as sessionCount,
+        COALESCE(SUM(duration_seconds), 0) as totalDuration
+      FROM sessions
+      WHERE date >= date('now', '-7 days')
+    `
+      )
+      .get() as { sessionCount: number; totalDuration: number }
+
+    // This Month (last 30 days)
+    const thisMonth = this.db
+      .prepare(
+        `
+      SELECT
+        COUNT(*) as sessionCount,
+        COALESCE(SUM(duration_seconds), 0) as totalDuration
+      FROM sessions
+      WHERE date >= date('now', '-30 days')
+    `
+      )
+      .get() as { sessionCount: number; totalDuration: number }
+
+    // All Time
+    const allTime = this.db
+      .prepare(
+        `
+      SELECT
+        COUNT(*) as sessionCount,
+        COALESCE(SUM(duration_seconds), 0) as totalDuration
+      FROM sessions
+    `
+      )
+      .get() as { sessionCount: number; totalDuration: number }
+
+    return { thisWeek, thisMonth, allTime }
+  }
+
+  public getTimeBySessionType(): SessionTypeBreakdown[] {
+    const results = this.db
+      .prepare(
+        `
+      SELECT
+        session_type as sessionType,
+        COUNT(*) as sessionCount,
+        COALESCE(SUM(duration_seconds), 0) as totalDuration
+      FROM sessions
+      WHERE session_type IS NOT NULL
+      GROUP BY session_type
+      ORDER BY totalDuration DESC
+    `
+      )
+      .all() as SessionTypeBreakdown[]
+
+    return results
+  }
+
+  public getTimeByProject(): ProjectBreakdown[] {
+    const results = this.db
+      .prepare(
+        `
+      SELECT
+        s.project_id as projectId,
+        COALESCE(p.name, 'Ungrouped') as projectName,
+        COALESCE(p.color, '#6b7280') as projectColor,
+        COUNT(*) as sessionCount,
+        COALESCE(SUM(s.duration_seconds), 0) as totalDuration
+      FROM sessions s
+      LEFT JOIN projects p ON s.project_id = p.id
+      GROUP BY s.project_id
+      ORDER BY totalDuration DESC
+    `
+      )
+      .all() as ProjectBreakdown[]
+
+    return results
+  }
+
+  public getSessionDurationStats(): DurationStats {
+    const stats = this.db
+      .prepare(
+        `
+      SELECT
+        COALESCE(AVG(duration_seconds), 0) as averageDuration,
+        COALESCE(MIN(duration_seconds), 0) as minDuration,
+        COALESCE(MAX(duration_seconds), 0) as maxDuration,
+        COUNT(*) as totalSessions
+      FROM sessions
+      WHERE duration_seconds IS NOT NULL AND duration_seconds > 0
+    `
+      )
+      .get() as DurationStats
+
+    return stats
+  }
+
+  public getMostUsedPlugins(limit: number = 10): PluginUsage[] {
+    const results = this.db
+      .prepare(
+        `
+      SELECT
+        p.id as pluginId,
+        p.name as pluginName,
+        COUNT(DISTINCT sp.session_id) as usageCount,
+        COALESCE(SUM(s.duration_seconds), 0) as totalSessionDuration
+      FROM session_plugins sp
+      JOIN plugins p ON sp.plugin_id = p.id
+      JOIN sessions s ON sp.session_id = s.id
+      GROUP BY p.id
+      ORDER BY usageCount DESC
+      LIMIT ?
+    `
+      )
+      .all(limit) as PluginUsage[]
+
+    return results
   }
 }

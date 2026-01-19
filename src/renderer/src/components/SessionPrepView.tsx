@@ -4,8 +4,10 @@ import { SessionCreateForm } from './SessionCreateForm'
 import { SessionCard } from './SessionCard'
 import { SessionDetailModal } from './SessionDetailModal'
 import { SessionControlsWidget } from './SessionControlsWidget'
+import { ProjectManager } from './ProjectManager'
+import { SessionAnalytics } from './SessionAnalytics'
 import { ScrollArea } from './ui/scroll-area'
-import { ClipboardList, Filter, X } from 'lucide-react'
+import { ClipboardList, Filter, X, FolderOpen, BarChart3 } from 'lucide-react'
 import { SessionType } from '../../../shared/types'
 
 const SESSION_TYPE_CONFIG: Record<SessionType, { label: string; color: string; bgColor: string }> =
@@ -53,6 +55,8 @@ export function SessionPrepView(): React.ReactElement {
   const [filterType, setFilterType] = useState<SessionType | 'all'>('all')
   const [filterTags, setFilterTags] = useState<string[]>([])
   const [showFilters, setShowFilters] = useState(false)
+  const [showProjectManager, setShowProjectManager] = useState(false)
+  const [activeTab, setActiveTab] = useState<'sessions' | 'analytics'>('sessions')
 
   useEffect(() => {
     loadSessions()
@@ -108,6 +112,31 @@ export function SessionPrepView(): React.ReactElement {
     <div className="h-full flex flex-col">
       {/* Header */}
       <header className="px-8 py-6 border-b border-slate-800 bg-slate-900/50 backdrop-blur-md sticky top-0 z-20">
+        {/* Tab Buttons */}
+        <div className="flex gap-2 mb-4">
+          <button
+            onClick={() => setActiveTab('sessions')}
+            className={`px-4 py-2 text-xs font-bold uppercase tracking-wider rounded-lg transition-colors ${
+              activeTab === 'sessions'
+                ? 'bg-emerald-600 text-white'
+                : 'bg-slate-800 text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            Sessions
+          </button>
+          <button
+            onClick={() => setActiveTab('analytics')}
+            className={`flex items-center gap-2 px-4 py-2 text-xs font-bold uppercase tracking-wider rounded-lg transition-colors ${
+              activeTab === 'analytics'
+                ? 'bg-emerald-600 text-white'
+                : 'bg-slate-800 text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <BarChart3 className="w-3 h-3" />
+            Analytics
+          </button>
+        </div>
+
         <div className="flex items-center justify-between">
           <div>
             <div className="flex items-center gap-3">
@@ -120,19 +149,28 @@ export function SessionPrepView(): React.ReactElement {
               Track your production sessions and plugin usage over time
             </p>
           </div>
-          <button
-            onClick={() => setShowFilters(!showFilters)}
-            className={`flex items-center gap-2 px-4 py-2 rounded-lg border transition-colors ${
-              hasActiveFilters
-                ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
-                : 'bg-slate-800/50 border-slate-700 text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            <Filter className="w-4 h-4" />
-            <span className="text-xs font-bold uppercase tracking-wider">
-              Filter {hasActiveFilters && `(${filterType !== 'all' ? 1 : 0 + filterTags.length})`}
-            </span>
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setShowProjectManager(true)}
+              className="flex items-center gap-2 px-4 py-2 rounded-lg border bg-slate-800/50 border-slate-700 text-slate-400 hover:text-slate-200 transition-colors"
+            >
+              <FolderOpen className="w-4 h-4" />
+              <span className="text-xs font-bold uppercase tracking-wider">Projects</span>
+            </button>
+            <button
+              onClick={() => setShowFilters(!showFilters)}
+              className={`flex items-center gap-2 px-4 py-2 rounded-lg border transition-colors ${
+                hasActiveFilters
+                  ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
+                  : 'bg-slate-800/50 border-slate-700 text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              <Filter className="w-4 h-4" />
+              <span className="text-xs font-bold uppercase tracking-wider">
+                Filter {hasActiveFilters && `(${filterType !== 'all' ? 1 : 0 + filterTags.length})`}
+              </span>
+            </button>
+          </div>
         </div>
 
         {/* Filters Panel */}
@@ -212,62 +250,66 @@ export function SessionPrepView(): React.ReactElement {
 
       {/* Content */}
       <ScrollArea className="flex-1 p-8">
-        <div className="max-w-4xl mx-auto space-y-8">
-          {/* Session Controls Widget */}
-          <SessionControlsWidget />
+        {activeTab === 'analytics' ? (
+          <SessionAnalytics />
+        ) : (
+          <div className="max-w-4xl mx-auto space-y-8">
+            {/* Session Controls Widget */}
+            <SessionControlsWidget />
 
-          {/* Create Session Form */}
-          <div>
-            <SessionCreateForm />
-          </div>
-
-          {/* Recent Sessions */}
-          <div>
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-xs font-black text-slate-500 uppercase tracking-widest">
-                {hasActiveFilters ? 'Filtered Sessions' : 'Recent Sessions'}
-              </h3>
-              <span className="text-xs text-slate-600">
-                {filteredSessions.length} {filteredSessions.length === 1 ? 'session' : 'sessions'}
-                {hasActiveFilters && sessions.length !== filteredSessions.length && (
-                  <span className="text-slate-700"> of {sessions.length}</span>
-                )}
-              </span>
+            {/* Create Session Form */}
+            <div>
+              <SessionCreateForm />
             </div>
 
-            {isLoading ? (
-              <div className="text-center py-12 text-slate-500">Loading sessions...</div>
-            ) : filteredSessions.length > 0 ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {filteredSessions.map((session) => (
-                  <SessionCard
-                    key={session.id}
-                    session={session}
-                    onViewDetails={setSelectedSessionId}
-                  />
-                ))}
+            {/* Recent Sessions */}
+            <div>
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-xs font-black text-slate-500 uppercase tracking-widest">
+                  {hasActiveFilters ? 'Filtered Sessions' : 'Recent Sessions'}
+                </h3>
+                <span className="text-xs text-slate-600">
+                  {filteredSessions.length} {filteredSessions.length === 1 ? 'session' : 'sessions'}
+                  {hasActiveFilters && sessions.length !== filteredSessions.length && (
+                    <span className="text-slate-700"> of {sessions.length}</span>
+                  )}
+                </span>
               </div>
-            ) : hasActiveFilters ? (
-              <div className="text-center py-12 bg-slate-900/30 rounded-xl border border-slate-800/50">
-                <Filter className="w-12 h-12 text-slate-700 mx-auto mb-3" />
-                <p className="text-slate-500 text-sm mb-2">No sessions match your filters</p>
-                <button
-                  onClick={clearFilters}
-                  className="text-xs text-emerald-400 hover:text-emerald-300 font-bold uppercase tracking-wider"
-                >
-                  Clear filters
-                </button>
-              </div>
-            ) : (
-              <div className="text-center py-12 bg-slate-900/30 rounded-xl border border-slate-800/50">
-                <ClipboardList className="w-12 h-12 text-slate-700 mx-auto mb-3" />
-                <p className="text-slate-500 text-sm">
-                  No sessions yet. Create your first session above.
-                </p>
-              </div>
-            )}
+
+              {isLoading ? (
+                <div className="text-center py-12 text-slate-500">Loading sessions...</div>
+              ) : filteredSessions.length > 0 ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {filteredSessions.map((session) => (
+                    <SessionCard
+                      key={session.id}
+                      session={session}
+                      onViewDetails={setSelectedSessionId}
+                    />
+                  ))}
+                </div>
+              ) : hasActiveFilters ? (
+                <div className="text-center py-12 bg-slate-900/30 rounded-xl border border-slate-800/50">
+                  <Filter className="w-12 h-12 text-slate-700 mx-auto mb-3" />
+                  <p className="text-slate-500 text-sm mb-2">No sessions match your filters</p>
+                  <button
+                    onClick={clearFilters}
+                    className="text-xs text-emerald-400 hover:text-emerald-300 font-bold uppercase tracking-wider"
+                  >
+                    Clear filters
+                  </button>
+                </div>
+              ) : (
+                <div className="text-center py-12 bg-slate-900/30 rounded-xl border border-slate-800/50">
+                  <ClipboardList className="w-12 h-12 text-slate-700 mx-auto mb-3" />
+                  <p className="text-slate-500 text-sm">
+                    No sessions yet. Create your first session above.
+                  </p>
+                </div>
+              )}
+            </div>
           </div>
-        </div>
+        )}
       </ScrollArea>
 
       {/* Session Detail Modal */}
@@ -275,6 +317,9 @@ export function SessionPrepView(): React.ReactElement {
         sessionId={selectedSessionId}
         onClose={() => setSelectedSessionId(null)}
       />
+
+      {/* Project Manager Modal */}
+      <ProjectManager isOpen={showProjectManager} onClose={() => setShowProjectManager(false)} />
     </div>
   )
 }

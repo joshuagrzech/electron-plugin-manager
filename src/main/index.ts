@@ -373,6 +373,15 @@ app.whenReady().then(() => {
     }
   })
 
+  ipcMain.handle('projects:getAllWithStats', async (_, includeArchived?: boolean) => {
+    try {
+      return dbManager.getAllProjectsWithStats(includeArchived)
+    } catch (error) {
+      console.error('Error getting projects with stats:', error)
+      throw error
+    }
+  })
+
   ipcMain.handle('projects:getById', async (_, projectId: string) => {
     try {
       return dbManager.getProjectWithStats(projectId)
@@ -521,6 +530,52 @@ app.whenReady().then(() => {
       return dbManager.getAllSessionTags()
     } catch (error) {
       console.error('Error getting all session tags:', error)
+      throw error
+    }
+  })
+
+  // Analytics Handlers
+  ipcMain.handle('analytics:getSummary', async () => {
+    try {
+      return dbManager.getAnalyticsSummary()
+    } catch (error) {
+      console.error('Error getting analytics summary:', error)
+      throw error
+    }
+  })
+
+  ipcMain.handle('analytics:getTimeByType', async () => {
+    try {
+      return dbManager.getTimeBySessionType()
+    } catch (error) {
+      console.error('Error getting time by type:', error)
+      throw error
+    }
+  })
+
+  ipcMain.handle('analytics:getTimeByProject', async () => {
+    try {
+      return dbManager.getTimeByProject()
+    } catch (error) {
+      console.error('Error getting time by project:', error)
+      throw error
+    }
+  })
+
+  ipcMain.handle('analytics:getDurationStats', async () => {
+    try {
+      return dbManager.getSessionDurationStats()
+    } catch (error) {
+      console.error('Error getting duration stats:', error)
+      throw error
+    }
+  })
+
+  ipcMain.handle('analytics:getMostUsedPlugins', async (_, limit?: number) => {
+    try {
+      return dbManager.getMostUsedPlugins(limit)
+    } catch (error) {
+      console.error('Error getting most used plugins:', error)
       throw error
     }
   })

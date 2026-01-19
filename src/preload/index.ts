@@ -10,7 +10,12 @@ import {
   Project,
   ProjectWithStats,
   SessionType,
-  SessionTypeStats
+  SessionTypeStats,
+  AnalyticsSummary,
+  SessionTypeBreakdown,
+  ProjectBreakdown,
+  DurationStats,
+  PluginUsage
 } from '../shared/types'
 
 // Custom APIs for renderer
@@ -134,6 +139,8 @@ const api = {
   projects: {
     getAll: (includeArchived?: boolean): Promise<Project[]> =>
       ipcRenderer.invoke('projects:getAll', includeArchived),
+    getAllWithStats: (includeArchived?: boolean): Promise<ProjectWithStats[]> =>
+      ipcRenderer.invoke('projects:getAllWithStats', includeArchived),
     getById: (projectId: string): Promise<ProjectWithStats | null> =>
       ipcRenderer.invoke('projects:getById', projectId),
     create: (name: string, description?: string, color?: string): Promise<Project> =>
@@ -147,6 +154,18 @@ const api = {
       ipcRenderer.invoke('projects:unarchive', projectId),
     getSessions: (projectId: string): Promise<Session[]> =>
       ipcRenderer.invoke('projects:getSessions', projectId)
+  },
+
+  analytics: {
+    getSummary: (): Promise<AnalyticsSummary> => ipcRenderer.invoke('analytics:getSummary'),
+    getTimeByType: (): Promise<SessionTypeBreakdown[]> =>
+      ipcRenderer.invoke('analytics:getTimeByType'),
+    getTimeByProject: (): Promise<ProjectBreakdown[]> =>
+      ipcRenderer.invoke('analytics:getTimeByProject'),
+    getDurationStats: (): Promise<DurationStats> =>
+      ipcRenderer.invoke('analytics:getDurationStats'),
+    getMostUsedPlugins: (limit?: number): Promise<PluginUsage[]> =>
+      ipcRenderer.invoke('analytics:getMostUsedPlugins', limit)
   }
 }
 

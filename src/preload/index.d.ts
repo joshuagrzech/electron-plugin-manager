@@ -8,7 +8,12 @@ import {
   Project,
   ProjectWithStats,
   SessionType,
-  SessionTypeStats
+  SessionTypeStats,
+  AnalyticsSummary,
+  SessionTypeBreakdown,
+  ProjectBreakdown,
+  DurationStats,
+  PluginUsage
 } from '../shared/types'
 
 interface PluginManagerAPI {
@@ -85,6 +90,7 @@ interface PluginManagerAPI {
 
   projects: {
     getAll: (includeArchived?: boolean) => Promise<Project[]>
+    getAllWithStats: (includeArchived?: boolean) => Promise<ProjectWithStats[]>
     getById: (projectId: string) => Promise<ProjectWithStats | null>
     create: (name: string, description?: string, color?: string) => Promise<Project>
     update: (id: string, updates: Partial<Project>) => Promise<void>
@@ -92,6 +98,14 @@ interface PluginManagerAPI {
     archive: (projectId: string) => Promise<void>
     unarchive: (projectId: string) => Promise<void>
     getSessions: (projectId: string) => Promise<Session[]>
+  }
+
+  analytics: {
+    getSummary: () => Promise<AnalyticsSummary>
+    getTimeByType: () => Promise<SessionTypeBreakdown[]>
+    getTimeByProject: () => Promise<ProjectBreakdown[]>
+    getDurationStats: () => Promise<DurationStats>
+    getMostUsedPlugins: (limit?: number) => Promise<PluginUsage[]>
   }
 }
 

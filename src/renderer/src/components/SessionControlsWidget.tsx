@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { useActiveSessionStore } from '../store/useActiveSessionStore'
 import { Play, X } from 'lucide-react'
 import type { SessionType } from '../../../shared/types'
+import { ProjectSelector } from './ProjectSelector'
 
 const SESSION_TYPES: { value: SessionType; label: string }[] = [
   { value: 'recording', label: 'Recording' },
@@ -21,7 +22,7 @@ export function SessionControlsWidget(): React.ReactElement {
   // Form state
   const [name, setName] = useState('')
   const [sessionType, setSessionType] = useState<SessionType>('practice')
-  const [projectId, setProjectId] = useState<string>('')
+  const [projectId, setProjectId] = useState<string | null>(null)
 
   const handleStartClick = (): void => {
     setShowQuickForm(true)
@@ -31,7 +32,7 @@ export function SessionControlsWidget(): React.ReactElement {
     setShowQuickForm(false)
     setName('')
     setSessionType('practice')
-    setProjectId('')
+    setProjectId(null)
   }
 
   const handleSubmit = async (e: React.FormEvent): Promise<void> => {
@@ -172,21 +173,8 @@ export function SessionControlsWidget(): React.ReactElement {
           </select>
         </div>
 
-        {/* Project (Optional - placeholder for Wave 4) */}
-        <div>
-          <label htmlFor="session-project" className="block text-sm font-medium text-gray-300 mb-1">
-            Project <span className="text-xs text-gray-500">(optional)</span>
-          </label>
-          <input
-            id="session-project"
-            type="text"
-            value={projectId}
-            onChange={(e) => setProjectId(e.target.value)}
-            placeholder="Coming in Wave 4"
-            className="w-full px-3 py-2 bg-gray-900 border border-gray-700 rounded text-gray-500 placeholder-gray-600 cursor-not-allowed"
-            disabled
-          />
-        </div>
+        {/* Project Selector */}
+        <ProjectSelector value={projectId} onChange={setProjectId} disabled={isSubmitting} />
 
         {/* Actions */}
         <div className="flex gap-3 pt-2">

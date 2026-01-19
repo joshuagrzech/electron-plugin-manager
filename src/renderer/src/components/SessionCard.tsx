@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState, useEffect } from 'react'
 import { Session, SessionType } from '../../../shared/types'
 import { Calendar, Folder, Trash2, Tag } from 'lucide-react'
 import { useSessionStore } from '../store/useSessionStore'
@@ -51,6 +51,23 @@ const SESSION_TYPE_CONFIG: Record<SessionType, { label: string; color: string; b
 export function SessionCard({ session, onViewDetails }: SessionCardProps): React.ReactElement {
   const { deleteSession } = useSessionStore()
   const { toast } = useToast()
+  const [projectColor, setProjectColor] = useState<string | null>(null)
+
+  useEffect(() => {
+    const loadProjectColor = async () => {
+      if (session.project_id) {
+        try {
+          const project = await window.api.projects.getById(session.project_id)
+          if (project) {
+            setProjectColor(project.color)
+          }
+        } catch (error) {
+          console.error('Failed to load project color:', error)
+        }
+      }
+    }
+    loadProjectColor()
+  }, [session.project_id])
 
   const formatDate = (dateString: string): string => {
     const date = new Date(dateString)
@@ -125,7 +142,11 @@ export function SessionCard({ session, onViewDetails }: SessionCardProps): React
 
       {session.project_name && (
         <div className="flex items-center gap-2 mb-2">
-          <Folder className="w-3 h-3 text-slate-500" />
+          {projectColor ? (
+            <div className="w-3 h-3 rounded-full" style={{ backgroundColor: projectColor }} />
+          ) : (
+            <Folder className="w-3 h-3 text-slate-500" />
+          )}
           <span className="text-xs text-slate-400">{session.project_name}</span>
         </div>
       )}
