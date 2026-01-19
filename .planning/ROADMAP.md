@@ -63,10 +63,17 @@ Plans:
   3. Session Prep mode displays recent sessions with plugin lists
   4. Explore mode shows plugins not used recently (6+ months) for rediscovery
   5. Explore mode groups plugins by vendor with usage statistics
-**Plans**: TBD
+**Plans**: 11 plans
 
 Plans:
-- [ ] TBD (during planning)
+- [x] 03-01-PLAN.md — Database foundation for session tracking
+- [x] 03-02-PLAN.md — Session Prep mode UI implementation
+- [x] 03-06-PLAN.md — Enhanced session system (projects, types, tags)
+- [x] 03-07-PLAN.md — Session types and tags UI
+- [x] 03-08-PLAN.md — Active session tracking with live timer
+- [x] 03-09-PLAN.md — Projects feature implementation
+- [x] 03-10-PLAN.md — Analytics and insights dashboard
+- [ ] 03-11-PLAN.md — Discovery features (unused plugins, vendor grouping)
 
 ### Phase 4: Knowledge Base & Preset Enhancement
 **Goal**: Users can document how to use plugins and manage preset locations effectively
@@ -92,8 +99,8 @@ Phases execute in numeric order: 1 → 2 → 3 → 4
 |-------|----------------|--------|-----------|
 | 1. Maintenance Mode Completion | 2/2 | ✓ Complete | 2026-01-18 |
 | 2. Five-Mode Restructure | 0/3 | Ready for execution | - |
-| 3. Session Tracking & Discovery | 0/TBD | Not started | - |
+| 3. Session Tracking & Discovery | 7/11 | In Progress | - |
 | 4. Knowledge Base & Preset Enhancement | 0/TBD | Not started | - |
 
 ---
-*Last updated: 2026-01-18*
+*Last updated: 2026-01-19*
