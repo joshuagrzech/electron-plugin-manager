@@ -9,12 +9,12 @@ Requirements for this milestone. Each maps to roadmap phases.
 
 ### Mode System
 
-- [ ] **MODE-01**: Application has five distinct modes: Make a Sound, Find a Sound, Maintenance, Session Prep, Explore
-- [ ] **MODE-02**: User can switch between modes using keyboard shortcuts (Cmd/Ctrl + 1/2/3/4/5)
-- [ ] **MODE-03**: User can switch modes via mode switcher UI in sidebar
-- [ ] **MODE-04**: Mode transitions use smooth animations (Framer Motion AnimatePresence)
-- [ ] **MODE-05**: Make a Sound mode displays plugin grid/list filtered for instruments and effects
-- [ ] **MODE-06**: Find a Sound mode displays presets across all plugins with search and filtering
+- [x] **MODE-01**: Application has five distinct modes: Make a Sound, Find a Sound, Maintenance, Session Prep, Explore
+- [x] **MODE-02**: User can switch between modes using keyboard shortcuts (Cmd/Ctrl + 1/2/3/4/5)
+- [x] **MODE-03**: User can switch modes via mode switcher UI in sidebar
+- [x] **MODE-04**: Mode transitions use smooth animations (Framer Motion AnimatePresence)
+- [x] **MODE-05**: Make a Sound mode displays plugin grid/list filtered for instruments and effects
+- [x] **MODE-06**: Find a Sound mode displays presets across all plugins with search and filtering
 
 ### Plugin Knowledge Base
 
@@ -37,20 +37,20 @@ Requirements for this milestone. Each maps to roadmap phases.
 
 ### Session Tracking
 
-- [ ] **SESSION-01**: Application tracks which plugins are used in sessions
-- [ ] **SESSION-02**: User can create named session entries (project name, date)
-- [ ] **SESSION-03**: User can log plugins used in a session
-- [ ] **SESSION-04**: Session Prep mode displays recent sessions with plugin lists
-- [ ] **SESSION-05**: User can view "plugins used in this session" detail
-- [ ] **SESSION-06**: Sessions are stored in database with timestamps
+- [x] **SESSION-01**: Application tracks which plugins are used in sessions
+- [x] **SESSION-02**: User can create named session entries (project name, date)
+- [x] **SESSION-03**: User can log plugins used in a session
+- [x] **SESSION-04**: Session Prep mode displays recent sessions with plugin lists
+- [x] **SESSION-05**: User can view "plugins used in this session" detail
+- [x] **SESSION-06**: Sessions are stored in database with timestamps
 
 ### Discovery Features
 
-- [ ] **DISC-01**: Explore mode shows plugins not used recently (6+ months)
-- [ ] **DISC-02**: Explore mode displays usage statistics (most/least used plugins)
-- [ ] **DISC-03**: Explore mode groups plugins by vendor with usage counts
-- [ ] **DISC-04**: User can explore all plugins from specific vendor
-- [ ] **DISC-05**: Explore mode suggests forgotten/rediscovered plugins
+- [x] **DISC-01**: Explore mode shows plugins not used recently (6+ months)
+- [x] **DISC-02**: Explore mode displays usage statistics (most/least used plugins)
+- [x] **DISC-03**: Explore mode groups plugins by vendor with usage counts
+- [x] **DISC-04**: User can explore all plugins from specific vendor
+- [x] **DISC-05**: Explore mode suggests forgotten/rediscovered plugins
 
 ### Preset Management
 
@@ -100,12 +100,12 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| MODE-01 | Phase 2 | Pending |
-| MODE-02 | Phase 2 | Pending |
-| MODE-03 | Phase 2 | Pending |
-| MODE-04 | Phase 2 | Pending |
-| MODE-05 | Phase 2 | Pending |
-| MODE-06 | Phase 2 | Pending |
+| MODE-01 | Phase 2 | Complete |
+| MODE-02 | Phase 2 | Complete |
+| MODE-03 | Phase 2 | Complete |
+| MODE-04 | Phase 2 | Complete |
+| MODE-05 | Phase 2 | Complete |
+| MODE-06 | Phase 2 | Complete |
 | KB-01 | Phase 4 | Pending |
 | KB-02 | Phase 4 | Pending |
 | KB-03 | Phase 4 | Pending |
@@ -119,17 +119,17 @@ Which phases cover which requirements. Updated during roadmap creation.
 | MAINT-05 | Phase 1 | Complete |
 | MAINT-06 | Phase 1 | Complete |
 | MAINT-07 | Phase 1 | Complete |
-| SESSION-01 | Phase 3 | Pending |
-| SESSION-02 | Phase 3 | Pending |
-| SESSION-03 | Phase 3 | Pending |
-| SESSION-04 | Phase 3 | Pending |
-| SESSION-05 | Phase 3 | Pending |
-| SESSION-06 | Phase 3 | Pending |
-| DISC-01 | Phase 3 | Pending |
-| DISC-02 | Phase 3 | Pending |
-| DISC-03 | Phase 3 | Pending |
-| DISC-04 | Phase 3 | Pending |
-| DISC-05 | Phase 3 | Pending |
+| SESSION-01 | Phase 3 | Complete |
+| SESSION-02 | Phase 3 | Complete |
+| SESSION-03 | Phase 3 | Complete |
+| SESSION-04 | Phase 3 | Complete |
+| SESSION-05 | Phase 3 | Complete |
+| SESSION-06 | Phase 3 | Complete |
+| DISC-01 | Phase 3 | Complete |
+| DISC-02 | Phase 3 | Complete |
+| DISC-03 | Phase 3 | Complete |
+| DISC-04 | Phase 3 | Complete |
+| DISC-05 | Phase 3 | Complete |
 | PRESET-01 | Phase 4 | Pending |
 | PRESET-02 | Phase 4 | Pending |
 | PRESET-03 | Phase 4 | Pending |
@@ -143,4 +143,4 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 ---
 *Requirements defined: 2026-01-18*
-*Last updated: 2026-01-18 after Phase 1 completion*
+*Last updated: 2026-01-19 after Phase 3 completion*
