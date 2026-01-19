@@ -20,7 +20,7 @@ Refactor the main shell of the application to the "Glass Rack" aesthetic.
 - [x] Task: Redesign Main Layout Shell [40decbd]
     - [ ] Update `Layout.tsx` with glass morphism (backdrop blur, border transparency).
     - [ ] Implement global focus indicators (3px `cyan-400` rings).
-- [ ] Task: Redesign Sidebar Component
+- [x] Task: Redesign Sidebar Component [2b3d62b]
     - [ ] Apply glass aesthetic and updated typography.
     - [ ] Add mode-switching placeholders and improve hover/active states with Framer Motion.
 - [ ] Task: Implement Command Palette (v1)
