@@ -46,10 +46,12 @@ Plans:
   4. Mode transitions animate smoothly using Framer Motion
   5. Make a Sound mode shows plugin grid filtered for instruments and effects
   6. Find a Sound mode shows preset browser across all plugins
-**Plans**: TBD
+**Plans**: 3 plans
 
 Plans:
-- [ ] TBD (during planning)
+- [ ] 02-01-PLAN.md — Mode infrastructure and view components (5 modes, extracted views)
+- [ ] 02-02-PLAN.md — Keyboard shortcuts and animation integration (AnimatePresence)
+- [ ] 02-03-PLAN.md — Verification checkpoint (test all modes and transitions)
 
 ### Phase 3: Session Tracking & Discovery
 **Goal**: Users can track plugin usage in sessions and rediscover forgotten plugins through analytics
@@ -89,7 +91,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Maintenance Mode Completion | 2/2 | ✓ Complete | 2026-01-18 |
-| 2. Five-Mode Restructure | 0/TBD | Not started | - |
+| 2. Five-Mode Restructure | 0/3 | Ready for execution | - |
 | 3. Session Tracking & Discovery | 0/TBD | Not started | - |
 | 4. Knowledge Base & Preset Enhancement | 0/TBD | Not started | - |
 
