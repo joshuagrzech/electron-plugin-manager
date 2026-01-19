@@ -29,10 +29,11 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. User sees count of broken paths with list of affected plugins
   4. User sees yabridge sync status with last sync timestamp
   5. User can trigger yabridge sync and plugin rescan from Maintenance mode
-**Plans**: TBD
+**Plans**: 2 plans
 
 Plans:
-- [ ] TBD (during planning)
+- [ ] 01-01-PLAN.md — Backend infrastructure for maintenance metrics (MaintenanceService + IPC)
+- [ ] 01-02-PLAN.md — Frontend integration with real data and action buttons
 
 ### Phase 2: Five-Mode Restructure
 **Goal**: Application has five distinct modes with smooth transitions and proper keyboard shortcuts
@@ -87,7 +88,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Maintenance Mode Completion | 0/TBD | Not started | - |
+| 1. Maintenance Mode Completion | 0/2 | Not started | - |
 | 2. Five-Mode Restructure | 0/TBD | Not started | - |
 | 3. Session Tracking & Discovery | 0/TBD | Not started | - |
 | 4. Knowledge Base & Preset Enhancement | 0/TBD | Not started | - |
