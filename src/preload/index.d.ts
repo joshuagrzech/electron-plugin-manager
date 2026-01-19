@@ -13,7 +13,9 @@ import {
   SessionTypeBreakdown,
   ProjectBreakdown,
   DurationStats,
-  PluginUsage
+  PluginUsage,
+  VendorStats,
+  PluginWithLastUsed
 } from '../shared/types'
 
 interface PluginManagerAPI {
@@ -106,6 +108,8 @@ interface PluginManagerAPI {
     getTimeByProject: () => Promise<ProjectBreakdown[]>
     getDurationStats: () => Promise<DurationStats>
     getMostUsedPlugins: (limit?: number) => Promise<PluginUsage[]>
+    getUnusedPlugins: (monthsAgo?: number) => Promise<PluginWithLastUsed[]>
+    getVendorStats: () => Promise<VendorStats[]>
   }
 }
 

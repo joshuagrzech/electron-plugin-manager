@@ -580,6 +580,24 @@ app.whenReady().then(() => {
     }
   })
 
+  ipcMain.handle('analytics:getUnusedPlugins', async (_, monthsAgo?: number) => {
+    try {
+      return dbManager.getPluginsByLastUsed(monthsAgo)
+    } catch (error) {
+      console.error('Error getting unused plugins:', error)
+      throw error
+    }
+  })
+
+  ipcMain.handle('analytics:getVendorStats', async () => {
+    try {
+      return dbManager.getVendorStatistics()
+    } catch (error) {
+      console.error('Error getting vendor statistics:', error)
+      throw error
+    }
+  })
+
   ipcMain.handle('scanner:start', async (_, directories: string[]) => {
     await libraryService.scanAndPersist(directories)
   })

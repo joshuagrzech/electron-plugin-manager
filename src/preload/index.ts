@@ -15,7 +15,9 @@ import {
   SessionTypeBreakdown,
   ProjectBreakdown,
   DurationStats,
-  PluginUsage
+  PluginUsage,
+  VendorStats,
+  PluginWithLastUsed
 } from '../shared/types'
 
 // Custom APIs for renderer
@@ -165,7 +167,10 @@ const api = {
     getDurationStats: (): Promise<DurationStats> =>
       ipcRenderer.invoke('analytics:getDurationStats'),
     getMostUsedPlugins: (limit?: number): Promise<PluginUsage[]> =>
-      ipcRenderer.invoke('analytics:getMostUsedPlugins', limit)
+      ipcRenderer.invoke('analytics:getMostUsedPlugins', limit),
+    getUnusedPlugins: (monthsAgo?: number): Promise<PluginWithLastUsed[]> =>
+      ipcRenderer.invoke('analytics:getUnusedPlugins', monthsAgo),
+    getVendorStats: (): Promise<VendorStats[]> => ipcRenderer.invoke('analytics:getVendorStats')
   }
 }
 
