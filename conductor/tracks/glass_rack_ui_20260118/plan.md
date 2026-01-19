@@ -23,7 +23,7 @@ Refactor the main shell of the application to the "Glass Rack" aesthetic.
 - [x] Task: Redesign Sidebar Component [2b3d62b]
     - [ ] Apply glass aesthetic and updated typography.
     - [ ] Add mode-switching placeholders and improve hover/active states with Framer Motion.
-- [ ] Task: Implement Command Palette (v1)
+- [x] Task: Implement Command Palette (v1) [1240afe]
     - [ ] Wire up `cmdk` to existing search functionality.
     - [ ] Support navigation to different sections (Plugins, Presets, Settings).
 - [ ] Task: Conductor - User Manual Verification 'Phase 2: Core Layout & Navigation Redesign' (Protocol in workflow.md)
