@@ -9,7 +9,7 @@ Establish the base theme, typography, and component library foundation.
 - [x] Task: Initialize shadcn/ui & Radix UI [5ae52b8]
     - [ ] Install necessary dependencies (`shadcn/ui` CLI, `radix-ui` primitives).
     - [ ] Set up the `components/ui` directory and base primitives (Button, Input, Dialog, etc.).
-- [ ] Task: Set up Framer Motion & cmdk
+- [x] Task: Set up Framer Motion & cmdk [29baea2]
     - [ ] Install `framer-motion` and `cmdk`.
     - [ ] Create a basic Command Palette component shell.
 - [ ] Task: Conductor - User Manual Verification 'Phase 1: Foundation & Design Tokens' (Protocol in workflow.md)
