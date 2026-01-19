@@ -6,7 +6,7 @@ interface PresetState {
   isScanning: boolean
   searchQuery: string
   allTags: string[]
-  
+
   loadPresets: (pluginId?: string) => Promise<void>
   loadAllTags: () => Promise<void>
   setSearchQuery: (query: string) => void
@@ -31,8 +31,7 @@ export const usePresetStore = create<PresetState>((set, get) => ({
 
   loadPresets: async (pluginId) => {
     try {
-      // @ts-ignore
-      const presets = pluginId 
+      const presets = pluginId
         ? await window.api.getPresetsForPlugin(pluginId)
         : await window.api.getAllPresets()
       set({ presets })
@@ -43,9 +42,8 @@ export const usePresetStore = create<PresetState>((set, get) => ({
 
   loadAllTags: async () => {
     try {
-      // @ts-ignore
       const tags = await window.api.getAllPresetTags()
-      set({ allTags: tags.map((t: any) => t.name) })
+      set({ allTags: tags.map((t) => t.name) })
     } catch (error) {
       console.error('Failed to load preset tags:', error)
     }
@@ -58,7 +56,6 @@ export const usePresetStore = create<PresetState>((set, get) => ({
   scanPresets: async (pluginId, directories) => {
     set({ isScanning: true })
     try {
-      // @ts-ignore
       await window.api.scanPresets(pluginId, directories)
       await get().loadPresets(pluginId)
     } catch (error) {
@@ -71,7 +68,6 @@ export const usePresetStore = create<PresetState>((set, get) => ({
   scanAllPresets: async () => {
     set({ isScanning: true })
     try {
-      // @ts-ignore
       await window.api.scanAllPresets()
       await get().loadPresets()
     } catch (error) {
@@ -83,7 +79,6 @@ export const usePresetStore = create<PresetState>((set, get) => ({
 
   updatePreset: async (preset) => {
     try {
-      // @ts-ignore
       await window.api.upsertPreset(preset)
       set((state) => ({
         presets: state.presets.map((p) => (p.id === preset.id ? preset : p))
@@ -95,7 +90,6 @@ export const usePresetStore = create<PresetState>((set, get) => ({
 
   updatePresetAnnotations: async (id, updates) => {
     try {
-      // @ts-ignore
       await window.api.updatePresetAnnotations(id, updates)
       set((state) => ({
         presets: state.presets.map((p) => (p.id === id ? { ...p, ...updates } : p))
@@ -107,16 +101,16 @@ export const usePresetStore = create<PresetState>((set, get) => ({
 
   addTag: async (presetId, tag) => {
     try {
-      // @ts-ignore
       await window.api.addPresetTag(presetId, tag)
       set((state) => ({
         presets: state.presets.map((p) => {
           if (p.id === presetId) {
             const currentTags = p.tags || []
-            return { ...p, tags: currentTags.includes(tag) ? currentTags : [...currentTags, tag] }
+            if (!currentTags.includes(tag)) return { ...p, tags: [...currentTags, tag] }
           }
           return p
-        })
+        }),
+        allTags: state.allTags.includes(tag) ? state.allTags : [...state.allTags, tag]
       }))
     } catch (error) {
       console.error('Failed to add preset tag:', error)
@@ -125,12 +119,11 @@ export const usePresetStore = create<PresetState>((set, get) => ({
 
   removeTag: async (presetId, tag) => {
     try {
-      // @ts-ignore
       await window.api.removePresetTag(presetId, tag)
       set((state) => ({
         presets: state.presets.map((p) => {
           if (p.id === presetId) {
-            return { ...p, tags: (p.tags || []).filter(t => t !== tag) }
+            return { ...p, tags: (p.tags || []).filter((t) => t !== tag) }
           }
           return p
         })
@@ -142,11 +135,9 @@ export const usePresetStore = create<PresetState>((set, get) => ({
 
   associatePlugin: async (presetId, pluginId) => {
     try {
-      // @ts-ignore
       await window.api.associatePresetPlugin(presetId, pluginId)
       // Refresh current list if in centralized view? Or just update local object
       // For now, reload presets if we are in a plugin-specific view
-      // But multi-association is mostly a centralized task.
     } catch (error) {
       console.error('Failed to associate plugin:', error)
     }
@@ -154,7 +145,6 @@ export const usePresetStore = create<PresetState>((set, get) => ({
 
   disassociatePlugin: async (presetId, pluginId) => {
     try {
-      // @ts-ignore
       await window.api.disassociatePresetPlugin(presetId, pluginId)
     } catch (error) {
       console.error('Failed to disassociate plugin:', error)
@@ -163,7 +153,6 @@ export const usePresetStore = create<PresetState>((set, get) => ({
 
   movePreset: async (presetId, targetDir, rootPath) => {
     try {
-      // @ts-ignore
       await window.api.movePreset(presetId, targetDir, rootPath)
       await get().loadPresets()
     } catch (error) {
@@ -173,7 +162,6 @@ export const usePresetStore = create<PresetState>((set, get) => ({
 
   duplicatePreset: async (presetId, newExtension) => {
     try {
-      // @ts-ignore
       await window.api.duplicatePreset(presetId, newExtension)
       await get().loadPresets()
     } catch (error) {
@@ -183,10 +171,9 @@ export const usePresetStore = create<PresetState>((set, get) => ({
 
   createManualPreset: async (pluginId, name) => {
     try {
-      // @ts-ignore
       await window.api.createManualPreset(pluginId, name)
       await get().loadPresets(pluginId)
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Failed to create manual preset:', error)
       throw error
     }

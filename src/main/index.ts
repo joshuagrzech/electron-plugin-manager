@@ -1,5 +1,7 @@
 import { app, shell, BrowserWindow, ipcMain, dialog } from 'electron'
 import { join } from 'path'
+import { promises as fsPromises } from 'fs'
+import path from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 import { DatabaseManager } from './db/DatabaseManager'
@@ -123,9 +125,8 @@ app.whenReady().then(() => {
     const ext = path.extname(preset.path)
     const newPath = preset.path.replace(new RegExp(`\\${ext}$`), newExtension)
 
-    const fs = require('fs')
-    await fs.promises.copyFile(preset.path, newPath)
-    
+    await fsPromises.copyFile(preset.path, newPath)
+
     const metadata = await presetParser.parse(newPath)
     dbManager.upsertPreset({
       ...metadata,
@@ -138,13 +139,15 @@ app.whenReady().then(() => {
 
   ipcMain.handle('presets:scan-all', async () => {
     const plugins = dbManager.getAllPlugins()
-    
+
     for (const plugin of plugins) {
-      const paths = [plugin.factory_preset_path, ...(plugin.user_preset_paths || [])].filter(Boolean) as string[]
-      
+      const paths = [plugin.factory_preset_path, ...(plugin.user_preset_paths || [])].filter(
+        Boolean
+      ) as string[]
+
       for (const dir of paths) {
         const results = await presetService.scanDirectory(dir)
-        
+
         for (const result of results) {
           dbManager.upsertPreset({
             ...result,
@@ -153,11 +156,53 @@ app.whenReady().then(() => {
           })
         }
 
-        const currentPaths = results.map(r => r.path)
+        const currentPaths = results.map((r) => r.path)
         dbManager.deleteOrphanedPresets(plugin.id, dir, currentPaths)
       }
     }
   })
+
+  ipcMain.handle('presets:scan', async (_, pluginId: string, directories: string[]) => {
+    const plugin = dbManager.getPluginById(pluginId)
+    if (!plugin) throw new Error('Plugin not found')
+
+    for (const dir of directories) {
+      const results = await presetService.scanDirectory(dir)
+
+      for (const result of results) {
+        dbManager.upsertPreset({
+          ...result,
+          id: uuidv4(),
+          plugin_id: pluginId
+        })
+      }
+
+      const currentPaths = results.map((r) => r.path)
+      dbManager.deleteOrphanedPresets(pluginId, dir, currentPaths)
+    }
+  })
+
+  ipcMain.handle(
+    'presets:move',
+    async (_, presetId: string, targetDir: string, rootPath: string) => {
+      const preset = dbManager.getPresetById(presetId)
+      if (!preset) throw new Error('Preset not found')
+
+      // Calculate relative path from root
+      const newPath = path.join(targetDir, path.basename(preset.path))
+
+      // Move the file
+      await fsPromises.rename(preset.path, newPath)
+
+      // Update database
+      const newFolderPath = path.relative(rootPath, targetDir)
+      dbManager.upsertPreset({
+        ...preset,
+        path: newPath,
+        folder_path: newFolderPath
+      })
+    }
+  )
 
   ipcMain.handle('presets:create-manual', async (_, pluginId, presetName) => {
     const plugin = dbManager.getPluginById(pluginId)
@@ -165,14 +210,21 @@ app.whenReady().then(() => {
       throw new Error('Please configure a User Presets folder first.')
     }
 
-    const fs = require('fs')
     const targetDir = plugin.user_preset_paths[0]
     const fileName = `${presetName}.json`
     const fullPath = path.join(targetDir, fileName)
 
-    if (fs.existsSync(fullPath)) throw new Error('A preset with this name already exists.')
+    try {
+      await fsPromises.access(fullPath)
+      throw new Error('A preset with this name already exists.')
+    } catch {
+      // File doesn't exist, continue
+    }
 
-    await fs.promises.writeFile(fullPath, JSON.stringify({ name: presetName, created_at: new Date().toISOString() }, null, 2))
+    await fsPromises.writeFile(
+      fullPath,
+      JSON.stringify({ name: presetName, created_at: new Date().toISOString() }, null, 2)
+    )
 
     dbManager.upsertPreset({
       id: uuidv4(),

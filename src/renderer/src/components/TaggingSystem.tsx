@@ -7,11 +7,11 @@ interface TaggingSystemProps {
   onRemoveTag: (tag: string) => void
 }
 
-export function TaggingSystem({ 
-  tags, 
-  suggestions, 
-  onAddTag, 
-  onRemoveTag 
+export function TaggingSystem({
+  tags,
+  suggestions,
+  onAddTag,
+  onRemoveTag
 }: TaggingSystemProps): React.ReactElement {
   const [input, setInput] = useState('')
   const [isFocused, setIsFocused] = useState(false)
@@ -20,11 +20,11 @@ export function TaggingSystem({
     const trimmedInput = input.trim().toLowerCase()
     if (!trimmedInput) return []
     return suggestions
-      .filter(s => s.toLowerCase().includes(trimmedInput) && !tags.includes(s))
+      .filter((s) => s.toLowerCase().includes(trimmedInput) && !tags.includes(s))
       .slice(0, 5)
   }, [input, suggestions, tags])
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
+  const handleKeyDown = (e: React.KeyboardEvent): void => {
     if (e.key === 'Enter' && input.trim()) {
       e.preventDefault()
       onAddTag(input.trim())
@@ -35,13 +35,13 @@ export function TaggingSystem({
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap gap-2">
-        {tags.map(tag => (
-          <span 
-            key={tag} 
+        {tags.map((tag) => (
+          <span
+            key={tag}
             className="px-2 py-1 bg-blue-900/40 text-blue-200 border border-blue-800 rounded-md text-xs flex items-center gap-1 group"
           >
             {tag}
-            <button 
+            <button
               onClick={() => onRemoveTag(tag)}
               className="hover:text-white transition-colors opacity-50 group-hover:opacity-100"
             >
@@ -65,7 +65,7 @@ export function TaggingSystem({
 
         {isFocused && filteredSuggestions.length > 0 && (
           <div className="absolute top-full left-0 right-0 mt-1 bg-gray-800 border border-gray-700 rounded-md shadow-lg z-10 overflow-hidden">
-            {filteredSuggestions.map(s => (
+            {filteredSuggestions.map((s) => (
               <button
                 key={s}
                 onClick={() => {

@@ -6,10 +6,10 @@ interface ManufacturerInputProps {
   onChange: (value: string) => void
 }
 
-export function ManufacturerInput({ 
-  value, 
-  suggestions, 
-  onChange 
+export function ManufacturerInput({
+  value,
+  suggestions,
+  onChange
 }: ManufacturerInputProps): React.ReactElement {
   const [input, setInput] = useState(value)
   const [isFocused, setIsFocused] = useState(false)
@@ -23,11 +23,11 @@ export function ManufacturerInput({
     const trimmedInput = input.trim().toLowerCase()
     if (!trimmedInput) return []
     return suggestions
-      .filter(s => s.toLowerCase().includes(trimmedInput) && s !== input)
+      .filter((s) => s.toLowerCase().includes(trimmedInput) && s !== input)
       .slice(0, 5)
   }, [input, suggestions])
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
+  const handleKeyDown = (e: React.KeyboardEvent): void => {
     if (e.key === 'Enter' && input.trim()) {
       e.preventDefault()
       onChange(input.trim())
@@ -35,7 +35,7 @@ export function ManufacturerInput({
     }
   }
 
-  const handleBlur = () => {
+  const handleBlur = (): void => {
     // Delay blur to allow clicking a suggestion
     setTimeout(() => {
       setIsFocused(false)
@@ -61,7 +61,7 @@ export function ManufacturerInput({
 
       {isFocused && filteredSuggestions.length > 0 && (
         <div className="absolute top-full left-0 right-0 mt-1 bg-gray-800 border border-gray-700 rounded-md shadow-lg z-10 overflow-hidden">
-          {filteredSuggestions.map(s => (
+          {filteredSuggestions.map((s) => (
             <button
               key={s}
               onClick={() => {

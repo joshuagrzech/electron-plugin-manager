@@ -1,9 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  content: [
-    "./src/renderer/index.html",
-    "./src/renderer/src/**/*.{js,ts,jsx,tsx}"
-  ],
+  content: ['./src/renderer/index.html', './src/renderer/src/**/*.{js,ts,jsx,tsx}'],
   theme: {
     extend: {
       fontFamily: {
@@ -19,14 +16,14 @@ module.exports = {
           '"Apple Color Emoji"',
           '"Segoe UI Emoji"',
           '"Segoe UI Symbol"',
-          '"Noto Color Emoji"',
-        ],
+          '"Noto Color Emoji"'
+        ]
       },
       colors: {
         charcoal: '#121212',
-        'electric-blue': '#007AFF',
+        'electric-blue': '#007AFF'
       }
-    },
+    }
   },
-  plugins: [],
+  plugins: []
 }

@@ -30,7 +30,7 @@ interface PluginManagerAPI {
   duplicatePreset: (presetId: string, newExtension: string) => Promise<void>
   addPluginPresetPath: (pluginId: string, path: string, type: 'factory' | 'user') => Promise<void>
   removePluginPresetPath: (pluginId: string, path: string) => Promise<void>
-  
+
   yabridgeCheckInstall: () => Promise<boolean>
   yabridgeGetStatus: () => Promise<YabridgeStatus>
   yabridgeAddPath: (path: string) => Promise<void>

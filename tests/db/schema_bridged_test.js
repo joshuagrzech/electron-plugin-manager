@@ -1,7 +1,6 @@
-
-const assert = require('assert');
-const path = require('path');
-const { DatabaseManager } = require('../../src/main/db/DatabaseManager');
+const assert = require('assert')
+const path = require('path')
+const { DatabaseManager } = require('../../src/main/db/DatabaseManager')
 
 // We need to transpile or run via ts-node, but tests are JS.
 // DatabaseManager is TS. We can't require TS files directly in JS without register.

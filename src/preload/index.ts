@@ -1,44 +1,70 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import { electronAPI } from '@electron-toolkit/preload'
+import { Plugin, Preset, Tag, YabridgeStatus } from '../shared/types'
 
 // Custom APIs for renderer
 const api = {
   platform: process.platform,
-  getPlugins: (): Promise<any[]> => ipcRenderer.invoke('db:get-plugins'),
-  startScan: (directories: string[]): Promise<void> => ipcRenderer.invoke('scanner:start', directories),
+  getPlugins: (): Promise<Plugin[]> => ipcRenderer.invoke('db:get-plugins'),
+  startScan: (directories: string[]): Promise<void> =>
+    ipcRenderer.invoke('scanner:start', directories),
   selectDirectory: (): Promise<string[] | null> => ipcRenderer.invoke('dialog:openDirectory'),
-  updatePluginAnnotations: (id: string, updates: any): Promise<void> => ipcRenderer.invoke('db:update-plugin-annotations', id, updates),
+  updatePluginAnnotations: (
+    id: string,
+    updates: Partial<Pick<Plugin, 'rating' | 'notes' | 'is_favorite' | 'manufacturer' | 'category'>>
+  ): Promise<void> => ipcRenderer.invoke('db:update-plugin-annotations', id, updates),
   getAllManufacturers: (): Promise<string[]> => ipcRenderer.invoke('db:get-all-manufacturers'),
-  getAllTags: (): Promise<any[]> => ipcRenderer.invoke('db:get-all-tags'),
-  getPluginTags: (pluginId: string): Promise<string[]> => ipcRenderer.invoke('db:get-plugin-tags', pluginId),
-  addPluginTag: (pluginId: string, tagName: string): Promise<void> => ipcRenderer.invoke('db:add-plugin-tag', pluginId, tagName),
-  removePluginTag: (pluginId: string, tagName: string): Promise<void> => ipcRenderer.invoke('db:remove-plugin-tag', pluginId, tagName),
-  deleteTagGlobal: (tagName: string): Promise<void> => ipcRenderer.invoke('db:delete-tag-global', tagName),
+  getAllTags: (): Promise<Tag[]> => ipcRenderer.invoke('db:get-all-tags'),
+  getPluginTags: (pluginId: string): Promise<string[]> =>
+    ipcRenderer.invoke('db:get-plugin-tags', pluginId),
+  addPluginTag: (pluginId: string, tagName: string): Promise<void> =>
+    ipcRenderer.invoke('db:add-plugin-tag', pluginId, tagName),
+  removePluginTag: (pluginId: string, tagName: string): Promise<void> =>
+    ipcRenderer.invoke('db:remove-plugin-tag', pluginId, tagName),
+  deleteTagGlobal: (tagName: string): Promise<void> =>
+    ipcRenderer.invoke('db:delete-tag-global', tagName),
 
   // Presets
-  getPresetsForPlugin: (pluginId: string): Promise<any[]> => ipcRenderer.invoke('db:get-presets-for-plugin', pluginId),
-  getAllPresets: (): Promise<any[]> => ipcRenderer.invoke('db:get-all-presets'),
-  upsertPreset: (preset: any): Promise<void> => ipcRenderer.invoke('db:upsert-preset', preset),
-  updatePresetAnnotations: (id: string, updates: any): Promise<void> => ipcRenderer.invoke('db:update-preset-annotations', id, updates),
-  getAllPresetTags: (): Promise<any[]> => ipcRenderer.invoke('db:get-all-preset-tags'),
-  addPresetTag: (presetId: string, tagName: string): Promise<void> => ipcRenderer.invoke('db:add-preset-tag', presetId, tagName),
-  removePresetTag: (presetId: string, tagName: string): Promise<void> => ipcRenderer.invoke('db:remove-preset-tag', presetId, tagName),
-  associatePresetPlugin: (presetId: string, pluginId: string): Promise<void> => ipcRenderer.invoke('db:associate-preset-plugin', presetId, pluginId),
-  disassociatePresetPlugin: (presetId: string, pluginId: string): Promise<void> => ipcRenderer.invoke('db:disassociate-preset-plugin', presetId, pluginId),
-  scanPresets: (pluginId: string, directories: string[]): Promise<void> => ipcRenderer.invoke('presets:scan', pluginId, directories),
+  getPresetsForPlugin: (pluginId: string): Promise<Preset[]> =>
+    ipcRenderer.invoke('db:get-presets-for-plugin', pluginId),
+  getAllPresets: (): Promise<Preset[]> => ipcRenderer.invoke('db:get-all-presets'),
+  upsertPreset: (preset: Partial<Preset>): Promise<void> =>
+    ipcRenderer.invoke('db:upsert-preset', preset),
+  updatePresetAnnotations: (
+    id: string,
+    updates: Partial<Pick<Preset, 'rating' | 'notes' | 'is_favorite' | 'category'>>
+  ): Promise<void> => ipcRenderer.invoke('db:update-preset-annotations', id, updates),
+  getAllPresetTags: (): Promise<Tag[]> => ipcRenderer.invoke('db:get-all-preset-tags'),
+  addPresetTag: (presetId: string, tagName: string): Promise<void> =>
+    ipcRenderer.invoke('db:add-preset-tag', presetId, tagName),
+  removePresetTag: (presetId: string, tagName: string): Promise<void> =>
+    ipcRenderer.invoke('db:remove-preset-tag', presetId, tagName),
+  associatePresetPlugin: (presetId: string, pluginId: string): Promise<void> =>
+    ipcRenderer.invoke('db:associate-preset-plugin', presetId, pluginId),
+  disassociatePresetPlugin: (presetId: string, pluginId: string): Promise<void> =>
+    ipcRenderer.invoke('db:disassociate-preset-plugin', presetId, pluginId),
+  scanPresets: (pluginId: string, directories: string[]): Promise<void> =>
+    ipcRenderer.invoke('presets:scan', pluginId, directories),
   scanAllPresets: (): Promise<void> => ipcRenderer.invoke('presets:scan-all'),
-  createManualPreset: (pluginId: string, name: string): Promise<void> => ipcRenderer.invoke('presets:create-manual', pluginId, name),
-  movePreset: (presetId: string, targetDir: string, rootPath: string): Promise<void> => ipcRenderer.invoke('presets:move', presetId, targetDir, rootPath),
-  duplicatePreset: (presetId: string, newExtension: string): Promise<void> => ipcRenderer.invoke('presets:duplicate', presetId, newExtension),
-  addPluginPresetPath: (pluginId: string, path: string, type: 'factory' | 'user'): Promise<void> => ipcRenderer.invoke('db:add-plugin-preset-path', pluginId, path, type),
-  removePluginPresetPath: (pluginId: string, path: string): Promise<void> => ipcRenderer.invoke('db:remove-plugin-preset-path', pluginId, path),
+  createManualPreset: (pluginId: string, name: string): Promise<void> =>
+    ipcRenderer.invoke('presets:create-manual', pluginId, name),
+  movePreset: (presetId: string, targetDir: string, rootPath: string): Promise<void> =>
+    ipcRenderer.invoke('presets:move', presetId, targetDir, rootPath),
+  duplicatePreset: (presetId: string, newExtension: string): Promise<void> =>
+    ipcRenderer.invoke('presets:duplicate', presetId, newExtension),
+  addPluginPresetPath: (pluginId: string, path: string, type: 'factory' | 'user'): Promise<void> =>
+    ipcRenderer.invoke('db:add-plugin-preset-path', pluginId, path, type),
+  removePluginPresetPath: (pluginId: string, path: string): Promise<void> =>
+    ipcRenderer.invoke('db:remove-plugin-preset-path', pluginId, path),
 
   // Yabridge
   yabridgeCheckInstall: (): Promise<boolean> => ipcRenderer.invoke('yabridge:check-install'),
-  yabridgeGetStatus: (): Promise<any> => ipcRenderer.invoke('yabridge:get-status'),
+  yabridgeGetStatus: (): Promise<YabridgeStatus> => ipcRenderer.invoke('yabridge:get-status'),
   yabridgeAddPath: (path: string): Promise<void> => ipcRenderer.invoke('yabridge:add-path', path),
-  yabridgeRemovePath: (path: string): Promise<void> => ipcRenderer.invoke('yabridge:remove-path', path),
-  yabridgeSync: (): Promise<{ stdout: string; stderr: string }> => ipcRenderer.invoke('yabridge:sync')
+  yabridgeRemovePath: (path: string): Promise<void> =>
+    ipcRenderer.invoke('yabridge:remove-path', path),
+  yabridgeSync: (): Promise<{ stdout: string; stderr: string }> =>
+    ipcRenderer.invoke('yabridge:sync')
 }
 
 // Use `contextBridge` APIs to expose Electron APIs to
@@ -52,8 +78,8 @@ if (process.contextIsolated) {
     console.error(error)
   }
 } else {
-  // @ts-ignore (define in dts)
+  // @ts-expect-error - window.electron is defined in electron.d.ts for non-isolated contexts
   window.electron = electronAPI
-  // @ts-ignore (define in dts)
+  // @ts-expect-error - window.api is defined in electron.d.ts for non-isolated contexts
   window.api = api
 }

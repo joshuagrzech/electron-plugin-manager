@@ -1,14 +1,14 @@
-const Database = require('better-sqlite3');
-const assert = require('assert');
+const Database = require('better-sqlite3')
+const assert = require('assert')
 
-const TEST_DB_PATH = ':memory:';
+const TEST_DB_PATH = ':memory:'
 
 function testCRUD() {
-  console.log('TEST: Plugin CRUD Operations');
+  console.log('TEST: Plugin CRUD Operations')
 
   try {
-    const db = new Database(TEST_DB_PATH);
-    
+    const db = new Database(TEST_DB_PATH)
+
     // Setup Schema (manually for now, mirroring DatabaseManager)
     db.exec(`
       CREATE TABLE IF NOT EXISTS plugins (
@@ -20,7 +20,7 @@ function testCRUD() {
         version TEXT,
         scanned_at DATETIME DEFAULT CURRENT_TIMESTAMP
       );
-    `);
+    `)
 
     // --- TEST: addPlugin (Simulated) ---
     const insertStmt = db.prepare(`
@@ -32,7 +32,7 @@ function testCRUD() {
         manufacturer = excluded.manufacturer,
         version = excluded.version,
         scanned_at = CURRENT_TIMESTAMP
-    `);
+    `)
 
     const plugin1 = {
       id: 'uuid-1',
@@ -41,45 +41,44 @@ function testCRUD() {
       format: 'VST3',
       manufacturer: 'AudioCo',
       version: '1.0.0'
-    };
+    }
 
-    insertStmt.run(plugin1);
+    insertStmt.run(plugin1)
 
     // --- TEST: getAllPlugins (Simulated) ---
-    const getAllStmt = db.prepare('SELECT * FROM plugins ORDER BY name ASC');
-    const plugins = getAllStmt.all();
+    const getAllStmt = db.prepare('SELECT * FROM plugins ORDER BY name ASC')
+    const plugins = getAllStmt.all()
 
     if (plugins.length !== 1) {
-      throw new Error(`Expected 1 plugin, found ${plugins.length}`);
+      throw new Error(`Expected 1 plugin, found ${plugins.length}`)
     }
 
     if (plugins[0].name !== 'Synth A') {
-      throw new Error(`Expected name 'Synth A', found '${plugins[0].name}'`);
+      throw new Error(`Expected name 'Synth A', found '${plugins[0].name}'`)
     }
 
     // --- TEST: Update on Conflict ---
     const plugin1Update = {
       ...plugin1,
       version: '1.0.1'
-    };
-    insertStmt.run(plugin1Update);
+    }
+    insertStmt.run(plugin1Update)
 
-    const updatedPlugins = getAllStmt.all();
+    const updatedPlugins = getAllStmt.all()
     if (updatedPlugins.length !== 1) {
-      throw new Error('Duplicate entry created instead of update');
+      throw new Error('Duplicate entry created instead of update')
     }
     if (updatedPlugins[0].version !== '1.0.1') {
-      throw new Error(`Expected version '1.0.1', found '${updatedPlugins[0].version}'`);
+      throw new Error(`Expected version '1.0.1', found '${updatedPlugins[0].version}'`)
     }
 
-    console.log('PASS: CRUD operations logic verified');
-    db.close();
-    process.exit(0);
-
+    console.log('PASS: CRUD operations logic verified')
+    db.close()
+    process.exit(0)
   } catch (error) {
-    console.error(`FAIL: ${error.message}`);
-    process.exit(1);
+    console.error(`FAIL: ${error.message}`)
+    process.exit(1)
   }
 }
 
-testCRUD();
+testCRUD()

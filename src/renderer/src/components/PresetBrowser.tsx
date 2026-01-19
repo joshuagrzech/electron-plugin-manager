@@ -3,14 +3,14 @@ import { usePresetStore } from '../store/usePresetStore'
 import { usePluginStore } from '../store/usePluginStore'
 import { StarRating } from './StarRating'
 import { FavoriteToggle } from './FavoriteToggle'
-import { Preset } from '../../../shared/types'
+import { Preset, Plugin } from '../../../shared/types'
 
 export function PresetBrowser(): React.ReactElement {
-  const { 
-    presets, 
-    loadPresets, 
-    updatePresetAnnotations, 
-    associatePlugin, 
+  const {
+    presets,
+    loadPresets,
+    updatePresetAnnotations,
+    associatePlugin,
     disassociatePlugin,
     searchQuery,
     setSearchQuery,
@@ -26,15 +26,16 @@ export function PresetBrowser(): React.ReactElement {
   }, [loadPresets, loadAllTags])
 
   const filteredPresets = useMemo(() => {
-    return presets.filter(p => {
+    return presets.filter((p) => {
       const matchesSearch = !searchQuery || p.name.toLowerCase().includes(searchQuery.toLowerCase())
-      const matchesTags = selectedTags.length === 0 || selectedTags.every(tag => p.tags?.includes(tag))
+      const matchesTags =
+        selectedTags.length === 0 || selectedTags.every((tag) => p.tags?.includes(tag))
       return matchesSearch && matchesTags
     })
   }, [presets, searchQuery, selectedTags])
 
-  const toggleTag = (tag: string) => {
-    setSelectedTags(prev => prev.includes(tag) ? prev.filter(t => t !== tag) : [...prev, tag])
+  const toggleTag = (tag: string): void => {
+    setSelectedTags((prev) => (prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]))
   }
 
   return (
@@ -42,18 +43,18 @@ export function PresetBrowser(): React.ReactElement {
       {/* Filter Bar */}
       <div className="px-6 py-4 bg-gray-900/30 border-b border-gray-800 flex flex-col gap-4">
         <div className="flex items-center gap-4">
-          <input 
-            type="text" 
+          <input
+            type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search presets..."
             className="flex-1 bg-gray-800 border border-gray-700 rounded-md px-3 py-1.5 text-sm text-white focus:outline-none focus:border-electric-blue transition-all"
           />
         </div>
-        
+
         {allTags.length > 0 && (
           <div className="flex flex-wrap gap-2">
-            {allTags.map(tag => (
+            {allTags.map((tag) => (
               <button
                 key={tag}
                 onClick={() => toggleTag(tag)}
@@ -76,10 +77,30 @@ export function PresetBrowser(): React.ReactElement {
             <thead className="bg-gray-800 sticky top-0 z-10">
               <tr>
                 <th scope="col" className="w-10 px-4 py-3"></th>
-                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Name</th>
-                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Rating</th>
-                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Category</th>
-                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Associated Plugins</th>
+                <th
+                  scope="col"
+                  className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider"
+                >
+                  Name
+                </th>
+                <th
+                  scope="col"
+                  className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider"
+                >
+                  Rating
+                </th>
+                <th
+                  scope="col"
+                  className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider"
+                >
+                  Category
+                </th>
+                <th
+                  scope="col"
+                  className="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider"
+                >
+                  Associated Plugins
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-800 bg-gray-900/50">
@@ -90,29 +111,39 @@ export function PresetBrowser(): React.ReactElement {
                   </td>
                 </tr>
               ) : (
-                filteredPresets.map(preset => (
+                filteredPresets.map((preset) => (
                   <tr key={preset.id} className="hover:bg-gray-800/30 transition-colors group">
                     <td className="px-4 py-4 text-center">
-                      <FavoriteToggle 
-                        isFavorite={!!preset.is_favorite} 
-                        onToggle={() => updatePresetAnnotations(preset.id, { is_favorite: !preset.is_favorite })} 
+                      <FavoriteToggle
+                        isFavorite={!!preset.is_favorite}
+                        onToggle={() =>
+                          updatePresetAnnotations(preset.id, { is_favorite: !preset.is_favorite })
+                        }
                         size="sm"
                       />
                     </td>
                     <td className="px-6 py-4">
-                      <div className="text-sm text-gray-200 font-medium truncate max-w-[250px]" title={preset.name}>
+                      <div
+                        className="text-sm text-gray-200 font-medium truncate max-w-[250px]"
+                        title={preset.name}
+                      >
                         {preset.name}
                       </div>
                       <div className="flex flex-wrap gap-1 mt-1">
-                        {(preset.tags || []).map(t => (
-                          <span key={t} className="text-[8px] text-blue-500 bg-blue-900/10 px-1 rounded border border-blue-800/10">{t}</span>
+                        {(preset.tags || []).map((t) => (
+                          <span
+                            key={t}
+                            className="text-[8px] text-blue-500 bg-blue-900/10 px-1 rounded border border-blue-800/10"
+                          >
+                            {t}
+                          </span>
                         ))}
                       </div>
                     </td>
                     <td className="px-6 py-4">
-                      <StarRating 
-                        rating={preset.rating || 0} 
-                        onChange={(r) => updatePresetAnnotations(preset.id, { rating: r })} 
+                      <StarRating
+                        rating={preset.rating || 0}
+                        onChange={(r) => updatePresetAnnotations(preset.id, { rating: r })}
                         size="sm"
                       />
                     </td>
@@ -122,17 +153,17 @@ export function PresetBrowser(): React.ReactElement {
                       </span>
                     </td>
                     <td className="px-6 py-4">
-                      <AssociationManager 
-                        preset={preset} 
-                        plugins={plugins} 
+                      <AssociationManager
+                        preset={preset}
+                        plugins={plugins}
                         onAssociate={async (pid: string) => {
                           await associatePlugin(preset.id, pid)
                           loadPresets() // Reload to reflect association
-                        }} 
+                        }}
                         onDisassociate={async (pid: string) => {
                           await disassociatePlugin(preset.id, pid)
                           loadPresets() // Reload
-                        }} 
+                        }}
                       />
                     </td>
                   </tr>
@@ -148,37 +179,47 @@ export function PresetBrowser(): React.ReactElement {
 
 interface AssociationManagerProps {
   preset: Preset & { associated_plugin_ids?: string[] }
-  plugins: any[]
+  plugins: Plugin[]
   onAssociate: (pluginId: string) => void
   onDisassociate: (pluginId: string) => void
 }
 
-function AssociationManager({ preset, plugins, onAssociate, onDisassociate }: AssociationManagerProps) {
-  const associatedPlugins = useMemo(() => 
-    plugins.filter(p => preset.associated_plugin_ids?.includes(p.id)),
-  [plugins, preset.associated_plugin_ids])
+function AssociationManager({
+  preset,
+  plugins,
+  onAssociate,
+  onDisassociate
+}: AssociationManagerProps): React.ReactElement {
+  const associatedPlugins = useMemo(
+    () => plugins.filter((p) => preset.associated_plugin_ids?.includes(p.id)),
+    [plugins, preset.associated_plugin_ids]
+  )
 
-  const availablePlugins = useMemo(() => 
-    plugins.filter(p => !preset.associated_plugin_ids?.includes(p.id)),
-  [plugins, preset.associated_plugin_ids])
+  const availablePlugins = useMemo(
+    () => plugins.filter((p) => !preset.associated_plugin_ids?.includes(p.id)),
+    [plugins, preset.associated_plugin_ids]
+  )
 
   return (
     <div className="flex flex-wrap gap-1.5 items-center">
-      {associatedPlugins.map(p => (
-        <span key={p.id} className="bg-blue-900/20 text-blue-400 border border-blue-800/30 rounded px-1.5 py-0.5 text-[10px] flex items-center gap-1 group/chip">
+      {associatedPlugins.map((p) => (
+        <span
+          key={p.id}
+          className="bg-blue-900/20 text-blue-400 border border-blue-800/30 rounded px-1.5 py-0.5 text-[10px] flex items-center gap-1 group/chip"
+        >
           {p.name}
-          <button 
-            onClick={() => onDisassociate(p.id)} 
+          <button
+            onClick={() => onDisassociate(p.id)}
             className="hover:text-white transition-colors opacity-30 group-hover/chip:opacity-100"
           >
             ✕
           </button>
         </span>
       ))}
-      
+
       {availablePlugins.length > 0 && (
         <div className="relative">
-          <select 
+          <select
             onChange={(e) => {
               if (e.target.value) onAssociate(e.target.value)
               e.target.value = ''
@@ -186,8 +227,10 @@ function AssociationManager({ preset, plugins, onAssociate, onDisassociate }: As
             className="bg-transparent border-none text-[10px] text-blue-500 hover:text-blue-400 focus:outline-none cursor-pointer appearance-none outline-none"
           >
             <option value="">+ Link Plugin</option>
-            {availablePlugins.map(p => (
-              <option key={p.id} value={p.id} className="bg-gray-900 text-gray-300">{p.name}</option>
+            {availablePlugins.map((p) => (
+              <option key={p.id} value={p.id} className="bg-gray-900 text-gray-300">
+                {p.name}
+              </option>
             ))}
           </select>
         </div>

@@ -1,5 +1,4 @@
 import { create } from 'zustand'
-import { YabridgeStatus } from '../../../shared/types'
 
 interface YabridgeState {
   installed: boolean
@@ -7,7 +6,7 @@ interface YabridgeState {
   paths: string[]
   isSyncing: boolean
   syncOutput: string
-  
+
   checkInstallation: () => Promise<void>
   getStatus: () => Promise<void>
   addPath: (path: string) => Promise<void>
@@ -50,8 +49,8 @@ export const useYabridgeStore = create<YabridgeState>((set, get) => ({
     try {
       const { stdout, stderr } = await window.api.yabridgeSync()
       set({ syncOutput: stdout + (stderr ? '\nERROR:\n' + stderr : '') })
-    } catch (e: any) {
-      set({ syncOutput: `Error: ${e.message}` })
+    } catch (e: unknown) {
+      set({ syncOutput: `Error: ${e instanceof Error ? e.message : String(e)}` })
     } finally {
       set({ isSyncing: false })
     }
