@@ -14,7 +14,7 @@ Establish the base theme, typography, and component library foundation.
     - [ ] Create a basic Command Palette component shell.
 - [ ] Task: Conductor - User Manual Verification 'Phase 1: Foundation & Design Tokens' (Protocol in workflow.md)
 
-## Phase 2: Core Layout & Navigation Redesign
+## Phase 2: Core Layout & Navigation Redesign [checkpoint: 68426bc]
 Refactor the main shell of the application to the "Glass Rack" aesthetic.
 
 - [x] Task: Redesign Main Layout Shell [40decbd]
