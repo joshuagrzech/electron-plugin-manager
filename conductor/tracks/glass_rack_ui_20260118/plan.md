@@ -50,7 +50,7 @@ Migrate presets and configuration views.
 - [x] Task: Redesign Settings & Yabridge Modals [8c9d71f]
     - [ ] Refactor `SettingsModal` and `YabridgeSettings` using Radix Dialog and Accordion.
     - [ ] Ensure consistent spacing and "Glass Rack" styling.
-- [ ] Task: Final Polish & Keyboard Navigation Audit
+- [x] Task: Final Polish & Keyboard Navigation Audit [b6601a4]
     - [ ] Perform a full sweep to ensure all components support keyboard navigation (Tab/Arrows).
     - [ ] Finalize animations and transitions for consistent "premium" feel.
 - [ ] Task: Conductor - User Manual Verification 'Phase 4: Secondary Views & Settings Redesign' (Protocol in workflow.md)
