@@ -7,10 +7,10 @@ Establish the "Glass Rack" visual identity and the main application shell.
 - [x] Task: Configure Tailwind CSS Colors & Fonts f85c8d9
     - [x] Sub-task: Update `tailwind.config.js` with PRD color palette (Slate, Cyan, Amber, Emerald, Rose).
     - [x] Sub-task: Configure Inter font family.
-    - [x] Sub-task: Create a visual test page to verify the palette.- [ ] Task: Implement Global Layout Shell
-  - [ ] Sub-task: Create `MainLayout` component with background layers (Slate-950).
-  - [ ] Sub-task: Implement `Sidebar` with Mode Switcher buttons.
-  - [ ] Sub-task: Write unit tests for `Sidebar` navigation logic.
+    - [x] Sub-task: Create a visual test page to verify the palette.- [x] Task: Implement Global Layout Shell 174e4cd
+    - [x] Sub-task: Create `MainLayout` component with background layers (Slate-950).
+    - [x] Sub-task: Implement `Sidebar` with Mode Switcher buttons.
+    - [x] Sub-task: Write unit tests for `Sidebar` navigation logic.
 - [ ] Task: Implement Mode Switching State
   - [ ] Sub-task: Create `useAppStore` (Zustand) for managing active mode.
   - [ ] Sub-task: Implement keyboard shortcuts (Cmd+1, Cmd+2) listener.
