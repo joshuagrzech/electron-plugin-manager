@@ -31,7 +31,7 @@ Refactor the main shell of the application to the "Glass Rack" aesthetic.
 ## Phase 3: Plugin Discovery & Detail View Redesign
 Migrate the primary plugin management interface.
 
-- [ ] Task: Redesign Plugin Table/Grid
+- [x] Task: Redesign Plugin Table/Grid [9bf1310]
     - [ ] Implement "Plugin Card" concept with blurred logo backgrounds and tag pills.
     - [ ] Add hover glow effects and spring animations using Framer Motion.
 - [ ] Task: Redesign Detail Panel
