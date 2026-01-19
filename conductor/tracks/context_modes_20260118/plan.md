@@ -35,7 +35,7 @@ Implement the search-driven interface for plugin discovery.
     - [x] Sub-task: Install `@tanstack/react-virtual`.
     - [x] Sub-task: Create `PluginGrid` component handling dynamic window resizing.
     - [x] Sub-task: Integrate `PluginCard` into the grid.
-- [ ] Task: Conductor - User Manual Verification 'Phase 2' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 2' (Protocol in workflow.md)
 
 ## Phase 3: Mode 2 - "Maintenance" (Technical)
 
