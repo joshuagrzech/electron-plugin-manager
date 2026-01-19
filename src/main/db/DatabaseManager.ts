@@ -2,7 +2,16 @@ import Database from 'better-sqlite3'
 import { app } from 'electron'
 import path from 'path'
 import { v4 as uuidv4 } from 'uuid'
-import { Plugin, Preset } from '../../shared/types'
+import {
+  Plugin,
+  Preset,
+  Session,
+  SessionWithPlugins,
+  Project,
+  ProjectWithStats,
+  SessionType,
+  SessionTypeStats
+} from '../../shared/types'
 
 interface ColumnInfo {
   name: string
@@ -205,6 +214,134 @@ export class DatabaseManager {
 
     if (!columnNames.includes('logo')) {
       this.db.exec(`ALTER TABLE plugins ADD COLUMN logo TEXT`)
+    }
+
+    this.migrateV10()
+  }
+
+  private migrateV10(): void {
+    // Check if sessions table exists
+    const tables = this.db
+      .prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='sessions'")
+      .all()
+
+    if (tables.length === 0) {
+      // Create sessions table
+      this.db.exec(`
+        CREATE TABLE sessions (
+          id TEXT PRIMARY KEY,
+          name TEXT NOT NULL,
+          project_name TEXT,
+          description TEXT,
+          date TEXT NOT NULL,
+          created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+          updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+          is_active INTEGER DEFAULT 0 CHECK (is_active IN (0, 1))
+        );
+
+        CREATE INDEX idx_sessions_date ON sessions(date DESC);
+        CREATE INDEX idx_sessions_active ON sessions(is_active);
+      `)
+
+      // Create session_plugins junction table
+      this.db.exec(`
+        CREATE TABLE session_plugins (
+          id TEXT PRIMARY KEY,
+          session_id TEXT NOT NULL,
+          plugin_id TEXT NOT NULL,
+          added_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+          notes TEXT,
+          FOREIGN KEY (session_id) REFERENCES sessions(id) ON DELETE CASCADE,
+          FOREIGN KEY (plugin_id) REFERENCES plugins(id) ON DELETE CASCADE,
+          UNIQUE(session_id, plugin_id)
+        );
+
+        CREATE INDEX idx_session_plugins_session ON session_plugins(session_id);
+        CREATE INDEX idx_session_plugins_plugin ON session_plugins(plugin_id);
+        CREATE INDEX idx_session_plugins_added ON session_plugins(added_at);
+      `)
+    }
+
+    this.migrateV11()
+  }
+
+  private migrateV11(): void {
+    // Check if projects table exists
+    const projectsTable = this.db
+      .prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='projects'")
+      .all()
+
+    if (projectsTable.length === 0) {
+      // Create projects table
+      this.db.exec(`
+        CREATE TABLE projects (
+          id TEXT PRIMARY KEY,
+          name TEXT NOT NULL,
+          description TEXT,
+          color TEXT DEFAULT '#10b981',
+          created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+          updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+          is_archived INTEGER DEFAULT 0 CHECK (is_archived IN (0, 1))
+        );
+
+        CREATE INDEX idx_projects_archived ON projects(is_archived);
+        CREATE INDEX idx_projects_name ON projects(name COLLATE NOCASE);
+      `)
+    }
+
+    // Add new columns to sessions table
+    const sessionColumns = this.db.prepare('PRAGMA table_info(sessions)').all() as ColumnInfo[]
+    const sessionColumnNames = sessionColumns.map((c) => c.name)
+
+    if (!sessionColumnNames.includes('project_id')) {
+      this.db.exec(
+        `ALTER TABLE sessions ADD COLUMN project_id TEXT REFERENCES projects(id) ON DELETE SET NULL`
+      )
+    }
+
+    if (!sessionColumnNames.includes('session_type')) {
+      this.db.exec(
+        `ALTER TABLE sessions ADD COLUMN session_type TEXT CHECK (session_type IN ('recording', 'arrangement', 'sound-design', 'mixing', 'mastering', 'creative', 'practice'))`
+      )
+    }
+
+    if (!sessionColumnNames.includes('started_at')) {
+      this.db.exec(`ALTER TABLE sessions ADD COLUMN started_at DATETIME`)
+    }
+
+    if (!sessionColumnNames.includes('ended_at')) {
+      this.db.exec(`ALTER TABLE sessions ADD COLUMN ended_at DATETIME`)
+    }
+
+    if (!sessionColumnNames.includes('duration_seconds')) {
+      this.db.exec(`ALTER TABLE sessions ADD COLUMN duration_seconds INTEGER`)
+    }
+
+    // Create indexes for new session columns
+    this.db.exec(`
+      CREATE INDEX IF NOT EXISTS idx_sessions_project ON sessions(project_id);
+      CREATE INDEX IF NOT EXISTS idx_sessions_type ON sessions(session_type);
+      CREATE INDEX IF NOT EXISTS idx_sessions_started ON sessions(started_at DESC);
+    `)
+
+    // Create session_tags table
+    const sessionTagsTable = this.db
+      .prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='session_tags'")
+      .all()
+
+    if (sessionTagsTable.length === 0) {
+      this.db.exec(`
+        CREATE TABLE session_tags (
+          session_id TEXT NOT NULL,
+          tag_id INTEGER NOT NULL,
+          PRIMARY KEY (session_id, tag_id),
+          FOREIGN KEY (session_id) REFERENCES sessions(id) ON DELETE CASCADE,
+          FOREIGN KEY (tag_id) REFERENCES tags(id) ON DELETE CASCADE
+        );
+
+        CREATE INDEX idx_session_tags_session ON session_tags(session_id);
+        CREATE INDEX idx_session_tags_tag ON session_tags(tag_id);
+      `)
     }
   }
 
@@ -656,5 +793,391 @@ export class DatabaseManager {
       is_favorite: Boolean(row.is_favorite),
       tags: tags.map((t) => t.name)
     } as Preset
+  }
+
+  // Session Management
+  public createSession(
+    name: string,
+    projectName?: string,
+    date?: string,
+    description?: string,
+    projectId?: string,
+    sessionType?: SessionType
+  ): Session {
+    const id = uuidv4()
+    const sessionDate = date || new Date().toISOString().split('T')[0]
+
+    const stmt = this.db.prepare(`
+      INSERT INTO sessions (id, name, project_name, project_id, description, date, session_type, is_active)
+      VALUES (?, ?, ?, ?, ?, ?, ?, 0)
+    `)
+
+    stmt.run(
+      id,
+      name,
+      projectName || null,
+      projectId || null,
+      description || null,
+      sessionDate,
+      sessionType || null
+    )
+
+    return this.getSessionById(id)!
+  }
+
+  public getSessionById(id: string): Session | null {
+    const stmt = this.db.prepare('SELECT * FROM sessions WHERE id = ?')
+    return stmt.get(id) as Session | null
+  }
+
+  public getAllSessions(limit: number = 50): Session[] {
+    const stmt = this.db.prepare(`
+      SELECT * FROM sessions
+      ORDER BY date DESC, created_at DESC
+      LIMIT ?
+    `)
+    return stmt.all(limit) as Session[]
+  }
+
+  public getSessionWithPlugins(sessionId: string): SessionWithPlugins | null {
+    const session = this.getSessionById(sessionId)
+    if (!session) return null
+
+    const pluginStmt = this.db.prepare(`
+      SELECT p.*, sp.added_at, sp.notes as session_notes
+      FROM plugins p
+      JOIN session_plugins sp ON p.id = sp.plugin_id
+      WHERE sp.session_id = ?
+      ORDER BY sp.added_at ASC
+    `)
+
+    const plugins = pluginStmt.all(sessionId) as Plugin[]
+
+    // Add tags
+    const tags = this.getSessionTags(sessionId)
+
+    return { ...session, plugins, tags }
+  }
+
+  public addPluginToSession(sessionId: string, pluginId: string, notes?: string): void {
+    const id = uuidv4()
+    const stmt = this.db.prepare(`
+      INSERT INTO session_plugins (id, session_id, plugin_id, notes)
+      VALUES (?, ?, ?, ?)
+    `)
+
+    stmt.run(id, sessionId, pluginId, notes || null)
+
+    // Update session updated_at
+    this.db
+      .prepare('UPDATE sessions SET updated_at = CURRENT_TIMESTAMP WHERE id = ?')
+      .run(sessionId)
+  }
+
+  public removePluginFromSession(sessionId: string, pluginId: string): void {
+    const stmt = this.db.prepare(`
+      DELETE FROM session_plugins
+      WHERE session_id = ? AND plugin_id = ?
+    `)
+
+    stmt.run(sessionId, pluginId)
+
+    // Update session updated_at
+    this.db
+      .prepare('UPDATE sessions SET updated_at = CURRENT_TIMESTAMP WHERE id = ?')
+      .run(sessionId)
+  }
+
+  public updateSession(id: string, updates: Partial<Omit<Session, 'id' | 'created_at'>>): void {
+    const fields: string[] = []
+    const values: any[] = []
+
+    if (updates.name !== undefined) {
+      fields.push('name = ?')
+      values.push(updates.name)
+    }
+    if (updates.project_name !== undefined) {
+      fields.push('project_name = ?')
+      values.push(updates.project_name)
+    }
+    if (updates.description !== undefined) {
+      fields.push('description = ?')
+      values.push(updates.description)
+    }
+    if (updates.date !== undefined) {
+      fields.push('date = ?')
+      values.push(updates.date)
+    }
+    if (updates.is_active !== undefined) {
+      fields.push('is_active = ?')
+      values.push(updates.is_active)
+    }
+
+    fields.push('updated_at = CURRENT_TIMESTAMP')
+    values.push(id)
+
+    const sql = `UPDATE sessions SET ${fields.join(', ')} WHERE id = ?`
+    this.db.prepare(sql).run(...values)
+  }
+
+  public deleteSession(id: string): void {
+    // CASCADE will handle session_plugins deletion
+    this.db.prepare('DELETE FROM sessions WHERE id = ?').run(id)
+  }
+
+  // Project Management
+  public createProject(name: string, description?: string, color?: string): Project {
+    const id = uuidv4()
+    const stmt = this.db.prepare(`
+      INSERT INTO projects (id, name, description, color)
+      VALUES (?, ?, ?, ?)
+    `)
+
+    stmt.run(id, name, description || null, color || '#10b981')
+
+    return this.getProjectById(id)!
+  }
+
+  public getProjectById(id: string): Project | null {
+    const stmt = this.db.prepare('SELECT * FROM projects WHERE id = ?')
+    return stmt.get(id) as Project | null
+  }
+
+  public getAllProjects(includeArchived: boolean = false): Project[] {
+    const sql = includeArchived
+      ? 'SELECT * FROM projects ORDER BY name COLLATE NOCASE ASC'
+      : 'SELECT * FROM projects WHERE is_archived = 0 ORDER BY name COLLATE NOCASE ASC'
+
+    return this.db.prepare(sql).all() as Project[]
+  }
+
+  public getProjectWithStats(projectId: string): ProjectWithStats | null {
+    const project = this.getProjectById(projectId)
+    if (!project) return null
+
+    const stats = this.db
+      .prepare(
+        `
+      SELECT
+        COUNT(*) as session_count,
+        COALESCE(SUM(duration_seconds), 0) as total_duration_seconds
+      FROM sessions
+      WHERE project_id = ?
+    `
+      )
+      .get(projectId) as { session_count: number; total_duration_seconds: number }
+
+    return { ...project, ...stats }
+  }
+
+  public updateProject(id: string, updates: Partial<Omit<Project, 'id' | 'created_at'>>): void {
+    const fields: string[] = []
+    const values: any[] = []
+
+    if (updates.name !== undefined) {
+      fields.push('name = ?')
+      values.push(updates.name)
+    }
+    if (updates.description !== undefined) {
+      fields.push('description = ?')
+      values.push(updates.description)
+    }
+    if (updates.color !== undefined) {
+      fields.push('color = ?')
+      values.push(updates.color)
+    }
+    if (updates.is_archived !== undefined) {
+      fields.push('is_archived = ?')
+      values.push(updates.is_archived)
+    }
+
+    fields.push('updated_at = CURRENT_TIMESTAMP')
+    values.push(id)
+
+    const sql = `UPDATE projects SET ${fields.join(', ')} WHERE id = ?`
+    this.db.prepare(sql).run(...values)
+  }
+
+  public deleteProject(id: string): void {
+    // ON DELETE SET NULL will orphan sessions (they won't be deleted)
+    this.db.prepare('DELETE FROM projects WHERE id = ?').run(id)
+  }
+
+  public archiveProject(id: string): void {
+    this.updateProject(id, { is_archived: 1 })
+  }
+
+  public unarchiveProject(id: string): void {
+    this.updateProject(id, { is_archived: 0 })
+  }
+
+  public getSessionsByProject(projectId: string): Session[] {
+    const stmt = this.db.prepare(`
+      SELECT * FROM sessions
+      WHERE project_id = ?
+      ORDER BY date DESC, created_at DESC
+    `)
+    return stmt.all(projectId) as Session[]
+  }
+
+  // Enhanced Session Methods
+  public startSession(
+    name: string,
+    sessionType?: SessionType,
+    projectId?: string,
+    description?: string
+  ): Session {
+    // Stop any currently active session first
+    const activeSession = this.getActiveSession()
+    if (activeSession) {
+      this.stopSession(activeSession.id)
+    }
+
+    const id = uuidv4()
+    const now = new Date().toISOString()
+    const today = now.split('T')[0]
+
+    const stmt = this.db.prepare(`
+      INSERT INTO sessions (id, name, date, session_type, project_id, description, started_at, is_active)
+      VALUES (?, ?, ?, ?, ?, ?, ?, 1)
+    `)
+
+    stmt.run(id, name, today, sessionType || null, projectId || null, description || null, now)
+
+    return this.getSessionById(id)!
+  }
+
+  public stopSession(sessionId: string): Session | null {
+    const session = this.getSessionById(sessionId)
+    if (!session || !session.started_at) return null
+
+    const endedAt = new Date().toISOString()
+    const startedAt = new Date(session.started_at)
+    const durationSeconds = Math.floor((new Date(endedAt).getTime() - startedAt.getTime()) / 1000)
+
+    this.db
+      .prepare(
+        `
+      UPDATE sessions
+      SET ended_at = ?, duration_seconds = ?, is_active = 0, updated_at = CURRENT_TIMESTAMP
+      WHERE id = ?
+    `
+      )
+      .run(endedAt, durationSeconds, sessionId)
+
+    return this.getSessionById(sessionId)
+  }
+
+  public getActiveSession(): Session | null {
+    const stmt = this.db.prepare('SELECT * FROM sessions WHERE is_active = 1 LIMIT 1')
+    return stmt.get() as Session | null
+  }
+
+  public getSessionsByType(sessionType: SessionType): Session[] {
+    const stmt = this.db.prepare(`
+      SELECT * FROM sessions
+      WHERE session_type = ?
+      ORDER BY date DESC, created_at DESC
+    `)
+    return stmt.all(sessionType) as Session[]
+  }
+
+  public getSessionTypeStats(): SessionTypeStats[] {
+    const stmt = this.db.prepare(`
+      SELECT
+        session_type,
+        COUNT(*) as count,
+        COALESCE(SUM(duration_seconds), 0) as total_seconds,
+        COALESCE(AVG(duration_seconds), 0) as avg_seconds
+      FROM sessions
+      WHERE session_type IS NOT NULL
+      GROUP BY session_type
+      ORDER BY total_seconds DESC
+    `)
+    return stmt.all() as SessionTypeStats[]
+  }
+
+  // Session Tagging
+  public addSessionTag(sessionId: string, tagName: string): void {
+    // Get or create tag
+    let tag = this.db.prepare('SELECT * FROM tags WHERE name = ?').get(tagName) as
+      | { id: number; name: string }
+      | undefined
+
+    if (!tag) {
+      this.db.prepare('INSERT INTO tags (name) VALUES (?)').run(tagName)
+      tag = this.db.prepare('SELECT * FROM tags WHERE name = ?').get(tagName) as {
+        id: number
+        name: string
+      }
+    }
+
+    // Add to session_tags (ignore if already exists)
+    this.db
+      .prepare(
+        `
+      INSERT OR IGNORE INTO session_tags (session_id, tag_id)
+      VALUES (?, ?)
+    `
+      )
+      .run(sessionId, tag.id)
+
+    // Update session updated_at
+    this.db
+      .prepare('UPDATE sessions SET updated_at = CURRENT_TIMESTAMP WHERE id = ?')
+      .run(sessionId)
+  }
+
+  public removeSessionTag(sessionId: string, tagName: string): void {
+    const tag = this.db.prepare('SELECT id FROM tags WHERE name = ?').get(tagName) as
+      | { id: number }
+      | undefined
+
+    if (tag) {
+      this.db
+        .prepare(
+          `
+        DELETE FROM session_tags
+        WHERE session_id = ? AND tag_id = ?
+      `
+        )
+        .run(sessionId, tag.id)
+
+      // Update session updated_at
+      this.db
+        .prepare('UPDATE sessions SET updated_at = CURRENT_TIMESTAMP WHERE id = ?')
+        .run(sessionId)
+    }
+  }
+
+  public getSessionTags(sessionId: string): string[] {
+    const tags = this.db
+      .prepare(
+        `
+      SELECT t.name
+      FROM tags t
+      JOIN session_tags st ON t.id = st.tag_id
+      WHERE st.session_id = ?
+      ORDER BY t.name
+    `
+      )
+      .all(sessionId) as { name: string }[]
+
+    return tags.map((t) => t.name)
+  }
+
+  public getAllSessionTags(): string[] {
+    const tags = this.db
+      .prepare(
+        `
+      SELECT DISTINCT t.name
+      FROM tags t
+      JOIN session_tags st ON t.id = st.tag_id
+      ORDER BY t.name
+    `
+      )
+      .all() as { name: string }[]
+
+    return tags.map((t) => t.name)
   }
 }

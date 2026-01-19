@@ -45,3 +45,63 @@ export interface Preset {
   created_at?: string
   tags?: string[]
 }
+
+export type SessionType =
+  | 'recording'
+  | 'arrangement'
+  | 'sound-design'
+  | 'mixing'
+  | 'mastering'
+  | 'creative'
+  | 'practice'
+
+export interface Project {
+  id: string
+  name: string
+  description: string | null
+  color: string // Hex color code
+  created_at: string
+  updated_at: string
+  is_archived: number // 0 = active, 1 = archived
+}
+
+export interface Session {
+  id: string
+  name: string
+  project_name: string | null // DEPRECATED: Use project_id instead
+  project_id: string | null
+  description: string | null
+  date: string // ISO 8601 format
+  session_type: SessionType | null
+  started_at: string | null
+  ended_at: string | null
+  duration_seconds: number | null
+  created_at: string
+  updated_at: string
+  is_active: number // 0 = completed, 1 = currently tracking
+  tags?: string[] // Added via JOIN in queries
+}
+
+export interface SessionPlugin {
+  id: string
+  session_id: string
+  plugin_id: string
+  added_at: string
+  notes: string | null
+}
+
+export interface SessionWithPlugins extends Session {
+  plugins: Plugin[]
+}
+
+export interface ProjectWithStats extends Project {
+  session_count: number
+  total_duration_seconds: number
+}
+
+export interface SessionTypeStats {
+  session_type: SessionType
+  count: number
+  total_seconds: number
+  avg_seconds: number
+}

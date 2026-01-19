@@ -1,8 +1,11 @@
-import React from 'react'
+import React, { useMemo } from 'react'
 import { motion } from 'framer-motion'
 import { Plugin } from '../../../shared/types'
 import { Star, MoreHorizontal } from 'lucide-react'
 import { cn } from '../lib/utils'
+import { useActiveSessionStore } from '../store/useActiveSessionStore'
+import { useAppStore } from '../store/useAppStore'
+import { useToast } from '../components/ui/use-toast'
 
 interface PluginCardProps {
   plugin: Plugin
@@ -10,12 +13,42 @@ interface PluginCardProps {
 }
 
 export const PluginCard: React.FC<PluginCardProps> = ({ plugin, onClick }) => {
+  const { activeSession, addPluginToSession } = useActiveSessionStore()
+  const { activeMode } = useAppStore()
+  const { toast } = useToast()
+
+  // Check if this plugin is in the active session
+  const isInActiveSession = useMemo(() => {
+    if (!activeSession || !activeSession.plugins) return false
+    return activeSession.plugins.some((p) => p.id === plugin.id)
+  }, [activeSession, plugin.id])
+
+  const handleClick = async (): Promise<void> => {
+    // Call original onClick (opens detail drawer)
+    if (onClick) {
+      onClick()
+    }
+
+    // Auto-add to active session if in Make a Sound mode
+    if (activeSession && activeMode === 'make-sound' && !isInActiveSession) {
+      try {
+        await addPluginToSession(plugin.id)
+        toast({
+          title: 'Added to session',
+          description: `${plugin.name} added to active session`
+        })
+      } catch (error) {
+        console.error('Failed to add plugin to session:', error)
+      }
+    }
+  }
+
   return (
     <motion.div
       layoutId={`plugin-${plugin.id}`}
       whileHover={{ scale: 1.02, y: -2 }}
       whileTap={{ scale: 0.98 }}
-      onClick={onClick}
+      onClick={handleClick}
       className="group relative bg-slate-900 border border-slate-800 rounded-xl overflow-hidden cursor-pointer shadow-lg hover:shadow-cyan-500/10 hover:border-slate-700 transition-all duration-300 h-[280px] flex flex-col"
     >
       {/* Background Gradient / Glow */}
@@ -32,6 +65,14 @@ export const PluginCard: React.FC<PluginCardProps> = ({ plugin, onClick }) => {
             {plugin.name.substring(0, 2).toUpperCase()}
           </span>
         </div>
+
+        {/* In Session Indicator */}
+        {isInActiveSession && (
+          <div
+            className="absolute top-2 left-2 w-2 h-2 bg-green-500 rounded-full shadow-lg shadow-green-500/50 animate-pulse"
+            title="Used in current session"
+          />
+        )}
 
         {/* Format Badge */}
         <div className="absolute top-2 right-2 px-2 py-0.5 rounded text-[10px] font-bold bg-slate-900/80 border border-slate-800 text-slate-400 backdrop-blur-sm">

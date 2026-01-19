@@ -1,6 +1,17 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import { electronAPI } from '@electron-toolkit/preload'
-import { Plugin, Preset, Tag, YabridgeStatus } from '../shared/types'
+import {
+  Plugin,
+  Preset,
+  Tag,
+  YabridgeStatus,
+  Session,
+  SessionWithPlugins,
+  Project,
+  ProjectWithStats,
+  SessionType,
+  SessionTypeStats
+} from '../shared/types'
 
 // Custom APIs for renderer
 const api = {
@@ -72,7 +83,71 @@ const api = {
   getMaintenanceBrokenPaths: (): Promise<{
     count: number
     plugins: Array<{ id: string; name: string; path: string }>
-  }> => ipcRenderer.invoke('maintenance:broken-paths')
+  }> => ipcRenderer.invoke('maintenance:broken-paths'),
+
+  // Sessions
+  sessions: {
+    getAll: (limit?: number): Promise<Session[]> => ipcRenderer.invoke('sessions:getAll', limit),
+    getById: (sessionId: string): Promise<SessionWithPlugins | null> =>
+      ipcRenderer.invoke('sessions:getById', sessionId),
+    create: (
+      name: string,
+      projectName?: string,
+      date?: string,
+      description?: string
+    ): Promise<Session> =>
+      ipcRenderer.invoke('sessions:create', name, projectName, date, description),
+    update: (id: string, updates: Partial<Session>): Promise<void> =>
+      ipcRenderer.invoke('sessions:update', id, updates),
+    delete: (sessionId: string): Promise<void> => ipcRenderer.invoke('sessions:delete', sessionId),
+    addPlugin: (sessionId: string, pluginId: string, notes?: string): Promise<void> =>
+      ipcRenderer.invoke('sessions:addPlugin', sessionId, pluginId, notes),
+    removePlugin: (sessionId: string, pluginId: string): Promise<void> =>
+      ipcRenderer.invoke('sessions:removePlugin', sessionId, pluginId),
+
+    // Enhanced methods
+    startSession: (
+      name: string,
+      sessionType?: SessionType,
+      projectId?: string,
+      description?: string
+    ): Promise<Session> =>
+      ipcRenderer.invoke('sessions:startSession', name, sessionType, projectId, description),
+    stopSession: (sessionId: string): Promise<Session | null> =>
+      ipcRenderer.invoke('sessions:stopSession', sessionId),
+    getActive: (): Promise<Session | null> => ipcRenderer.invoke('sessions:getActive'),
+    getByType: (sessionType: SessionType): Promise<Session[]> =>
+      ipcRenderer.invoke('sessions:getByType', sessionType),
+    getTypeStats: (): Promise<SessionTypeStats[]> => ipcRenderer.invoke('sessions:getTypeStats'),
+
+    // Tag methods
+    addTag: (sessionId: string, tagName: string): Promise<void> =>
+      ipcRenderer.invoke('sessions:addTag', sessionId, tagName),
+    removeTag: (sessionId: string, tagName: string): Promise<void> =>
+      ipcRenderer.invoke('sessions:removeTag', sessionId, tagName),
+    getTags: (sessionId: string): Promise<string[]> =>
+      ipcRenderer.invoke('sessions:getTags', sessionId),
+    getAllTags: (): Promise<string[]> => ipcRenderer.invoke('sessions:getAllTags')
+  },
+
+  // Projects
+  projects: {
+    getAll: (includeArchived?: boolean): Promise<Project[]> =>
+      ipcRenderer.invoke('projects:getAll', includeArchived),
+    getById: (projectId: string): Promise<ProjectWithStats | null> =>
+      ipcRenderer.invoke('projects:getById', projectId),
+    create: (name: string, description?: string, color?: string): Promise<Project> =>
+      ipcRenderer.invoke('projects:create', name, description, color),
+    update: (id: string, updates: Partial<Project>): Promise<void> =>
+      ipcRenderer.invoke('projects:update', id, updates),
+    delete: (projectId: string): Promise<void> => ipcRenderer.invoke('projects:delete', projectId),
+    archive: (projectId: string): Promise<void> =>
+      ipcRenderer.invoke('projects:archive', projectId),
+    unarchive: (projectId: string): Promise<void> =>
+      ipcRenderer.invoke('projects:unarchive', projectId),
+    getSessions: (projectId: string): Promise<Session[]> =>
+      ipcRenderer.invoke('projects:getSessions', projectId)
+  }
 }
 
 // Use `contextBridge` APIs to expose Electron APIs to

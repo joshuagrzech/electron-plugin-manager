@@ -293,6 +293,238 @@ app.whenReady().then(() => {
     dbManager.deleteTagGlobal(tagName)
   })
 
+  // Session Handlers
+  ipcMain.handle('sessions:getAll', async (_, limit?: number) => {
+    try {
+      return dbManager.getAllSessions(limit)
+    } catch (error) {
+      console.error('Error getting sessions:', error)
+      throw error
+    }
+  })
+
+  ipcMain.handle('sessions:getById', async (_, sessionId: string) => {
+    try {
+      return dbManager.getSessionWithPlugins(sessionId)
+    } catch (error) {
+      console.error('Error getting session:', error)
+      throw error
+    }
+  })
+
+  ipcMain.handle(
+    'sessions:create',
+    async (_, name: string, projectName?: string, date?: string, description?: string) => {
+      try {
+        return dbManager.createSession(name, projectName, date, description)
+      } catch (error) {
+        console.error('Error creating session:', error)
+        throw error
+      }
+    }
+  )
+
+  ipcMain.handle('sessions:update', async (_, id: string, updates: any) => {
+    try {
+      dbManager.updateSession(id, updates)
+    } catch (error) {
+      console.error('Error updating session:', error)
+      throw error
+    }
+  })
+
+  ipcMain.handle('sessions:delete', async (_, sessionId: string) => {
+    try {
+      dbManager.deleteSession(sessionId)
+    } catch (error) {
+      console.error('Error deleting session:', error)
+      throw error
+    }
+  })
+
+  ipcMain.handle(
+    'sessions:addPlugin',
+    async (_, sessionId: string, pluginId: string, notes?: string) => {
+      try {
+        dbManager.addPluginToSession(sessionId, pluginId, notes)
+      } catch (error) {
+        console.error('Error adding plugin to session:', error)
+        throw error
+      }
+    }
+  )
+
+  ipcMain.handle('sessions:removePlugin', async (_, sessionId: string, pluginId: string) => {
+    try {
+      dbManager.removePluginFromSession(sessionId, pluginId)
+    } catch (error) {
+      console.error('Error removing plugin from session:', error)
+      throw error
+    }
+  })
+
+  // Project Handlers
+  ipcMain.handle('projects:getAll', async (_, includeArchived?: boolean) => {
+    try {
+      return dbManager.getAllProjects(includeArchived)
+    } catch (error) {
+      console.error('Error getting projects:', error)
+      throw error
+    }
+  })
+
+  ipcMain.handle('projects:getById', async (_, projectId: string) => {
+    try {
+      return dbManager.getProjectWithStats(projectId)
+    } catch (error) {
+      console.error('Error getting project:', error)
+      throw error
+    }
+  })
+
+  ipcMain.handle(
+    'projects:create',
+    async (_, name: string, description?: string, color?: string) => {
+      try {
+        return dbManager.createProject(name, description, color)
+      } catch (error) {
+        console.error('Error creating project:', error)
+        throw error
+      }
+    }
+  )
+
+  ipcMain.handle('projects:update', async (_, id: string, updates: any) => {
+    try {
+      dbManager.updateProject(id, updates)
+    } catch (error) {
+      console.error('Error updating project:', error)
+      throw error
+    }
+  })
+
+  ipcMain.handle('projects:delete', async (_, projectId: string) => {
+    try {
+      dbManager.deleteProject(projectId)
+    } catch (error) {
+      console.error('Error deleting project:', error)
+      throw error
+    }
+  })
+
+  ipcMain.handle('projects:archive', async (_, projectId: string) => {
+    try {
+      dbManager.archiveProject(projectId)
+    } catch (error) {
+      console.error('Error archiving project:', error)
+      throw error
+    }
+  })
+
+  ipcMain.handle('projects:unarchive', async (_, projectId: string) => {
+    try {
+      dbManager.unarchiveProject(projectId)
+    } catch (error) {
+      console.error('Error unarchiving project:', error)
+      throw error
+    }
+  })
+
+  ipcMain.handle('projects:getSessions', async (_, projectId: string) => {
+    try {
+      return dbManager.getSessionsByProject(projectId)
+    } catch (error) {
+      console.error('Error getting project sessions:', error)
+      throw error
+    }
+  })
+
+  // Enhanced Session Handlers
+  ipcMain.handle(
+    'sessions:startSession',
+    async (_, name: string, sessionType?: string, projectId?: string, description?: string) => {
+      try {
+        return dbManager.startSession(name, sessionType as any, projectId, description)
+      } catch (error) {
+        console.error('Error starting session:', error)
+        throw error
+      }
+    }
+  )
+
+  ipcMain.handle('sessions:stopSession', async (_, sessionId: string) => {
+    try {
+      return dbManager.stopSession(sessionId)
+    } catch (error) {
+      console.error('Error stopping session:', error)
+      throw error
+    }
+  })
+
+  ipcMain.handle('sessions:getActive', async () => {
+    try {
+      return dbManager.getActiveSession()
+    } catch (error) {
+      console.error('Error getting active session:', error)
+      throw error
+    }
+  })
+
+  ipcMain.handle('sessions:getByType', async (_, sessionType: string) => {
+    try {
+      return dbManager.getSessionsByType(sessionType as any)
+    } catch (error) {
+      console.error('Error getting sessions by type:', error)
+      throw error
+    }
+  })
+
+  ipcMain.handle('sessions:getTypeStats', async () => {
+    try {
+      return dbManager.getSessionTypeStats()
+    } catch (error) {
+      console.error('Error getting session type stats:', error)
+      throw error
+    }
+  })
+
+  // Session Tag Handlers
+  ipcMain.handle('sessions:addTag', async (_, sessionId: string, tagName: string) => {
+    try {
+      dbManager.addSessionTag(sessionId, tagName)
+    } catch (error) {
+      console.error('Error adding session tag:', error)
+      throw error
+    }
+  })
+
+  ipcMain.handle('sessions:removeTag', async (_, sessionId: string, tagName: string) => {
+    try {
+      dbManager.removeSessionTag(sessionId, tagName)
+    } catch (error) {
+      console.error('Error removing session tag:', error)
+      throw error
+    }
+  })
+
+  ipcMain.handle('sessions:getTags', async (_, sessionId: string) => {
+    try {
+      return dbManager.getSessionTags(sessionId)
+    } catch (error) {
+      console.error('Error getting session tags:', error)
+      throw error
+    }
+  })
+
+  ipcMain.handle('sessions:getAllTags', async () => {
+    try {
+      return dbManager.getAllSessionTags()
+    } catch (error) {
+      console.error('Error getting all session tags:', error)
+      throw error
+    }
+  })
+
   ipcMain.handle('scanner:start', async (_, directories: string[]) => {
     await libraryService.scanAndPersist(directories)
   })

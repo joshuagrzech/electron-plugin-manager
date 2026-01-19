@@ -1,5 +1,15 @@
 import { ElectronAPI } from '@electron-toolkit/preload'
-import { Plugin, YabridgeStatus, Preset } from '../shared/types'
+import {
+  Plugin,
+  YabridgeStatus,
+  Preset,
+  Session,
+  SessionWithPlugins,
+  Project,
+  ProjectWithStats,
+  SessionType,
+  SessionTypeStats
+} from '../shared/types'
 
 interface PluginManagerAPI {
   platform: string
@@ -43,6 +53,46 @@ interface PluginManagerAPI {
     count: number
     plugins: Array<{ id: string; name: string; path: string }>
   }>
+
+  sessions: {
+    getAll: (limit?: number) => Promise<Session[]>
+    getById: (sessionId: string) => Promise<SessionWithPlugins | null>
+    create: (
+      name: string,
+      projectName?: string,
+      date?: string,
+      description?: string
+    ) => Promise<Session>
+    update: (id: string, updates: Partial<Session>) => Promise<void>
+    delete: (sessionId: string) => Promise<void>
+    addPlugin: (sessionId: string, pluginId: string, notes?: string) => Promise<void>
+    removePlugin: (sessionId: string, pluginId: string) => Promise<void>
+    startSession: (
+      name: string,
+      sessionType?: SessionType,
+      projectId?: string,
+      description?: string
+    ) => Promise<Session>
+    stopSession: (sessionId: string) => Promise<Session | null>
+    getActive: () => Promise<Session | null>
+    getByType: (sessionType: SessionType) => Promise<Session[]>
+    getTypeStats: () => Promise<SessionTypeStats[]>
+    addTag: (sessionId: string, tagName: string) => Promise<void>
+    removeTag: (sessionId: string, tagName: string) => Promise<void>
+    getTags: (sessionId: string) => Promise<string[]>
+    getAllTags: () => Promise<string[]>
+  }
+
+  projects: {
+    getAll: (includeArchived?: boolean) => Promise<Project[]>
+    getById: (projectId: string) => Promise<ProjectWithStats | null>
+    create: (name: string, description?: string, color?: string) => Promise<Project>
+    update: (id: string, updates: Partial<Project>) => Promise<void>
+    delete: (projectId: string) => Promise<void>
+    archive: (projectId: string) => Promise<void>
+    unarchive: (projectId: string) => Promise<void>
+    getSessions: (projectId: string) => Promise<Session[]>
+  }
 }
 
 declare global {
