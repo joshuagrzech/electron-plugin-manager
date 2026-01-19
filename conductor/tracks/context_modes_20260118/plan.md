@@ -1,6 +1,6 @@
 # Implementation Plan - Track: Align Application Core with Context-Driven Modes PRD
 
-## Phase 1: Design System & Core Layout
+## Phase 1: Design System & Core Layout [checkpoint: 153b2b7]
 
 Establish the "Glass Rack" visual identity and the main application shell.
 
