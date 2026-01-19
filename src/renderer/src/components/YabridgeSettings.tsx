@@ -1,5 +1,10 @@
 import React, { useEffect } from 'react'
 import { useYabridgeStore } from '../store/useYabridgeStore'
+import { Button } from './ui/button'
+import { Alert, AlertDescription, AlertTitle } from './ui/alert'
+import { AlertCircle, RefreshCw, FolderPlus, Trash2 } from 'lucide-react'
+import { ScrollArea } from './ui/scroll-area'
+import { Badge } from './ui/badge'
 
 export function YabridgeSettings(): React.ReactElement {
   const {
@@ -27,77 +32,103 @@ export function YabridgeSettings(): React.ReactElement {
 
   if (!installed) {
     return (
-      <div className="p-4 bg-red-900/20 border border-red-900 rounded-md text-red-200">
-        <h3 className="font-bold">Yabridge not found</h3>
-        <p className="text-sm">
+      <Alert variant="destructive">
+        <AlertCircle className="h-4 w-4" />
+        <AlertTitle>Yabridge not found</AlertTitle>
+        <AlertDescription>
           Please ensure yabridge and yabridgectl are installed and in your PATH.
-        </p>
-        <button
-          onClick={checkInstallation}
-          className="mt-2 px-3 py-1 bg-red-800 rounded hover:bg-red-700 text-sm"
-        >
-          Check Again
-        </button>
-      </div>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={checkInstallation}
+            className="mt-2 w-full border-red-500/50 hover:bg-red-500/10 text-red-200"
+          >
+            Check Again
+          </Button>
+        </AlertDescription>
+      </Alert>
     )
   }
 
   return (
-    <div className="space-y-6 text-gray-200">
+    <div className="space-y-6">
       <div className="flex justify-between items-center">
         <div>
-          <h3 className="text-lg font-bold text-white">Yabridge Configuration</h3>
-          <p className="text-sm text-gray-400">Version: {version || 'Unknown'}</p>
+          <h3 className="text-lg font-semibold tracking-tight">Configuration</h3>
+          <div className="flex items-center gap-2 mt-1">
+            <Badge variant="outline" className="font-mono text-xs">
+              v{version || 'Unknown'}
+            </Badge>
+            <span className="text-xs text-muted-foreground">Installed</span>
+          </div>
         </div>
-        <button
+        <Button
           onClick={sync}
           disabled={isSyncing}
-          className={`px-4 py-2 rounded font-bold text-white transition-colors ${
-            isSyncing ? 'bg-gray-600 cursor-not-allowed' : 'bg-green-600 hover:bg-green-500'
-          }`}
+          className="min-w-[120px]"
         >
-          {isSyncing ? 'Syncing...' : 'Sync Plugins'}
-        </button>
+          {isSyncing ? (
+            <>
+              <RefreshCw className="mr-2 h-4 w-4 animate-spin" />
+              Syncing...
+            </>
+          ) : (
+            <>
+              <RefreshCw className="mr-2 h-4 w-4" />
+              Sync Plugins
+            </>
+          )}
+        </Button>
       </div>
 
-      <div className="bg-gray-800 rounded-lg p-4 border border-gray-700">
-        <div className="flex justify-between items-center mb-4">
-          <h4 className="font-semibold text-gray-300">Monitored Paths</h4>
-          <button
+      <div className="space-y-4">
+        <div className="flex justify-between items-center">
+          <h4 className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Monitored Paths</h4>
+          <Button
+            variant="secondary"
+            size="sm"
             onClick={handleAddPath}
-            className="px-3 py-1 bg-blue-600 rounded text-sm hover:bg-blue-500"
           >
-            + Add Path
-          </button>
+            <FolderPlus className="mr-2 h-3 w-3" />
+            Add Path
+          </Button>
         </div>
 
-        {paths.length === 0 ? (
-          <p className="text-gray-500 italic text-sm">No paths configured.</p>
-        ) : (
-          <ul className="space-y-2">
-            {paths.map((path) => (
-              <li
-                key={path}
-                className="flex justify-between items-center bg-gray-900 p-2 rounded border border-gray-800 text-sm font-mono"
-              >
-                <span className="truncate mr-4">{path}</span>
-                <button
-                  onClick={() => removePath(path)}
-                  className="text-red-400 hover:text-red-300 px-2"
-                  title="Remove Path"
+        <div className="bg-card border border-border rounded-lg overflow-hidden">
+          {paths.length === 0 ? (
+            <div className="p-8 text-center text-muted-foreground text-sm italic">
+              No paths configured. Add a directory containing Windows VSTs.
+            </div>
+          ) : (
+            <div className="divide-y divide-border">
+              {paths.map((path) => (
+                <div
+                  key={path}
+                  className="flex justify-between items-center p-3 text-sm font-mono group hover:bg-muted/50 transition-colors"
                 >
-                  ✕
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
+                  <span className="truncate mr-4 text-foreground/90">{path}</span>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => removePath(path)}
+                    className="h-8 w-8 text-muted-foreground hover:text-destructive hover:bg-destructive/10 opacity-0 group-hover:opacity-100 transition-all"
+                    title="Remove Path"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
 
       {syncOutput && (
-        <div className="bg-black rounded-lg p-4 border border-gray-800 font-mono text-xs overflow-auto max-h-48 whitespace-pre-wrap">
-          <h4 className="text-gray-500 mb-2 uppercase tracking-wider">Sync Output</h4>
-          {syncOutput}
+        <div className="space-y-2">
+          <h4 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Sync Output</h4>
+          <ScrollArea className="h-48 rounded-md border border-border bg-muted/30 p-4 font-mono text-xs text-muted-foreground">
+            <pre className="whitespace-pre-wrap">{syncOutput}</pre>
+          </ScrollArea>
         </div>
       )}
     </div>
