@@ -100,47 +100,47 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| MODE-01 | TBD | Pending |
-| MODE-02 | TBD | Pending |
-| MODE-03 | TBD | Pending |
-| MODE-04 | TBD | Pending |
-| MODE-05 | TBD | Pending |
-| MODE-06 | TBD | Pending |
-| KB-01 | TBD | Pending |
-| KB-02 | TBD | Pending |
-| KB-03 | TBD | Pending |
-| KB-04 | TBD | Pending |
-| KB-05 | TBD | Pending |
-| KB-06 | TBD | Pending |
-| MAINT-01 | TBD | Pending |
-| MAINT-02 | TBD | Pending |
-| MAINT-03 | TBD | Pending |
-| MAINT-04 | TBD | Pending |
-| MAINT-05 | TBD | Pending |
-| MAINT-06 | TBD | Pending |
-| MAINT-07 | TBD | Pending |
-| SESSION-01 | TBD | Pending |
-| SESSION-02 | TBD | Pending |
-| SESSION-03 | TBD | Pending |
-| SESSION-04 | TBD | Pending |
-| SESSION-05 | TBD | Pending |
-| SESSION-06 | TBD | Pending |
-| DISC-01 | TBD | Pending |
-| DISC-02 | TBD | Pending |
-| DISC-03 | TBD | Pending |
-| DISC-04 | TBD | Pending |
-| DISC-05 | TBD | Pending |
-| PRESET-01 | TBD | Pending |
-| PRESET-02 | TBD | Pending |
-| PRESET-03 | TBD | Pending |
-| PRESET-04 | TBD | Pending |
-| PRESET-05 | TBD | Pending |
+| MODE-01 | Phase 2 | Pending |
+| MODE-02 | Phase 2 | Pending |
+| MODE-03 | Phase 2 | Pending |
+| MODE-04 | Phase 2 | Pending |
+| MODE-05 | Phase 2 | Pending |
+| MODE-06 | Phase 2 | Pending |
+| KB-01 | Phase 4 | Pending |
+| KB-02 | Phase 4 | Pending |
+| KB-03 | Phase 4 | Pending |
+| KB-04 | Phase 4 | Pending |
+| KB-05 | Phase 4 | Pending |
+| KB-06 | Phase 4 | Pending |
+| MAINT-01 | Phase 1 | Pending |
+| MAINT-02 | Phase 1 | Pending |
+| MAINT-03 | Phase 1 | Pending |
+| MAINT-04 | Phase 1 | Pending |
+| MAINT-05 | Phase 1 | Pending |
+| MAINT-06 | Phase 1 | Pending |
+| MAINT-07 | Phase 1 | Pending |
+| SESSION-01 | Phase 3 | Pending |
+| SESSION-02 | Phase 3 | Pending |
+| SESSION-03 | Phase 3 | Pending |
+| SESSION-04 | Phase 3 | Pending |
+| SESSION-05 | Phase 3 | Pending |
+| SESSION-06 | Phase 3 | Pending |
+| DISC-01 | Phase 3 | Pending |
+| DISC-02 | Phase 3 | Pending |
+| DISC-03 | Phase 3 | Pending |
+| DISC-04 | Phase 3 | Pending |
+| DISC-05 | Phase 3 | Pending |
+| PRESET-01 | Phase 4 | Pending |
+| PRESET-02 | Phase 4 | Pending |
+| PRESET-03 | Phase 4 | Pending |
+| PRESET-04 | Phase 4 | Pending |
+| PRESET-05 | Phase 4 | Pending |
 
 **Coverage:**
 - v1 requirements: 31 total
-- Mapped to phases: 0
-- Unmapped: 31 ⚠️
+- Mapped to phases: 31
+- Unmapped: 0 ✓
 
 ---
 *Requirements defined: 2026-01-18*
-*Last updated: 2026-01-18 after initial definition*
+*Last updated: 2026-01-18 after roadmap creation*
