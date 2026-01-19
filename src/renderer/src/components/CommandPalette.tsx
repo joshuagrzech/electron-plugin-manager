@@ -12,7 +12,7 @@ import {
   Plug
 } from 'lucide-react'
 
-export const CommandPalette = (): JSX.Element => {
+export const CommandPalette = () => {
   const [open, setOpen] = useState(false)
   const { setCurrentView, setSettingsOpen, plugins, setSelectedPluginId } = usePluginStore()
   const { setActiveMode } = useAppStore()
