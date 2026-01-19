@@ -34,7 +34,7 @@ Migrate the primary plugin management interface.
 - [x] Task: Redesign Plugin Table/Grid [9bf1310]
     - [ ] Implement "Plugin Card" concept with blurred logo backgrounds and tag pills.
     - [ ] Add hover glow effects and spring animations using Framer Motion.
-- [ ] Task: Redesign Detail Panel
+- [x] Task: Redesign Detail Panel [a160394]
     - [ ] Implement slide-in animation with Framer Motion.
     - [ ] Update typography and spacing to match the new system.
 - [ ] Task: Implement Toast Notifications
