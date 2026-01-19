@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { PluginGrid } from './components/PluginGrid'
 import { MainLayout } from './components/MainLayout'
 import { PluginTable } from './components/PluginTable'
 import { DetailDrawer } from './components/DetailDrawer'
@@ -176,10 +177,9 @@ function App(): React.ReactElement {
               </button>
             </div>
           </header>
-          <PluginTable plugins={filteredPlugins} />
-        </div>
-      ) : (
-        <div className="h-full flex flex-col">
+                      <PluginGrid plugins={filteredPlugins} />
+                    </div>
+                  ) : (        <div className="h-full flex flex-col">
           <header className="px-6 py-4 border-b border-gray-800 bg-gray-900/50 flex justify-between items-center backdrop-blur-md sticky top-0 z-20">
             <h2 className="text-lg font-semibold text-white tracking-tight">Presets Browser</h2>
           </header>
