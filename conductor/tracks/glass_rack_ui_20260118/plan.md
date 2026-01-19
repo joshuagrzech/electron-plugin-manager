@@ -47,7 +47,7 @@ Migrate presets and configuration views.
 - [x] Task: Redesign Preset Browser [a7c2cf0]
     - [ ] Update the preset list/table to match the new visual style.
     - [ ] Apply glass morphism to the preset accordion.
-- [ ] Task: Redesign Settings & Yabridge Modals
+- [x] Task: Redesign Settings & Yabridge Modals [8c9d71f]
     - [ ] Refactor `SettingsModal` and `YabridgeSettings` using Radix Dialog and Accordion.
     - [ ] Ensure consistent spacing and "Glass Rack" styling.
 - [ ] Task: Final Polish & Keyboard Navigation Audit
