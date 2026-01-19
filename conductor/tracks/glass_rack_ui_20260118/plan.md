@@ -28,7 +28,7 @@ Refactor the main shell of the application to the "Glass Rack" aesthetic.
     - [ ] Support navigation to different sections (Plugins, Presets, Settings).
 - [ ] Task: Conductor - User Manual Verification 'Phase 2: Core Layout & Navigation Redesign' (Protocol in workflow.md)
 
-## Phase 3: Plugin Discovery & Detail View Redesign
+## Phase 3: Plugin Discovery & Detail View Redesign [checkpoint: fd99baf]
 Migrate the primary plugin management interface.
 
 - [x] Task: Redesign Plugin Table/Grid [9bf1310]
