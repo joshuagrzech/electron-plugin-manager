@@ -44,7 +44,7 @@ Migrate the primary plugin management interface.
 ## Phase 4: Secondary Views & Settings Redesign
 Migrate presets and configuration views.
 
-- [ ] Task: Redesign Preset Browser
+- [x] Task: Redesign Preset Browser [a7c2cf0]
     - [ ] Update the preset list/table to match the new visual style.
     - [ ] Apply glass morphism to the preset accordion.
 - [ ] Task: Redesign Settings & Yabridge Modals
