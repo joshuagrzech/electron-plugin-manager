@@ -19,28 +19,58 @@ export function PluginTable({ plugins }: PluginTableProps): React.ReactElement {
           <thead className="bg-muted/50 sticky top-0 z-10 backdrop-blur-md">
             <tr>
               <th scope="col" className="w-10 px-4 py-3 font-medium text-muted-foreground"></th>
-              <th scope="col" className="px-6 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Name</th>
-              <th scope="col" className="px-6 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Rating</th>
-              <th scope="col" className="px-6 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Category</th>
-              <th scope="col" className="px-6 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Format</th>
-              <th scope="col" className="px-6 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Tags</th>
-              <th scope="col" className="px-6 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Manufacturer</th>
-              <th scope="col" className="px-6 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Version</th>
+              <th
+                scope="col"
+                className="px-6 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider"
+              >
+                Name
+              </th>
+              <th
+                scope="col"
+                className="px-6 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider"
+              >
+                Rating
+              </th>
+              <th
+                scope="col"
+                className="px-6 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider"
+              >
+                Category
+              </th>
+              <th
+                scope="col"
+                className="px-6 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider"
+              >
+                Format
+              </th>
+              <th
+                scope="col"
+                className="px-6 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider"
+              >
+                Tags
+              </th>
+              <th
+                scope="col"
+                className="px-6 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider"
+              >
+                Manufacturer
+              </th>
+              <th
+                scope="col"
+                className="px-6 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider"
+              >
+                Version
+              </th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border/40">
             <AnimatePresence>
               {plugins.length === 0 ? (
-                <motion.tr
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                >
-                  <td
-                    colSpan={8}
-                    className="px-6 py-12 text-center text-muted-foreground italic"
-                  >
-                    No plugins found. Press <kbd className="px-1 py-0.5 rounded bg-muted text-xs mx-1">Cmd+K</kbd> to search or scan.
+                <motion.tr initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                  <td colSpan={8} className="px-6 py-12 text-center text-muted-foreground italic">
+                    No plugins found. Press{' '}
+                    <kbd className="px-1 py-0.5 rounded bg-muted text-xs mx-1">Cmd+K</kbd> to search
+                    or scan.
                   </td>
                 </motion.tr>
               ) : (
@@ -51,10 +81,10 @@ export function PluginTable({ plugins }: PluginTableProps): React.ReactElement {
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -10 }}
-                    transition={{ type: "spring", stiffness: 500, damping: 30 }}
+                    transition={{ type: 'spring', stiffness: 500, damping: 30 }}
                     onClick={() => setSelectedPluginId(plugin.id)}
                     className={cn(
-                      "cursor-pointer transition-all duration-200 group relative",
+                      'cursor-pointer transition-all duration-200 group relative',
                       selectedPluginId === plugin.id
                         ? 'bg-primary/10 hover:bg-primary/15'
                         : 'hover:bg-muted/30 hover:shadow-[0_0_15px_-3px_rgba(56,189,248,0.1)] hover:z-10'
@@ -62,10 +92,10 @@ export function PluginTable({ plugins }: PluginTableProps): React.ReactElement {
                   >
                     <td className="px-4 py-4 text-center">
                       {plugin.is_favorite && (
-                        <motion.span 
-                          initial={{ scale: 0 }} 
+                        <motion.span
+                          initial={{ scale: 0 }}
                           animate={{ scale: 1 }}
-                          className="text-red-500 drop-shadow-[0_0_8px_rgba(239,68,68,0.5)]" 
+                          className="text-red-500 drop-shadow-[0_0_8px_rgba(239,68,68,0.5)]"
                           title="Favorite"
                         >
                           ❤️
@@ -78,7 +108,9 @@ export function PluginTable({ plugins }: PluginTableProps): React.ReactElement {
                           {plugin.name}
                         </span>
                         {plugin.is_bridged && (
-                          <Badge variant="destructive" className="text-[10px] px-1 py-0 h-4">WINE</Badge>
+                          <Badge variant="destructive" className="text-[10px] px-1 py-0 h-4">
+                            WINE
+                          </Badge>
                         )}
                       </div>
                     </td>
@@ -96,7 +128,7 @@ export function PluginTable({ plugins }: PluginTableProps): React.ReactElement {
                     <td className="px-6 py-4">
                       <span
                         className={cn(
-                          "px-2 py-0.5 inline-flex text-[10px] font-bold rounded-full border shadow-sm",
+                          'px-2 py-0.5 inline-flex text-[10px] font-bold rounded-full border shadow-sm',
                           plugin.format === 'VST3'
                             ? 'bg-blue-500/10 text-blue-400 border-blue-500/20'
                             : plugin.format === 'VST2'
@@ -110,9 +142,9 @@ export function PluginTable({ plugins }: PluginTableProps): React.ReactElement {
                     <td className="px-6 py-4">
                       <div className="flex gap-1 flex-wrap max-w-[200px]">
                         {(plugin.tags || []).slice(0, 3).map((tag) => (
-                          <Badge 
-                            key={tag} 
-                            variant="secondary" 
+                          <Badge
+                            key={tag}
+                            variant="secondary"
                             className="text-[10px] px-1.5 py-0 h-5 font-normal bg-secondary/50"
                           >
                             {tag}

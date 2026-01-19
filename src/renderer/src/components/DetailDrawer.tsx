@@ -32,12 +32,16 @@ export const DetailDrawer: React.FC<DetailDrawerProps> = ({ isOpen, onClose, chi
             className="fixed top-0 right-0 h-full w-[400px] bg-card border-l border-border shadow-2xl z-50 flex flex-col"
           >
             <div className="p-4 border-b border-border flex justify-between items-center bg-muted/30">
-              <h3 className="text-lg font-semibold text-foreground tracking-tight">Plugin Details</h3>
+              <h3 className="text-lg font-semibold text-foreground tracking-tight">
+                Plugin Details
+              </h3>
               <Button variant="ghost" size="icon" onClick={onClose} className="h-8 w-8">
                 <X className="h-4 w-4" />
               </Button>
             </div>
-            <div className="flex-1 overflow-y-auto p-6 scrollbar-thin scrollbar-thumb-secondary">{children}</div>
+            <div className="flex-1 overflow-y-auto p-6 scrollbar-thin scrollbar-thumb-secondary">
+              {children}
+            </div>
           </motion.div>
         </>
       )}

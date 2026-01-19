@@ -46,8 +46,8 @@ export function Sidebar(): React.ReactElement {
           <Button
             variant={currentView === 'plugins' ? 'secondary' : 'ghost'}
             className={cn(
-              "w-full justify-start gap-3", 
-              currentView === 'plugins' && "bg-secondary text-secondary-foreground shadow-sm"
+              'w-full justify-start gap-3',
+              currentView === 'plugins' && 'bg-secondary text-secondary-foreground shadow-sm'
             )}
             onClick={() => setCurrentView('plugins')}
           >
@@ -58,8 +58,8 @@ export function Sidebar(): React.ReactElement {
           <Button
             variant={currentView === 'presets' ? 'secondary' : 'ghost'}
             className={cn(
-              "w-full justify-start gap-3", 
-              currentView === 'presets' && "bg-secondary text-secondary-foreground shadow-sm"
+              'w-full justify-start gap-3',
+              currentView === 'presets' && 'bg-secondary text-secondary-foreground shadow-sm'
             )}
             onClick={() => setCurrentView('presets')}
           >
@@ -104,7 +104,7 @@ export function Sidebar(): React.ReactElement {
               whileTap={{ scale: 0.98 }}
               onClick={() => toggleCategoryFilter(cat)}
               className={cn(
-                "w-full flex items-center justify-between px-3 py-1.5 rounded-md text-sm transition-all border",
+                'w-full flex items-center justify-between px-3 py-1.5 rounded-md text-sm transition-all border',
                 selectedCategories.includes(cat)
                   ? 'bg-primary/10 text-primary border-primary/20'
                   : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground border-transparent'
@@ -125,10 +125,7 @@ export function Sidebar(): React.ReactElement {
             Tags
           </div>
           {selectedTags.length > 0 && (
-            <button
-              onClick={clearTagFilters}
-              className="text-[10px] text-primary hover:underline"
-            >
+            <button onClick={clearTagFilters} className="text-[10px] text-primary hover:underline">
               Clear
             </button>
           )}
@@ -144,7 +141,7 @@ export function Sidebar(): React.ReactElement {
                 whileTap={{ scale: 0.98 }}
                 onClick={() => toggleTagFilter(tag)}
                 className={cn(
-                  "w-full group flex items-center justify-between px-3 py-1.5 rounded-md text-sm transition-all border",
+                  'w-full group flex items-center justify-between px-3 py-1.5 rounded-md text-sm transition-all border',
                   selectedTags.includes(tag)
                     ? 'bg-secondary/50 text-secondary-foreground border-secondary'
                     : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground border-transparent'

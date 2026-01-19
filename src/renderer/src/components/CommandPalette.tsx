@@ -35,16 +35,21 @@ export const CommandPalette = () => {
     >
       <div className="flex items-center border-b border-border px-3" cmdk-input-wrapper="">
         <Search className="mr-2 h-4 w-4 shrink-0 opacity-50" />
-        <Command.Input 
-          placeholder="Type a command or search..." 
-          className="flex h-11 w-full rounded-md bg-transparent py-3 text-sm outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50" 
+        <Command.Input
+          placeholder="Type a command or search..."
+          className="flex h-11 w-full rounded-md bg-transparent py-3 text-sm outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
         />
       </div>
       <Command.List className="max-h-[300px] overflow-y-auto overflow-x-hidden p-2">
-        <Command.Empty className="py-6 text-center text-sm text-muted-foreground">No results found.</Command.Empty>
-        
-        <Command.Group heading="Navigation" className="px-2 py-1.5 text-xs font-medium text-muted-foreground">
-          <Command.Item 
+        <Command.Empty className="py-6 text-center text-sm text-muted-foreground">
+          No results found.
+        </Command.Empty>
+
+        <Command.Group
+          heading="Navigation"
+          className="px-2 py-1.5 text-xs font-medium text-muted-foreground"
+        >
+          <Command.Item
             onSelect={() => runCommand(() => setCurrentView('plugins'))}
             className="relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none aria-selected:bg-accent aria-selected:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
           >
@@ -52,7 +57,7 @@ export const CommandPalette = () => {
             <span>Library</span>
             <span className="ml-auto text-xs tracking-widest text-muted-foreground">G P</span>
           </Command.Item>
-          <Command.Item 
+          <Command.Item
             onSelect={() => runCommand(() => setCurrentView('presets'))}
             className="relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none aria-selected:bg-accent aria-selected:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
           >
@@ -60,7 +65,7 @@ export const CommandPalette = () => {
             <span>Presets</span>
             <span className="ml-auto text-xs tracking-widest text-muted-foreground">G R</span>
           </Command.Item>
-          <Command.Item 
+          <Command.Item
             onSelect={() => runCommand(() => setSettingsOpen(true))}
             className="relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none aria-selected:bg-accent aria-selected:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
           >
@@ -69,7 +74,6 @@ export const CommandPalette = () => {
             <span className="ml-auto text-xs tracking-widest text-muted-foreground">⌘ ,</span>
           </Command.Item>
         </Command.Group>
-
       </Command.List>
     </Command.Dialog>
   )

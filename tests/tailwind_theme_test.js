@@ -1,27 +1,21 @@
-const fs = require('fs')
-const path = require('path')
+const assert = require('assert')
+const config = require('../tailwind.config.js')
 
-const configPath = path.resolve(__dirname, '../tailwind.config.js') // Assuming js for now, or ts
+console.log('Testing Tailwind Theme Specifics (PRD Alignment)...')
 
-if (!fs.existsSync(configPath)) {
-  console.error('FAIL: tailwind.config.js not found')
+try {
+  const colors = config.theme.extend.colors
+
+  // Check for the specific PRD colors in the extended theme
+  assert.strictEqual(colors.slate[950], '#020617', 'slate-950 should be #020617')
+  assert.strictEqual(colors.slate[900], '#0f172a', 'slate-900 should be #0f172a')
+  assert.strictEqual(colors.cyan[400], '#22d3ee', 'cyan-400 should be #22d3ee')
+  assert.strictEqual(colors.amber[400], '#fbbf24', 'amber-400 should be #fbbf24')
+  assert.strictEqual(colors.emerald[400], '#34d399', 'emerald-400 should be #34d399')
+  assert.strictEqual(colors.rose[400], '#fb7185', 'rose-400 should be #fb7185')
+
+  console.log('✅ Tailwind theme specifics test passed')
+} catch (error) {
+  console.error('❌ Tailwind theme specifics test failed:', error.message)
   process.exit(1)
 }
-
-const configContent = fs.readFileSync(configPath, 'utf8')
-
-// Simple regex check for now as requiring the config might require dealing with ES modules/TS
-const hasCharcoal = /['"]?charcoal['"]?:\s*['"]#121212['"]/i.test(configContent)
-const hasElectricBlue = /['"]?electric-blue['"]?:\s*['"]#007AFF['"]/i.test(configContent)
-
-if (!hasCharcoal) {
-  console.error('FAIL: Charcoal color (#121212) not found in config')
-  process.exit(1)
-}
-
-if (!hasElectricBlue) {
-  console.error('FAIL: Electric Blue color (#007AFF) not found in config')
-  process.exit(1)
-}
-
-console.log('PASS: Tailwind theme verification passed')

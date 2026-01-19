@@ -23,11 +23,10 @@ const AccordionContent = React.forwardRef<
     className="overflow-hidden text-sm transition-all data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down"
     {...props}
   >
-    <div className={cn("pb-4 pt-0", className)}>{children}</div>
+    <div className={cn('pb-4 pt-0', className)}>{children}</div>
   </AccordionPrimitive.Content>
 ))
-AccordionContent.displayName = "AccordionContent"
-
+AccordionContent.displayName = 'AccordionContent'
 
 export function PresetBrowser(): React.ReactElement {
   const {
@@ -108,8 +107,8 @@ export function PresetBrowser(): React.ReactElement {
                     key={tag}
                     variant={selectedTags.includes(tag) ? 'default' : 'outline'}
                     className={cn(
-                      "cursor-pointer hover:bg-primary/90 transition-colors",
-                      !selectedTags.includes(tag) && "hover:bg-muted text-muted-foreground"
+                      'cursor-pointer hover:bg-primary/90 transition-colors',
+                      !selectedTags.includes(tag) && 'hover:bg-muted text-muted-foreground'
                     )}
                     onClick={() => toggleTag(tag)}
                   >
@@ -126,14 +125,14 @@ export function PresetBrowser(): React.ReactElement {
         <div className="space-y-4">
           <AnimatePresence mode="popLayout">
             {filteredPresets.length === 0 ? (
-               <motion.div 
-                 initial={{ opacity: 0 }} 
-                 animate={{ opacity: 1 }}
-                 className="flex flex-col items-center justify-center py-20 text-muted-foreground"
-               >
-                 <Search className="h-12 w-12 mb-4 opacity-20" />
-                 <p>No presets found matching your filters.</p>
-               </motion.div>
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                className="flex flex-col items-center justify-center py-20 text-muted-foreground"
+              >
+                <Search className="h-12 w-12 mb-4 opacity-20" />
+                <p>No presets found matching your filters.</p>
+              </motion.div>
             ) : (
               <Accordion type="single" collapsible className="space-y-2">
                 {filteredPresets.map((preset, index) => (
@@ -143,62 +142,72 @@ export function PresetBrowser(): React.ReactElement {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: index * 0.05 }}
                   >
-                    <AccordionItem value={preset.id} className="border border-border/50 rounded-lg bg-card/30 overflow-hidden shadow-sm hover:shadow-md transition-all duration-200">
+                    <AccordionItem
+                      value={preset.id}
+                      className="border border-border/50 rounded-lg bg-card/30 overflow-hidden shadow-sm hover:shadow-md transition-all duration-200"
+                    >
                       <div className="flex items-center px-4 py-3 gap-4">
-                         <FavoriteToggle
-                            isFavorite={!!preset.is_favorite}
-                            onToggle={() =>
-                              updatePresetAnnotations(preset.id, { is_favorite: !preset.is_favorite })
-                            }
+                        <FavoriteToggle
+                          isFavorite={!!preset.is_favorite}
+                          onToggle={() =>
+                            updatePresetAnnotations(preset.id, { is_favorite: !preset.is_favorite })
+                          }
+                          size="sm"
+                        />
+
+                        {/* Main Trigger Area - Wraps Text */}
+                        <AccordionPrimitive.Header className="flex flex-1">
+                          <AccordionPrimitive.Trigger className="flex flex-1 items-center text-left hover:opacity-80 transition-opacity outline-none">
+                            <div className="flex flex-col items-start gap-1">
+                              <span className="font-medium text-foreground">{preset.name}</span>
+                              <div className="flex items-center gap-2">
+                                <Badge
+                                  variant="secondary"
+                                  className="text-[10px] h-4 px-1 font-normal bg-secondary/50 text-muted-foreground"
+                                >
+                                  {preset.category || 'Uncategorized'}
+                                </Badge>
+                                <div className="flex gap-1">
+                                  {(preset.tags || []).slice(0, 3).map((t) => (
+                                    <span key={t} className="text-[10px] text-muted-foreground/70">
+                                      #{t}
+                                    </span>
+                                  ))}
+                                </div>
+                              </div>
+                            </div>
+                          </AccordionPrimitive.Trigger>
+                        </AccordionPrimitive.Header>
+
+                        {/* Right Side: Rating + Chevron Trigger */}
+                        <div className="flex items-center gap-4 mr-2">
+                          <StarRating
+                            rating={preset.rating || 0}
+                            onChange={(r) => updatePresetAnnotations(preset.id, { rating: r })}
                             size="sm"
                           />
-                          
-                          {/* Main Trigger Area - Wraps Text */}
-                          <AccordionPrimitive.Header className="flex flex-1">
-                            <AccordionPrimitive.Trigger className="flex flex-1 items-center text-left hover:opacity-80 transition-opacity outline-none">
-                                <div className="flex flex-col items-start gap-1">
-                                  <span className="font-medium text-foreground">{preset.name}</span>
-                                  <div className="flex items-center gap-2">
-                                    <Badge variant="secondary" className="text-[10px] h-4 px-1 font-normal bg-secondary/50 text-muted-foreground">
-                                      {preset.category || 'Uncategorized'}
-                                    </Badge>
-                                    <div className="flex gap-1">
-                                      {(preset.tags || []).slice(0, 3).map(t => (
-                                        <span key={t} className="text-[10px] text-muted-foreground/70">#{t}</span>
-                                      ))}
-                                    </div>
-                                  </div>
-                                </div>
-                            </AccordionPrimitive.Trigger>
-                          </AccordionPrimitive.Header>
 
-                          {/* Right Side: Rating + Chevron Trigger */}
-                          <div className="flex items-center gap-4 mr-2">
-                            <StarRating
-                              rating={preset.rating || 0}
-                              onChange={(r) => updatePresetAnnotations(preset.id, { rating: r })}
-                              size="sm"
-                            />
-                            
-                            {/* Separate Chevron Trigger */}
-                            <AccordionPrimitive.Trigger className="p-1 rounded-full hover:bg-muted/50 transition-colors [&[data-state=open]>svg]:rotate-180">
-                               <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200 text-muted-foreground" />
-                            </AccordionPrimitive.Trigger>
-                          </div>
+                          {/* Separate Chevron Trigger */}
+                          <AccordionPrimitive.Trigger className="p-1 rounded-full hover:bg-muted/50 transition-colors [&[data-state=open]>svg]:rotate-180">
+                            <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200 text-muted-foreground" />
+                          </AccordionPrimitive.Trigger>
+                        </div>
                       </div>
                       <AccordionContent className="bg-muted/10 px-4 pb-4 pt-2">
                         <div className="pt-4 border-t border-border/30">
-                          <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Linked Plugins</h4>
+                          <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
+                            Linked Plugins
+                          </h4>
                           <AssociationManager
                             preset={preset}
                             plugins={plugins}
                             onAssociate={async (pid: string) => {
                               await associatePlugin(preset.id, pid)
-                              loadPresets() 
+                              loadPresets()
                             }}
                             onDisassociate={async (pid: string) => {
                               await disassociatePlugin(preset.id, pid)
-                              loadPresets() 
+                              loadPresets()
                             }}
                           />
                         </div>
@@ -258,7 +267,11 @@ function AssociationManager({
 
       {availablePlugins.length > 0 && (
         <div className="relative inline-block group">
-          <Button variant="outline" size="sm" className="h-6 text-xs px-2 border-dashed border-muted-foreground/40 text-muted-foreground hover:text-foreground">
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-6 text-xs px-2 border-dashed border-muted-foreground/40 text-muted-foreground hover:text-foreground"
+          >
             <Plus className="h-3 w-3 mr-1" /> Link Plugin
           </Button>
           <select

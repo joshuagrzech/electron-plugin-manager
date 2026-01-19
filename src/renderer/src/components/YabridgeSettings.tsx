@@ -62,11 +62,7 @@ export function YabridgeSettings(): React.ReactElement {
             <span className="text-xs text-muted-foreground">Installed</span>
           </div>
         </div>
-        <Button
-          onClick={sync}
-          disabled={isSyncing}
-          className="min-w-[120px]"
-        >
+        <Button onClick={sync} disabled={isSyncing} className="min-w-[120px]">
           {isSyncing ? (
             <>
               <RefreshCw className="mr-2 h-4 w-4 animate-spin" />
@@ -83,12 +79,10 @@ export function YabridgeSettings(): React.ReactElement {
 
       <div className="space-y-4">
         <div className="flex justify-between items-center">
-          <h4 className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Monitored Paths</h4>
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={handleAddPath}
-          >
+          <h4 className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
+            Monitored Paths
+          </h4>
+          <Button variant="secondary" size="sm" onClick={handleAddPath}>
             <FolderPlus className="mr-2 h-3 w-3" />
             Add Path
           </Button>
@@ -125,7 +119,9 @@ export function YabridgeSettings(): React.ReactElement {
 
       {syncOutput && (
         <div className="space-y-2">
-          <h4 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Sync Output</h4>
+          <h4 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+            Sync Output
+          </h4>
           <ScrollArea className="h-48 rounded-md border border-border bg-muted/30 p-4 font-mono text-xs text-muted-foreground">
             <pre className="whitespace-pre-wrap">{syncOutput}</pre>
           </ScrollArea>
