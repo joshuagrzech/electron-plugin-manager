@@ -27,14 +27,14 @@ Implement the search-driven interface for plugin discovery.
     - [x] Sub-task: Install `cmdk`.
     - [x] Sub-task: Create `CommandPalette` component with custom "Glass" styling.
     - [x] Sub-task: Connect `CommandPalette` to plugin store search.
-    - [x] Sub-task: Write tests for search input handling.- [ ] Task: Implement Plugin Card Component
-  - [ ] Sub-task: Create `PluginCard` with logo placeholder, name, vendor, and tags.
-  - [ ] Sub-task: Implement hover effects (scale + glow).
-  - [ ] Sub-task: Write snapshot tests for `PluginCard`.
-- [ ] Task: Implement Virtualized Grid
-  - [ ] Sub-task: Install `@tanstack/react-virtual`.
-  - [ ] Sub-task: Create `PluginGrid` component handling dynamic window resizing.
-  - [ ] Sub-task: Integrate `PluginCard` into the grid.
+    - [x] Sub-task: Write tests for search input handling.- [x] Task: Implement Plugin Card Component 5ec21a3
+    - [x] Sub-task: Create `PluginCard` with logo placeholder, name, vendor, and tags.
+    - [x] Sub-task: Implement hover effects (scale + glow).
+    - [x] Sub-task: Write snapshot tests for `PluginCard`.
+- [x] Task: Implement Virtualized Grid 5ec21a3
+    - [x] Sub-task: Install `@tanstack/react-virtual`.
+    - [x] Sub-task: Create `PluginGrid` component handling dynamic window resizing.
+    - [x] Sub-task: Integrate `PluginCard` into the grid.
 - [ ] Task: Conductor - User Manual Verification 'Phase 2' (Protocol in workflow.md)
 
 ## Phase 3: Mode 2 - "Maintenance" (Technical)
