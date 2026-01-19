@@ -1,6 +1,6 @@
 # Implementation Plan - Glass Rack UI Migration
 
-## Phase 1: Foundation & Design Tokens
+## Phase 1: Foundation & Design Tokens [checkpoint: c457fb9]
 Establish the base theme, typography, and component library foundation.
 
 - [x] Task: Update Tailwind Configuration [47b9817]
