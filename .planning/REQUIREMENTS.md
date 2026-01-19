@@ -27,13 +27,13 @@ Requirements for this milestone. Each maps to roadmap phases.
 
 ### Maintenance Mode
 
-- [ ] **MAINT-01**: Maintenance mode shows real plugin count (not placeholder)
-- [ ] **MAINT-02**: Maintenance mode shows disk usage by plugins (total size)
-- [ ] **MAINT-03**: Maintenance mode shows broken paths count with list of affected plugins
-- [ ] **MAINT-04**: Maintenance mode shows yabridge sync status with last sync date
-- [ ] **MAINT-05**: User can trigger yabridge sync from Maintenance mode
-- [ ] **MAINT-06**: User can trigger plugin rescan from Maintenance mode
-- [ ] **MAINT-07**: Maintenance mode displays installation health indicators
+- [x] **MAINT-01**: Maintenance mode shows real plugin count (not placeholder)
+- [x] **MAINT-02**: Maintenance mode shows disk usage by plugins (total size)
+- [x] **MAINT-03**: Maintenance mode shows broken paths count with list of affected plugins
+- [x] **MAINT-04**: Maintenance mode shows yabridge sync status with last sync date
+- [x] **MAINT-05**: User can trigger yabridge sync from Maintenance mode
+- [x] **MAINT-06**: User can trigger plugin rescan from Maintenance mode
+- [x] **MAINT-07**: Maintenance mode displays installation health indicators
 
 ### Session Tracking
 
@@ -112,13 +112,13 @@ Which phases cover which requirements. Updated during roadmap creation.
 | KB-04 | Phase 4 | Pending |
 | KB-05 | Phase 4 | Pending |
 | KB-06 | Phase 4 | Pending |
-| MAINT-01 | Phase 1 | Pending |
-| MAINT-02 | Phase 1 | Pending |
-| MAINT-03 | Phase 1 | Pending |
-| MAINT-04 | Phase 1 | Pending |
-| MAINT-05 | Phase 1 | Pending |
-| MAINT-06 | Phase 1 | Pending |
-| MAINT-07 | Phase 1 | Pending |
+| MAINT-01 | Phase 1 | Complete |
+| MAINT-02 | Phase 1 | Complete |
+| MAINT-03 | Phase 1 | Complete |
+| MAINT-04 | Phase 1 | Complete |
+| MAINT-05 | Phase 1 | Complete |
+| MAINT-06 | Phase 1 | Complete |
+| MAINT-07 | Phase 1 | Complete |
 | SESSION-01 | Phase 3 | Pending |
 | SESSION-02 | Phase 3 | Pending |
 | SESSION-03 | Phase 3 | Pending |
@@ -143,4 +143,4 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 ---
 *Requirements defined: 2026-01-18*
-*Last updated: 2026-01-18 after roadmap creation*
+*Last updated: 2026-01-18 after Phase 1 completion*
