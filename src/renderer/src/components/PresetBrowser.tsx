@@ -5,11 +5,29 @@ import { usePluginStore } from '../store/usePluginStore'
 import { StarRating } from './StarRating'
 import { FavoriteToggle } from './FavoriteToggle'
 import { Preset, Plugin } from '../../../shared/types'
-import { Search, Filter, Plus, X, Tag } from 'lucide-react'
+import { Search, Filter, Plus, X, ChevronDown } from 'lucide-react'
 import { Button } from './ui/button'
 import { Badge } from './ui/badge'
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from './ui/accordion'
 import { cn } from '../lib/utils'
+import * as AccordionPrimitive from '@radix-ui/react-accordion'
+
+// Custom Accordion wrapper for this specific layout
+const Accordion = AccordionPrimitive.Root
+const AccordionItem = AccordionPrimitive.Item
+const AccordionContent = React.forwardRef<
+  React.ElementRef<typeof AccordionPrimitive.Content>,
+  React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Content>
+>(({ className, children, ...props }, ref) => (
+  <AccordionPrimitive.Content
+    ref={ref}
+    className="overflow-hidden text-sm transition-all data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down"
+    {...props}
+  >
+    <div className={cn("pb-4 pt-0", className)}>{children}</div>
+  </AccordionPrimitive.Content>
+))
+AccordionContent.displayName = "AccordionContent"
+
 
 export function PresetBrowser(): React.ReactElement {
   const {
@@ -134,27 +152,38 @@ export function PresetBrowser(): React.ReactElement {
                             }
                             size="sm"
                           />
-                          <AccordionTrigger className="flex-1 hover:no-underline py-0">
-                            <div className="flex flex-col items-start gap-1 text-left">
-                              <span className="font-medium text-foreground">{preset.name}</span>
-                              <div className="flex items-center gap-2">
-                                <Badge variant="secondary" className="text-[10px] h-4 px-1 font-normal bg-secondary/50 text-muted-foreground">
-                                  {preset.category || 'Uncategorized'}
-                                </Badge>
-                                <div className="flex gap-1">
-                                  {(preset.tags || []).slice(0, 3).map(t => (
-                                    <span key={t} className="text-[10px] text-muted-foreground/70">#{t}</span>
-                                  ))}
+                          
+                          {/* Main Trigger Area - Wraps Text */}
+                          <AccordionPrimitive.Header className="flex flex-1">
+                            <AccordionPrimitive.Trigger className="flex flex-1 items-center text-left hover:opacity-80 transition-opacity outline-none">
+                                <div className="flex flex-col items-start gap-1">
+                                  <span className="font-medium text-foreground">{preset.name}</span>
+                                  <div className="flex items-center gap-2">
+                                    <Badge variant="secondary" className="text-[10px] h-4 px-1 font-normal bg-secondary/50 text-muted-foreground">
+                                      {preset.category || 'Uncategorized'}
+                                    </Badge>
+                                    <div className="flex gap-1">
+                                      {(preset.tags || []).slice(0, 3).map(t => (
+                                        <span key={t} className="text-[10px] text-muted-foreground/70">#{t}</span>
+                                      ))}
+                                    </div>
+                                  </div>
                                 </div>
-                              </div>
-                            </div>
-                          </AccordionTrigger>
+                            </AccordionPrimitive.Trigger>
+                          </AccordionPrimitive.Header>
+
+                          {/* Right Side: Rating + Chevron Trigger */}
                           <div className="flex items-center gap-4 mr-2">
                             <StarRating
                               rating={preset.rating || 0}
                               onChange={(r) => updatePresetAnnotations(preset.id, { rating: r })}
                               size="sm"
                             />
+                            
+                            {/* Separate Chevron Trigger */}
+                            <AccordionPrimitive.Trigger className="p-1 rounded-full hover:bg-muted/50 transition-colors [&[data-state=open]>svg]:rotate-180">
+                               <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200 text-muted-foreground" />
+                            </AccordionPrimitive.Trigger>
                           </div>
                       </div>
                       <AccordionContent className="bg-muted/10 px-4 pb-4 pt-2">

@@ -28,7 +28,7 @@ export function SettingsModal(): React.ReactElement {
            {isLinux ? (
              <Tabs defaultValue="yabridge" className="w-full">
                <TabsList className="grid w-full grid-cols-2">
-                 <TabsTrigger value="general" disabled>General</TabsTrigger>
+                 <TabsTrigger value="general">General</TabsTrigger>
                  <TabsTrigger value="yabridge">Yabridge</TabsTrigger>
                </TabsList>
                <TabsContent value="general">
