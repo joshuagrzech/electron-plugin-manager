@@ -651,6 +651,15 @@ export class DatabaseManager {
     } as Plugin
   }
 
+  public getPluginPresetPaths(pluginId: string): { path: string; type: string }[] {
+    const stmt = this.db.prepare(`
+      SELECT path, type FROM plugin_preset_paths
+      WHERE plugin_id = ?
+      ORDER BY type DESC, path ASC
+    `)
+    return stmt.all(pluginId) as { path: string; type: string }[]
+  }
+
   public addPluginPresetPath(pluginId: string, path: string, type: 'factory' | 'user'): void {
     // If adding a factory path, we might want to replace the existing one
     // since the spec says "one optional Factory Library"
