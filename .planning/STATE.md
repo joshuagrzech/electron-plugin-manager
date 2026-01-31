@@ -76,6 +76,10 @@ Recent decisions affecting current work:
 - BM25 column weights: name(10), manufacturer(8), description(5), how_to(3), best_practices(3), notes(1) (04-01) — Search relevance tuned for plugin discovery
 - Quote-escape FTS5 queries to prevent syntax errors (04-01) — Prevents user input from breaking FTS5 MATCH syntax
 - Separate updatePluginKnowledgeBase from updatePluginAnnotations (04-01) — Semantic clarity and different UI contexts
+- Index name, notes, category in presets_fts (04-02) — Tags excluded, handled via JOIN filtering for combined search
+- Use GROUP BY HAVING for tag AND logic (04-02) — All specified tags must match for preset to appear
+- Four-mode search pattern (04-02) — no filters → all, text only → FTS5, tags only → JOIN, combined → both
+- Order preset paths factory first (04-02) — type DESC, then path ASC for consistent display
 
 ### Pending Todos
 
@@ -87,24 +91,23 @@ None - database foundation and preset search complete. Ready for UI implementati
 
 ## Session Continuity
 
-Last session: 2026-01-30 (Phase 4 - knowledge base database foundation)
-Stopped at: Completed 04-01-PLAN.md (Database foundation for plugin knowledge base)
+Last session: 2026-01-31 (Phase 4 - preset search and location management)
+Stopped at: Completed 04-02-PLAN.md (Preset search & location management)
 Resume file: None
 
 **What was accomplished in this session:**
-- Plan 04-01: Database foundation for plugin knowledge base (✅ Complete)
-  - Task 1: Added description, how_to, best_practices fields to Plugin interface and schema
-  - Task 2: Created searchPlugins method with FTS5 full-text search and BM25 ranking
-  - Task 3: Created updatePluginKnowledgeBase method for partial KB field updates
+- Plan 04-02: Preset search and location management (✅ Complete)
+  - Task 1: Created presets_fts virtual table with INSERT/UPDATE/DELETE triggers
+  - Task 2: Created searchPresets method with four filtering modes (none, text, tags, combined)
+  - Task 3: Added getPluginPresetPaths method for preset location management
 
-**Plan 04-01 Summary:**
-- ✅ Plugin KB fields: description, how_to, best_practices added to database and types
-- ✅ FTS5 virtual table: plugins_fts with 6 indexed columns
-- ✅ Auto-sync triggers: INSERT/DELETE/UPDATE triggers maintain FTS5 consistency
-- ✅ Search method: searchPlugins with customized BM25 column weights
-- ✅ Update method: updatePluginKnowledgeBase with dynamic SQL for partial updates
+**Plan 04-02 Summary:**
+- ✅ Preset FTS5 table: presets_fts with 3 indexed columns (name, notes, category)
+- ✅ Auto-sync triggers: Three triggers maintain FTS5 consistency
+- ✅ Search method: searchPresets with text search, tag filtering, and combined modes
+- ✅ Location API: getPluginPresetPaths for viewing preset file paths
 
-**To resume:** Ready for Plan 04-03 (Knowledge Base UI) or 04-04 (Preset enhancement).
+**To resume:** Ready for Plan 04-03 (Knowledge Base UI) and Plan 04-04 (Preset UI enhancements).
 
 ---
-*Last updated: 2026-01-30 after completing 04-01-PLAN.md*
+*Last updated: 2026-01-31 after completing 04-02-PLAN.md*
