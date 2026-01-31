@@ -729,6 +729,36 @@ export class DatabaseManager {
     this.db.prepare(sql).run(params)
   }
 
+  public updatePluginKnowledgeBase(
+    id: string,
+    updates: {
+      description?: string
+      how_to?: string
+      best_practices?: string
+    }
+  ): void {
+    const fields: string[] = []
+    const values: (string | undefined)[] = []
+
+    if (updates.description !== undefined) {
+      fields.push('description = ?')
+      values.push(updates.description)
+    }
+    if (updates.how_to !== undefined) {
+      fields.push('how_to = ?')
+      values.push(updates.how_to)
+    }
+    if (updates.best_practices !== undefined) {
+      fields.push('best_practices = ?')
+      values.push(updates.best_practices)
+    }
+
+    if (fields.length === 0) return
+
+    const sql = `UPDATE plugins SET ${fields.join(', ')} WHERE id = ?`
+    this.db.prepare(sql).run(...values, id)
+  }
+
   public getAllManufacturers(): string[] {
     const rows = this.db
       .prepare(
@@ -987,7 +1017,10 @@ export class DatabaseManager {
         .map((r) => this.mapPreset(r as Record<string, unknown>))
     }
 
-    // Case 4: Combined text + tag filtering
+    // Case 4: Combined text + tag filtering (textQuery is guaranteed to be non-null here)
+    if (!textQuery) {
+      return []
+    }
     const safeQuery = '"' + textQuery.replace(/"/g, '""') + '"'
     const placeholders = tagFilters.map(() => '?').join(',')
     const stmt = this.db.prepare(`
