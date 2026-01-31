@@ -422,7 +422,52 @@ export class DatabaseManager {
   }
 
   private migrateV13(): void {
-    // Placeholder for future migrations
+    // Check if presets_fts table exists
+    const presetsFtsTable = this.db
+      .prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='presets_fts'")
+      .all()
+
+    if (presetsFtsTable.length === 0) {
+      // Create FTS5 virtual table for presets
+      this.db.exec(`
+        CREATE VIRTUAL TABLE presets_fts USING fts5(
+          name,
+          notes,
+          category,
+          content='presets',
+          content_rowid='rowid'
+        );
+      `)
+
+      // Create triggers to keep presets_fts in sync with presets table
+      this.db.exec(`
+        -- Insert trigger
+        CREATE TRIGGER presets_ai AFTER INSERT ON presets BEGIN
+          INSERT INTO presets_fts(rowid, name, notes, category)
+          VALUES (new.rowid, new.name, new.notes, new.category);
+        END;
+
+        -- Delete trigger
+        CREATE TRIGGER presets_ad AFTER DELETE ON presets BEGIN
+          INSERT INTO presets_fts(presets_fts, rowid, name, notes, category)
+          VALUES ('delete', old.rowid, old.name, old.notes, old.category);
+        END;
+
+        -- Update trigger
+        CREATE TRIGGER presets_au AFTER UPDATE ON presets BEGIN
+          INSERT INTO presets_fts(presets_fts, rowid, name, notes, category)
+          VALUES ('delete', old.rowid, old.name, old.notes, old.category);
+          INSERT INTO presets_fts(rowid, name, notes, category)
+          VALUES (new.rowid, new.name, new.notes, new.category);
+        END;
+      `)
+
+      // Populate initial FTS5 index from existing presets
+      this.db.exec(`
+        INSERT INTO presets_fts(rowid, name, notes, category)
+        SELECT rowid, name, notes, category FROM presets;
+      `)
+    }
   }
 
   public getDb(): Database.Database {
