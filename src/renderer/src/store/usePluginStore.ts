@@ -34,6 +34,8 @@ interface PluginState {
   addTag: (pluginId: string, tag: string) => Promise<void>
   removeTag: (pluginId: string, tag: string) => Promise<void>
   deleteTagGlobal: (tag: string) => Promise<void>
+  updatePluginKnowledgeBase: (id: string, field: 'description' | 'how_to' | 'best_practices', value: string) => Promise<void>
+  searchPlugins: (query: string) => Promise<Plugin[]>
 }
 
 export const usePluginStore = create<PluginState>((set, get) => ({
@@ -328,5 +330,29 @@ export const usePluginStore = create<PluginState>((set, get) => ({
 
   setCurrentView: (view) => {
     set({ currentView: view })
+  },
+
+  updatePluginKnowledgeBase: async (id, field, value) => {
+    try {
+      await window.api.updatePluginKnowledgeBase(id, { [field]: value })
+
+      // Update local state
+      set(state => ({
+        plugins: state.plugins.map(p =>
+          p.id === id ? { ...p, [field]: value } : p
+        )
+      }))
+    } catch (error) {
+      console.error('Failed to update plugin knowledge base:', error)
+    }
+  },
+
+  searchPlugins: async (query) => {
+    try {
+      return await window.api.searchPlugins(query, 50)
+    } catch (error) {
+      console.error('Failed to search plugins:', error)
+      return []
+    }
   }
 }))

@@ -11,6 +11,7 @@ import { TaggingSystem } from './components/TaggingSystem'
 import { ManufacturerInput } from './components/ManufacturerInput'
 import { CategorySelector } from './components/CategorySelector'
 import { PresetList } from './components/PresetList'
+import { PluginKnowledgeBase } from './components/PluginKnowledgeBase'
 import { useAppStore } from './store/useAppStore'
 import { Toaster } from './components/ui/toaster'
 import { MaintenanceView } from './components/MaintenanceView'
@@ -40,7 +41,8 @@ function App(): React.ReactElement {
     allManufacturers,
     loadAllManufacturers,
     addPresetPath,
-    removePresetPath
+    removePresetPath,
+    updatePluginKnowledgeBase
   } = usePluginStore()
 
   const { activeMode } = useAppStore()
@@ -246,6 +248,20 @@ function App(): React.ReactElement {
                         onRemoveTag={(tag) => removeTag(selectedPlugin.id, tag)}
                       />
                     </div>
+
+                    {/* Knowledge Base */}
+                    <PluginKnowledgeBase
+                      plugin={selectedPlugin}
+                      onUpdate={(field, value) => {
+                        if (field === 'notes') {
+                          // Use existing notes handler
+                          updatePlugin(selectedPlugin.id, { notes: value })
+                        } else {
+                          // Use KB handler
+                          updatePluginKnowledgeBase(selectedPlugin.id, field, value)
+                        }
+                      }}
+                    />
 
                     {/* Path */}
                     <div>
