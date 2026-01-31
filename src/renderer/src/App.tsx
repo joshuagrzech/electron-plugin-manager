@@ -12,6 +12,7 @@ import { ManufacturerInput } from './components/ManufacturerInput'
 import { CategorySelector } from './components/CategorySelector'
 import { PresetList } from './components/PresetList'
 import { PluginKnowledgeBase } from './components/PluginKnowledgeBase'
+import { PresetLocationManager } from './components/PresetLocationManager'
 import { useAppStore } from './store/useAppStore'
 import { Toaster } from './components/ui/toaster'
 import { MaintenanceView } from './components/MaintenanceView'
@@ -40,8 +41,6 @@ function App(): React.ReactElement {
     removeTag,
     allManufacturers,
     loadAllManufacturers,
-    addPresetPath,
-    removePresetPath,
     updatePluginKnowledgeBase
   } = usePluginStore()
 
@@ -274,94 +273,11 @@ function App(): React.ReactElement {
                     </div>
 
                     {/* Preset Locations */}
-                    <div className="space-y-4 pt-4 border-t border-gray-800 pb-10">
-                      <div>
-                        <div className="flex justify-between items-center mb-2">
-                          <h4 className="text-[10px] font-black text-slate-500 uppercase tracking-widest">
-                            Factory Presets
-                          </h4>
-                          <button
-                            onClick={async () => {
-                              const res = await window.api.selectDirectory()
-                              if (res && res.length > 0) {
-                                try {
-                                  await addPresetPath(selectedPlugin.id, res[0], 'factory')
-                                } catch (e: unknown) {
-                                  alert(e instanceof Error ? e.message : String(e))
-                                }
-                              }
-                            }}
-                            className="text-[9px] font-black uppercase bg-slate-800 hover:bg-slate-700 px-2 py-1 rounded border border-slate-700 text-slate-300"
-                          >
-                            Set Path
-                          </button>
-                        </div>
-                        <div className="flex justify-between items-center bg-slate-950/50 p-3 rounded-lg border border-slate-800/50">
-                          <p className="text-slate-500 text-[10px] font-mono truncate flex-1">
-                            {selectedPlugin.factory_preset_path || 'Not set'}
-                          </p>
-                          {selectedPlugin.factory_preset_path && (
-                            <button
-                              onClick={() =>
-                                removePresetPath(
-                                  selectedPlugin.id,
-                                  selectedPlugin.factory_preset_path!
-                                )
-                              }
-                              className="text-rose-500 text-xs ml-2 hover:text-rose-400"
-                            >
-                              ✕
-                            </button>
-                          )}
-                        </div>
-                      </div>
-
-                      <div>
-                        <div className="flex justify-between items-center mb-2">
-                          <h4 className="text-[10px] font-black text-slate-500 uppercase tracking-widest">
-                            User Presets
-                          </h4>
-                          <button
-                            onClick={async () => {
-                              const res = await window.api.selectDirectory()
-                              if (res && res.length > 0) {
-                                try {
-                                  await addPresetPath(selectedPlugin.id, res[0], 'user')
-                                } catch (e: unknown) {
-                                  alert(e instanceof Error ? e.message : String(e))
-                                }
-                              }
-                            }}
-                            className="text-[9px] font-black uppercase bg-slate-800 hover:bg-slate-700 px-2 py-1 rounded border border-slate-700 text-slate-300"
-                          >
-                            + Add Folder
-                          </button>
-                        </div>
-                        <div className="space-y-2">
-                          {(selectedPlugin.user_preset_paths || []).map((path) => (
-                            <div
-                              key={path}
-                              className="flex justify-between items-center bg-slate-950/50 p-3 rounded-lg border border-slate-800/50"
-                            >
-                              <p className="text-slate-500 text-[10px] font-mono truncate flex-1">
-                                {path}
-                              </p>
-                              <button
-                                onClick={() => removePresetPath(selectedPlugin.id, path)}
-                                className="text-rose-500 text-xs ml-2 hover:text-rose-400"
-                              >
-                                ✕
-                              </button>
-                            </div>
-                          ))}
-                          {(!selectedPlugin.user_preset_paths ||
-                            selectedPlugin.user_preset_paths.length === 0) && (
-                            <p className="text-slate-700 text-[10px] font-bold italic tracking-wider">
-                              No user folders defined
-                            </p>
-                          )}
-                        </div>
-                      </div>
+                    <div className="pt-4 border-t border-gray-800 pb-10">
+                      <PresetLocationManager
+                        plugin={selectedPlugin}
+                        onPathsChanged={() => loadPlugins()}
+                      />
                     </div>
                   </>
                 ) : (
