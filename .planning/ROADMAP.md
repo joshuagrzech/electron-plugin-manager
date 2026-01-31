@@ -85,13 +85,14 @@ Plans:
   3. Knowledge base content is searchable across all plugins
   4. Find a Sound mode searches presets across all plugins with tag filtering
   5. User can view and manage preset file locations consistently
-**Plans**: 4 plans
+**Plans**: 5 plans
 
 Plans:
 - [ ] 04-01-PLAN.md — Knowledge base database schema (FTS5, migrations, CRUD)
 - [ ] 04-02-PLAN.md — Preset search enhancement (FTS5, combined filtering)
 - [ ] 04-03-PLAN.md — Knowledge base UI (tabbed editor, IPC wiring)
 - [ ] 04-04-PLAN.md — Preset discovery UI (search, location manager)
+- [ ] 04-05-PLAN.md — Preset annotation UI (notes and tags for individual presets)
 
 ## Progress
 
@@ -103,7 +104,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4
 | 1. Maintenance Mode Completion | 2/2 | ✓ Complete | 2026-01-18 |
 | 2. Five-Mode Restructure | 3/3 | ✓ Complete | 2026-01-18 |
 | 3. Session Tracking & Discovery | 8/8 | ✓ Complete | 2026-01-19 |
-| 4. Knowledge Base & Preset Enhancement | 0/4 | Ready | - |
+| 4. Knowledge Base & Preset Enhancement | 0/5 | Ready | - |
 
 ---
-*Last updated: 2026-01-19*
+*Last updated: 2026-01-30*
