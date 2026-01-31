@@ -42,6 +42,16 @@ const api = {
   deleteTagGlobal: (tagName: string): Promise<void> =>
     ipcRenderer.invoke('db:delete-tag-global', tagName),
 
+  // Knowledge Base
+  searchPlugins: (query: string, limit?: number): Promise<Plugin[]> =>
+    ipcRenderer.invoke('plugins:search', query, limit),
+  updatePluginKnowledgeBase: (id: string, updates: {
+    description?: string
+    how_to?: string
+    best_practices?: string
+  }): Promise<void> =>
+    ipcRenderer.invoke('plugins:updateKnowledgeBase', id, updates),
+
   // Presets
   getPresetsForPlugin: (pluginId: string): Promise<Preset[]> =>
     ipcRenderer.invoke('db:get-presets-for-plugin', pluginId),

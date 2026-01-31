@@ -31,6 +31,13 @@ interface PluginManagerAPI {
   removePluginTag: (pluginId: string, tagName: string) => Promise<void>
   deleteTagGlobal: (tagName: string) => Promise<void>
 
+  searchPlugins(query: string, limit?: number): Promise<Plugin[]>
+  updatePluginKnowledgeBase(id: string, updates: {
+    description?: string
+    how_to?: string
+    best_practices?: string
+  }): Promise<void>
+
   getPresetsForPlugin: (pluginId: string) => Promise<Preset[]>
   getAllPresets: () => Promise<Preset[]>
   upsertPreset: (preset: Preset) => Promise<void>

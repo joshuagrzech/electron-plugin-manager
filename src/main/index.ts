@@ -295,6 +295,20 @@ app.whenReady().then(() => {
     dbManager.updatePluginAnnotations(id, updates)
   })
 
+  // Knowledge base - plugin search
+  ipcMain.handle('plugins:search', async (_event, query: string, limit?: number) => {
+    return dbManager.searchPlugins(query, limit || 50)
+  })
+
+  // Knowledge base - update KB fields
+  ipcMain.handle('plugins:updateKnowledgeBase', async (_event, id: string, updates: {
+    description?: string
+    how_to?: string
+    best_practices?: string
+  }) => {
+    dbManager.updatePluginKnowledgeBase(id, updates)
+  })
+
   ipcMain.handle('db:get-all-manufacturers', () => {
     return dbManager.getAllManufacturers()
   })
