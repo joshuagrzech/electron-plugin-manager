@@ -246,6 +246,32 @@ app.whenReady().then(() => {
     return dbManager.removePluginPresetPath(pluginId, path)
   })
 
+  // Preset search with FTS5 + tag filtering
+  ipcMain.handle('presets:search', async (_, textQuery: string | null, tagFilters: string[], limit?: number) => {
+    return dbManager.searchPresets(textQuery, tagFilters, limit || 100)
+  })
+
+  // Preset path management
+  ipcMain.handle('presets:getPaths', async (_, pluginId: string) => {
+    return dbManager.getPluginPresetPaths(pluginId)
+  })
+
+  ipcMain.handle('presets:addPath', async (_, pluginId: string, path: string, type: 'factory' | 'user') => {
+    dbManager.addPluginPresetPath(pluginId, path, type)
+  })
+
+  ipcMain.handle('presets:removePath', async (_, pluginId: string, path: string) => {
+    dbManager.removePluginPresetPath(pluginId, path)
+  })
+
+  // Dialog handler for folder selection
+  ipcMain.handle('dialog:selectFolder', async () => {
+    const result = await dialog.showOpenDialog({
+      properties: ['openDirectory']
+    })
+    return result.canceled ? null : result.filePaths[0]
+  })
+
   // Yabridge Handlers
   ipcMain.handle('yabridge:check-install', () => yabridgeService.checkInstallation())
   ipcMain.handle('yabridge:get-status', () => yabridgeService.getStatus())

@@ -74,6 +74,16 @@ const api = {
     ipcRenderer.invoke('db:add-plugin-preset-path', pluginId, path, type),
   removePluginPresetPath: (pluginId: string, path: string): Promise<void> =>
     ipcRenderer.invoke('db:remove-plugin-preset-path', pluginId, path),
+  searchPresets: (textQuery: string | null, tagFilters: string[], limit?: number): Promise<Preset[]> =>
+    ipcRenderer.invoke('presets:search', textQuery, tagFilters, limit),
+  getPresetPaths: (pluginId: string): Promise<{ path: string; type: string }[]> =>
+    ipcRenderer.invoke('presets:getPaths', pluginId),
+  addPresetPath: (pluginId: string, path: string, type: 'factory' | 'user'): Promise<void> =>
+    ipcRenderer.invoke('presets:addPath', pluginId, path, type),
+  removePresetPath: (pluginId: string, path: string): Promise<void> =>
+    ipcRenderer.invoke('presets:removePath', pluginId, path),
+  selectFolder: (): Promise<string | null> =>
+    ipcRenderer.invoke('dialog:selectFolder'),
 
   // Yabridge
   yabridgeCheckInstall: (): Promise<boolean> => ipcRenderer.invoke('yabridge:check-install'),

@@ -47,6 +47,11 @@ interface PluginManagerAPI {
   duplicatePreset: (presetId: string, newExtension: string) => Promise<void>
   addPluginPresetPath: (pluginId: string, path: string, type: 'factory' | 'user') => Promise<void>
   removePluginPresetPath: (pluginId: string, path: string) => Promise<void>
+  searchPresets: (textQuery: string | null, tagFilters: string[], limit?: number) => Promise<Preset[]>
+  getPresetPaths: (pluginId: string) => Promise<{ path: string; type: string }[]>
+  addPresetPath: (pluginId: string, path: string, type: 'factory' | 'user') => Promise<void>
+  removePresetPath: (pluginId: string, path: string) => Promise<void>
+  selectFolder: () => Promise<string | null>
 
   yabridgeCheckInstall: () => Promise<boolean>
   yabridgeGetStatus: () => Promise<YabridgeStatus>
