@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { usePresetStore } from '../store/usePresetStore'
 import { usePluginStore } from '../store/usePluginStore'
@@ -36,31 +36,35 @@ export function PresetBrowser(): React.ReactElement {
     updatePresetAnnotations,
     associatePlugin,
     disassociatePlugin,
-    searchQuery,
-    setSearchQuery,
     allTags,
     loadAllTags,
     selectedTags,
-    toggleTagFilter
+    toggleTagFilter,
+    searchResults,
+    searchPresetsWithFilters,
+    isSearching
   } = usePresetStore()
   const { plugins } = usePluginStore()
   const [showFilters, setShowFilters] = useState(false)
+  const [localQuery, setLocalQuery] = useState('')
 
   useEffect(() => {
     loadPresets()
     loadAllTags()
   }, [loadPresets, loadAllTags])
 
-  const filteredPresets = useMemo(() => {
-    return presets.filter((p) => {
-      const matchesSearch = !searchQuery || p.name.toLowerCase().includes(searchQuery.toLowerCase())
-      const matchesTags =
-        selectedTags.length === 0 || selectedTags.every((tag) => p.tags?.includes(tag))
-      return matchesSearch && matchesTags
-    })
-  }, [presets, searchQuery, selectedTags])
+  // Debounced search (300ms)
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      searchPresetsWithFilters(localQuery, selectedTags)
+    }, 300)
+    return () => clearTimeout(timer)
+  }, [localQuery, selectedTags, searchPresetsWithFilters])
 
-  const toggleTag = (tag: string): void => {
+  // Display logic: if searching or filters active, use searchResults, else all presets
+  const displayedPresets = localQuery || selectedTags.length > 0 ? searchResults : presets
+
+  const handleTagToggle = (tag: string): void => {
     toggleTagFilter(tag)
   }
 
@@ -73,9 +77,9 @@ export function PresetBrowser(): React.ReactElement {
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <input
               type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search presets..."
+              value={localQuery}
+              onChange={(e) => setLocalQuery(e.target.value)}
+              placeholder="Search presets by name, category, or notes..."
               className="w-full bg-secondary/50 border border-border rounded-md pl-10 pr-4 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all placeholder:text-muted-foreground"
             />
           </div>
@@ -112,7 +116,7 @@ export function PresetBrowser(): React.ReactElement {
                       'cursor-pointer hover:bg-primary/90 transition-colors',
                       !selectedTags.includes(tag) && 'hover:bg-muted text-muted-foreground'
                     )}
-                    onClick={() => toggleTag(tag)}
+                    onClick={() => handleTagToggle(tag)}
                   >
                     {tag}
                   </Badge>
@@ -123,10 +127,15 @@ export function PresetBrowser(): React.ReactElement {
         </AnimatePresence>
       </div>
 
+      {/* Loading state */}
+      {isSearching && (
+        <div className="px-6 py-2 text-sm text-muted-foreground">Searching...</div>
+      )}
+
       <div className="flex-1 overflow-auto p-6 scrollbar-thin scrollbar-thumb-secondary">
         <div className="space-y-4">
           <AnimatePresence mode="popLayout">
-            {filteredPresets.length === 0 ? (
+            {displayedPresets.length === 0 ? (
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
@@ -137,7 +146,7 @@ export function PresetBrowser(): React.ReactElement {
               </motion.div>
             ) : (
               <Accordion type="single" collapsible className="space-y-2">
-                {filteredPresets.map((preset, index) => (
+                {displayedPresets.map((preset, index) => (
                   <motion.div
                     key={preset.id}
                     initial={{ opacity: 0, y: 20 }}
@@ -243,12 +252,12 @@ function AssociationManager({
   onAssociate,
   onDisassociate
 }: AssociationManagerProps): React.ReactElement {
-  const associatedPlugins = useMemo(
+  const associatedPlugins = React.useMemo(
     () => plugins.filter((p) => preset.associated_plugin_ids?.includes(p.id)),
     [plugins, preset.associated_plugin_ids]
   )
 
-  const availablePlugins = useMemo(
+  const availablePlugins = React.useMemo(
     () => plugins.filter((p) => !preset.associated_plugin_ids?.includes(p.id)),
     [plugins, preset.associated_plugin_ids]
   )
