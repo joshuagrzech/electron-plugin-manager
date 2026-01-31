@@ -548,6 +548,67 @@ export class DatabaseManager {
     })
   }
 
+  public searchPlugins(query: string, limit: number = 50): Plugin[] {
+    try {
+      // Escape double quotes and wrap in quotes for literal phrase search
+      const safeQuery = '"' + query.replace(/"/g, '""') + '"'
+
+      const stmt = this.db.prepare(`
+        SELECT
+          p.*,
+          bm25(plugins_fts, 10.0, 8.0, 5.0, 3.0, 3.0, 1.0) as rank
+        FROM plugins p
+        JOIN plugins_fts ON p.rowid = plugins_fts.rowid
+        WHERE plugins_fts MATCH ?
+        ORDER BY rank
+        LIMIT ?
+      `)
+
+      const rows = stmt.all(safeQuery, limit) as Record<string, unknown>[]
+
+      return rows.map((row) => {
+        const tags = this.db
+          .prepare(
+            `
+          SELECT t.name FROM tags t
+          JOIN plugin_tags pt ON t.id = pt.tag_id
+          WHERE pt.plugin_id = ?
+        `
+          )
+          .all(row.id) as { name: string }[]
+
+        const paths = this.db
+          .prepare(
+            `
+          SELECT path, type FROM plugin_preset_paths
+          WHERE plugin_id = ?
+        `
+          )
+          .all(row.id) as { path: string; type: string }[]
+
+        const factoryPath = paths.find((pp) => pp.type === 'factory')?.path
+        const userPaths = paths.filter((pp) => pp.type === 'user').map((pp) => pp.path)
+
+        return {
+          ...(row as Partial<Plugin>),
+          is_favorite: Boolean(row.is_favorite),
+          is_bridged: Boolean(row.is_bridged),
+          factory_preset_path: factoryPath || (row.factory_preset_path as string | undefined),
+          user_preset_paths:
+            userPaths.length > 0
+              ? userPaths
+              : row.user_preset_path
+                ? [row.user_preset_path as string]
+                : [],
+          tags: tags.map((t) => t.name)
+        } as Plugin
+      })
+    } catch (error) {
+      console.error('FTS5 search error:', error)
+      return []
+    }
+  }
+
   public getPluginById(id: string): Plugin | null {
     const stmt = this.db.prepare('SELECT * FROM plugins WHERE id = ?')
     const row = stmt.get(id) as Record<string, unknown>
@@ -880,6 +941,73 @@ export class DatabaseManager {
         associated_plugin_ids: associated.map((a) => a.plugin_id)
       }
     })
+  }
+
+  public searchPresets(
+    textQuery: string | null,
+    tagFilters: string[],
+    limit: number = 100
+  ): Preset[] {
+    // Case 1: No filters - return all presets
+    if (!textQuery && tagFilters.length === 0) {
+      return this.getAllPresets()
+    }
+
+    // Case 2: Text search only
+    if (textQuery && tagFilters.length === 0) {
+      const safeQuery = '"' + textQuery.replace(/"/g, '""') + '"'
+      const stmt = this.db.prepare(`
+        SELECT p.*, bm25(presets_fts) as rank
+        FROM presets p
+        JOIN presets_fts ON p.rowid = presets_fts.rowid
+        WHERE presets_fts MATCH ?
+        ORDER BY rank
+        LIMIT ?
+      `)
+      return stmt.all(safeQuery, limit).map((r) => this.mapPreset(r as Record<string, unknown>))
+    }
+
+    // Case 3: Tag filtering only
+    if (!textQuery && tagFilters.length > 0) {
+      const placeholders = tagFilters.map(() => '?').join(',')
+      const stmt = this.db.prepare(`
+        SELECT p.* FROM presets p
+        WHERE p.id IN (
+          SELECT pt.preset_id FROM preset_tags pt
+          JOIN tags t ON pt.tag_id = t.id
+          WHERE t.name IN (${placeholders})
+          GROUP BY pt.preset_id
+          HAVING COUNT(DISTINCT t.id) = ?
+        )
+        ORDER BY p.name
+        LIMIT ?
+      `)
+      return stmt
+        .all(...tagFilters, tagFilters.length, limit)
+        .map((r) => this.mapPreset(r as Record<string, unknown>))
+    }
+
+    // Case 4: Combined text + tag filtering
+    const safeQuery = '"' + textQuery.replace(/"/g, '""') + '"'
+    const placeholders = tagFilters.map(() => '?').join(',')
+    const stmt = this.db.prepare(`
+      SELECT p.*, bm25(presets_fts) as rank
+      FROM presets p
+      JOIN presets_fts ON p.rowid = presets_fts.rowid
+      WHERE presets_fts MATCH ?
+        AND p.id IN (
+          SELECT pt.preset_id FROM preset_tags pt
+          JOIN tags t ON pt.tag_id = t.id
+          WHERE t.name IN (${placeholders})
+          GROUP BY pt.preset_id
+          HAVING COUNT(DISTINCT t.id) = ?
+        )
+      ORDER BY rank
+      LIMIT ?
+    `)
+    return stmt
+      .all(safeQuery, ...tagFilters, tagFilters.length, limit)
+      .map((r) => this.mapPreset(r as Record<string, unknown>))
   }
 
   public deleteOrphanedPresets(pluginId: string, rootPath: string, currentPaths: string[]): void {
