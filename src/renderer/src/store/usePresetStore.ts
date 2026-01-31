@@ -7,12 +7,16 @@ interface PresetState {
   searchQuery: string
   allTags: string[]
   selectedTags: string[]
+  searchResults: Preset[]
+  isSearching: boolean
 
   loadPresets: (pluginId?: string) => Promise<void>
   loadAllTags: () => Promise<void>
   setSearchQuery: (query: string) => void
   toggleTagFilter: (tag: string) => void
   clearTagFilters: () => void
+  searchPresetsWithFilters: (textQuery: string, tagFilters: string[]) => Promise<void>
+  clearSearch: () => void
   scanPresets: (pluginId: string, directories: string[]) => Promise<void>
   scanAllPresets: () => Promise<void>
   updatePreset: (preset: Preset) => Promise<void>
@@ -32,6 +36,8 @@ export const usePresetStore = create<PresetState>((set, get) => ({
   searchQuery: '',
   allTags: [],
   selectedTags: [],
+  searchResults: [],
+  isSearching: false,
 
   loadPresets: async (pluginId) => {
     try {
@@ -68,6 +74,33 @@ export const usePresetStore = create<PresetState>((set, get) => ({
   clearTagFilters: () => {
     set({ selectedTags: [] })
   },
+
+  searchPresetsWithFilters: async (textQuery, tagFilters) => {
+    set({ isSearching: true })
+    try {
+      // Use backend FTS5 search instead of client-side filter
+      const query = textQuery.trim() || null
+      const results = await window.api.searchPresets(query, tagFilters, 100)
+
+      set({
+        searchResults: results,
+        searchQuery: textQuery,
+        selectedTags: tagFilters
+      })
+    } catch (error) {
+      console.error('Preset search failed:', error)
+      set({ searchResults: [] })
+    } finally {
+      set({ isSearching: false })
+    }
+  },
+
+  clearSearch: () =>
+    set({
+      searchQuery: '',
+      selectedTags: [],
+      searchResults: []
+    }),
 
   scanPresets: async (pluginId, directories) => {
     set({ isScanning: true })

@@ -4,6 +4,7 @@ import { usePresetStore } from '../store/usePresetStore'
 import { usePluginStore } from '../store/usePluginStore'
 import { StarRating } from './StarRating'
 import { FavoriteToggle } from './FavoriteToggle'
+import { PresetAnnotationEditor } from './PresetAnnotationEditor'
 import { Preset, Plugin } from '../../../shared/types'
 import { Search, Filter, Plus, X, ChevronDown } from 'lucide-react'
 import { Button } from './ui/button'
@@ -195,7 +196,11 @@ export function PresetBrowser(): React.ReactElement {
                         </div>
                       </div>
                       <AccordionContent className="bg-muted/10 px-4 pb-4 pt-2">
-                        <div className="pt-4 border-t border-border/30">
+                        {/* Notes and Tags Editor */}
+                        <PresetAnnotationEditor preset={preset} />
+
+                        {/* Linked Plugins */}
+                        <div className="pt-4 mt-4 border-t border-border/30">
                           <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
                             Linked Plugins
                           </h4>
