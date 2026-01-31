@@ -57,6 +57,7 @@ export class DatabaseManager {
     this.db.exec(createTableSql)
 
     this.migrateV2()
+    this.migrateV12()
   }
 
   private migrateV2(): void {
@@ -350,6 +351,78 @@ export class DatabaseManager {
         CREATE INDEX idx_session_tags_tag ON session_tags(tag_id);
       `)
     }
+  }
+
+  private migrateV12(): void {
+    // Add knowledge base fields to plugins table
+    const columns = this.db.prepare('PRAGMA table_info(plugins)').all() as ColumnInfo[]
+    const columnNames = columns.map((c) => c.name)
+
+    if (!columnNames.includes('description')) {
+      this.db.exec(`ALTER TABLE plugins ADD COLUMN description TEXT`)
+    }
+    if (!columnNames.includes('how_to')) {
+      this.db.exec(`ALTER TABLE plugins ADD COLUMN how_to TEXT`)
+    }
+    if (!columnNames.includes('best_practices')) {
+      this.db.exec(`ALTER TABLE plugins ADD COLUMN best_practices TEXT`)
+    }
+
+    // Check if FTS5 table exists
+    const ftsTable = this.db
+      .prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='plugins_fts'")
+      .all()
+
+    if (ftsTable.length === 0) {
+      // Create FTS5 virtual table
+      this.db.exec(`
+        CREATE VIRTUAL TABLE plugins_fts USING fts5(
+          name,
+          manufacturer,
+          description,
+          how_to,
+          best_practices,
+          notes,
+          content='plugins',
+          content_rowid='rowid'
+        );
+      `)
+
+      // Create triggers to keep FTS5 in sync with plugins table
+      this.db.exec(`
+        -- Insert trigger
+        CREATE TRIGGER plugins_ai AFTER INSERT ON plugins BEGIN
+          INSERT INTO plugins_fts(rowid, name, manufacturer, description, how_to, best_practices, notes)
+          VALUES (new.rowid, new.name, new.manufacturer, new.description, new.how_to, new.best_practices, new.notes);
+        END;
+
+        -- Delete trigger
+        CREATE TRIGGER plugins_ad AFTER DELETE ON plugins BEGIN
+          INSERT INTO plugins_fts(plugins_fts, rowid, name, manufacturer, description, how_to, best_practices, notes)
+          VALUES ('delete', old.rowid, old.name, old.manufacturer, old.description, old.how_to, old.best_practices, old.notes);
+        END;
+
+        -- Update trigger
+        CREATE TRIGGER plugins_au AFTER UPDATE ON plugins BEGIN
+          INSERT INTO plugins_fts(plugins_fts, rowid, name, manufacturer, description, how_to, best_practices, notes)
+          VALUES ('delete', old.rowid, old.name, old.manufacturer, old.description, old.how_to, old.best_practices, old.notes);
+          INSERT INTO plugins_fts(rowid, name, manufacturer, description, how_to, best_practices, notes)
+          VALUES (new.rowid, new.name, new.manufacturer, new.description, new.how_to, new.best_practices, new.notes);
+        END;
+      `)
+
+      // Populate initial FTS5 index from existing plugins
+      this.db.exec(`
+        INSERT INTO plugins_fts(rowid, name, manufacturer, description, how_to, best_practices, notes)
+        SELECT rowid, name, manufacturer, description, how_to, best_practices, notes FROM plugins;
+      `)
+    }
+
+    this.migrateV13()
+  }
+
+  private migrateV13(): void {
+    // Placeholder for future migrations
   }
 
   public getDb(): Database.Database {

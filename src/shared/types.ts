@@ -22,6 +22,9 @@ export interface Plugin {
   rating?: number
   logo?: string
   notes?: string
+  description?: string
+  how_to?: string
+  best_practices?: string
   is_favorite?: boolean
   is_bridged?: boolean
   factory_preset_path?: string
