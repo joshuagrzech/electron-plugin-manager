@@ -1,4 +1,4 @@
-import React, { useRef } from 'react'
+import React, { useRef, useState, useEffect } from 'react'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { Plugin } from '../../../shared/types'
 import { PluginCard } from './PluginCard'
@@ -8,24 +8,49 @@ interface PluginGridProps {
   plugins: Plugin[]
 }
 
+const CARD_SIZE = 280
+const GAP = 24
+
 export const PluginGrid: React.FC<PluginGridProps> = ({ plugins }) => {
   const parentRef = useRef<HTMLDivElement>(null)
   const { setSelectedPluginId } = usePluginStore()
+  const [columns, setColumns] = useState(4)
 
-  // We'll use a responsive grid. Since virtualization works best with fixed sizes or
-  // known counts, we'll calculate columns based on container width if possible,
-  // or use a fixed column count for the prototype.
-  // For a more robust solution, we'd use a ResizeObserver.
-  const columns = 4 // Placeholder fixed columns, should ideally be dynamic
+  // Calculate columns based on container width
+  useEffect(() => {
+    const container = parentRef.current
+    if (!container) return
+
+    const calculateColumns = (): void => {
+      const width = container.offsetWidth
+      // Account for padding (24px each side = 48px total)
+      const availableWidth = width - 48
+      // Each column needs CARD_SIZE + GAP (except last column)
+      const cols = Math.max(1, Math.floor((availableWidth + GAP) / (CARD_SIZE + GAP)))
+      setColumns(cols)
+    }
+
+    const resizeObserver = new ResizeObserver(calculateColumns)
+    resizeObserver.observe(container)
+    calculateColumns()
+
+    return () => resizeObserver.disconnect()
+  }, [])
 
   const rowCount = Math.ceil(plugins.length / columns)
+  const rowHeight = CARD_SIZE + GAP
 
   const rowVirtualizer = useVirtualizer({
     count: rowCount,
     getScrollElement: () => parentRef.current,
-    estimateSize: () => 300, // Card height (280) + gap (20)
+    estimateSize: () => rowHeight,
     overscan: 3
   })
+
+  // Force virtualizer to remeasure when columns change
+  useEffect(() => {
+    rowVirtualizer.measure()
+  }, [columns, rowVirtualizer])
 
   return (
     <div
@@ -45,10 +70,9 @@ export const PluginGrid: React.FC<PluginGridProps> = ({ plugins }) => {
 
           return (
             <div
-              key={virtualRow.key}
-              className="absolute top-0 left-0 w-full grid grid-cols-4 gap-6"
+              key={`${virtualRow.key}-${columns}`}
+              className="absolute top-0 left-0 w-full flex gap-6"
               style={{
-                height: `280px`,
                 transform: `translateY(${virtualRow.start}px)`
               }}
             >

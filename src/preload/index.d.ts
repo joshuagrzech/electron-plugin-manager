@@ -32,11 +32,14 @@ interface PluginManagerAPI {
   deleteTagGlobal: (tagName: string) => Promise<void>
 
   searchPlugins(query: string, limit?: number): Promise<Plugin[]>
-  updatePluginKnowledgeBase(id: string, updates: {
-    description?: string
-    how_to?: string
-    best_practices?: string
-  }): Promise<void>
+  updatePluginKnowledgeBase(
+    id: string,
+    updates: {
+      description?: string
+      how_to?: string
+      best_practices?: string
+    }
+  ): Promise<void>
 
   getPresetsForPlugin: (pluginId: string) => Promise<Preset[]>
   getAllPresets: () => Promise<Preset[]>
@@ -54,7 +57,11 @@ interface PluginManagerAPI {
   duplicatePreset: (presetId: string, newExtension: string) => Promise<void>
   addPluginPresetPath: (pluginId: string, path: string, type: 'factory' | 'user') => Promise<void>
   removePluginPresetPath: (pluginId: string, path: string) => Promise<void>
-  searchPresets: (textQuery: string | null, tagFilters: string[], limit?: number) => Promise<Preset[]>
+  searchPresets: (
+    textQuery: string | null,
+    tagFilters: string[],
+    limit?: number
+  ) => Promise<Preset[]>
   getPresetPaths: (pluginId: string) => Promise<{ path: string; type: string }[]>
   addPresetPath: (pluginId: string, path: string, type: 'factory' | 'user') => Promise<void>
   removePresetPath: (pluginId: string, path: string) => Promise<void>
@@ -122,6 +129,18 @@ interface PluginManagerAPI {
     getMostUsedPlugins: (limit?: number) => Promise<PluginUsage[]>
     getUnusedPlugins: (monthsAgo?: number) => Promise<PluginWithLastUsed[]>
     getVendorStats: () => Promise<VendorStats[]>
+  }
+
+  csv: {
+    exportPlugins: () => Promise<{ success: boolean; filePath?: string; canceled?: boolean }>
+    importPlugins: (options?: { skipExisting?: boolean }) => Promise<{
+      success: boolean
+      imported: number
+      skipped: number
+      errors: Array<{ id: string; error: string }>
+      total: number
+      canceled?: boolean
+    }>
   }
 }
 

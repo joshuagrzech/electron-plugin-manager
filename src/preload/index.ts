@@ -45,12 +45,14 @@ const api = {
   // Knowledge Base
   searchPlugins: (query: string, limit?: number): Promise<Plugin[]> =>
     ipcRenderer.invoke('plugins:search', query, limit),
-  updatePluginKnowledgeBase: (id: string, updates: {
-    description?: string
-    how_to?: string
-    best_practices?: string
-  }): Promise<void> =>
-    ipcRenderer.invoke('plugins:updateKnowledgeBase', id, updates),
+  updatePluginKnowledgeBase: (
+    id: string,
+    updates: {
+      description?: string
+      how_to?: string
+      best_practices?: string
+    }
+  ): Promise<void> => ipcRenderer.invoke('plugins:updateKnowledgeBase', id, updates),
 
   // Presets
   getPresetsForPlugin: (pluginId: string): Promise<Preset[]> =>
@@ -84,16 +86,18 @@ const api = {
     ipcRenderer.invoke('db:add-plugin-preset-path', pluginId, path, type),
   removePluginPresetPath: (pluginId: string, path: string): Promise<void> =>
     ipcRenderer.invoke('db:remove-plugin-preset-path', pluginId, path),
-  searchPresets: (textQuery: string | null, tagFilters: string[], limit?: number): Promise<Preset[]> =>
-    ipcRenderer.invoke('presets:search', textQuery, tagFilters, limit),
+  searchPresets: (
+    textQuery: string | null,
+    tagFilters: string[],
+    limit?: number
+  ): Promise<Preset[]> => ipcRenderer.invoke('presets:search', textQuery, tagFilters, limit),
   getPresetPaths: (pluginId: string): Promise<{ path: string; type: string }[]> =>
     ipcRenderer.invoke('presets:getPaths', pluginId),
   addPresetPath: (pluginId: string, path: string, type: 'factory' | 'user'): Promise<void> =>
     ipcRenderer.invoke('presets:addPath', pluginId, path, type),
   removePresetPath: (pluginId: string, path: string): Promise<void> =>
     ipcRenderer.invoke('presets:removePath', pluginId, path),
-  selectFolder: (): Promise<string | null> =>
-    ipcRenderer.invoke('dialog:selectFolder'),
+  selectFolder: (): Promise<string | null> => ipcRenderer.invoke('dialog:selectFolder'),
 
   // Yabridge
   yabridgeCheckInstall: (): Promise<boolean> => ipcRenderer.invoke('yabridge:check-install'),
@@ -191,6 +195,22 @@ const api = {
     getUnusedPlugins: (monthsAgo?: number): Promise<PluginWithLastUsed[]> =>
       ipcRenderer.invoke('analytics:getUnusedPlugins', monthsAgo),
     getVendorStats: (): Promise<VendorStats[]> => ipcRenderer.invoke('analytics:getVendorStats')
+  },
+
+  // CSV Export/Import
+  csv: {
+    exportPlugins: (): Promise<{ success: boolean; filePath?: string; canceled?: boolean }> =>
+      ipcRenderer.invoke('csv:exportPlugins'),
+    importPlugins: (options?: {
+      skipExisting?: boolean
+    }): Promise<{
+      success: boolean
+      imported: number
+      skipped: number
+      errors: Array<{ id: string; error: string }>
+      total: number
+      canceled?: boolean
+    }> => ipcRenderer.invoke('csv:importPlugins', options)
   }
 }
 

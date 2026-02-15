@@ -49,7 +49,7 @@ export const PluginCard: React.FC<PluginCardProps> = ({ plugin, onClick }) => {
       whileHover={{ scale: 1.02, y: -2 }}
       whileTap={{ scale: 0.98 }}
       onClick={handleClick}
-      className="group relative bg-slate-900 border border-slate-800 rounded-xl overflow-hidden cursor-pointer shadow-lg hover:shadow-cyan-500/10 hover:border-slate-700 transition-all duration-300 h-[280px] flex flex-col"
+      className="group relative bg-slate-900 border border-slate-800 rounded-xl overflow-hidden cursor-pointer shadow-lg hover:shadow-cyan-500/10 hover:border-slate-700 transition-all duration-300 h-[280px] w-[280px] shrink-0 flex flex-col"
     >
       {/* Background Gradient / Glow */}
       <div className="absolute inset-0 bg-gradient-to-b from-slate-800/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />

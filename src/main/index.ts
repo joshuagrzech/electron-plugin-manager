@@ -12,6 +12,7 @@ import { PresetParser } from './services/PresetParser'
 import { PresetService } from './services/PresetService'
 import { MaintenanceService } from './services/MaintenanceService'
 import { v4 as uuidv4 } from 'uuid'
+import { exportPluginsToCSV, parseCSV, convertCSVToPlugin } from './utils/csv'
 
 // Initialize Services
 let dbManager: DatabaseManager
@@ -247,18 +248,24 @@ app.whenReady().then(() => {
   })
 
   // Preset search with FTS5 + tag filtering
-  ipcMain.handle('presets:search', async (_, textQuery: string | null, tagFilters: string[], limit?: number) => {
-    return dbManager.searchPresets(textQuery, tagFilters, limit || 100)
-  })
+  ipcMain.handle(
+    'presets:search',
+    async (_, textQuery: string | null, tagFilters: string[], limit?: number) => {
+      return dbManager.searchPresets(textQuery, tagFilters, limit || 100)
+    }
+  )
 
   // Preset path management
   ipcMain.handle('presets:getPaths', async (_, pluginId: string) => {
     return dbManager.getPluginPresetPaths(pluginId)
   })
 
-  ipcMain.handle('presets:addPath', async (_, pluginId: string, path: string, type: 'factory' | 'user') => {
-    dbManager.addPluginPresetPath(pluginId, path, type)
-  })
+  ipcMain.handle(
+    'presets:addPath',
+    async (_, pluginId: string, path: string, type: 'factory' | 'user') => {
+      dbManager.addPluginPresetPath(pluginId, path, type)
+    }
+  )
 
   ipcMain.handle('presets:removePath', async (_, pluginId: string, path: string) => {
     dbManager.removePluginPresetPath(pluginId, path)
@@ -301,13 +308,20 @@ app.whenReady().then(() => {
   })
 
   // Knowledge base - update KB fields
-  ipcMain.handle('plugins:updateKnowledgeBase', async (_event, id: string, updates: {
-    description?: string
-    how_to?: string
-    best_practices?: string
-  }) => {
-    dbManager.updatePluginKnowledgeBase(id, updates)
-  })
+  ipcMain.handle(
+    'plugins:updateKnowledgeBase',
+    async (
+      _event,
+      id: string,
+      updates: {
+        description?: string
+        how_to?: string
+        best_practices?: string
+      }
+    ) => {
+      dbManager.updatePluginKnowledgeBase(id, updates)
+    }
+  )
 
   ipcMain.handle('db:get-all-manufacturers', () => {
     return dbManager.getAllManufacturers()
@@ -647,6 +661,80 @@ app.whenReady().then(() => {
       properties: ['openDirectory', 'multiSelections']
     })
     return result.canceled ? null : result.filePaths
+  })
+
+  // CSV Export/Import Handlers
+  ipcMain.handle('csv:exportPlugins', async () => {
+    try {
+      const plugins = dbManager.getAllPlugins()
+      const csvContent = exportPluginsToCSV(plugins)
+
+      const result = await dialog.showSaveDialog({
+        defaultPath: `plugins-export-${new Date().toISOString().split('T')[0]}.csv`,
+        filters: [{ name: 'CSV Files', extensions: ['csv'] }]
+      })
+
+      if (!result.canceled && result.filePath) {
+        await fsPromises.writeFile(result.filePath, csvContent, 'utf-8')
+        return { success: true, filePath: result.filePath }
+      }
+      return { success: false, canceled: true }
+    } catch (error) {
+      console.error('Error exporting plugins:', error)
+      throw error
+    }
+  })
+
+  ipcMain.handle('csv:importPlugins', async (_, options?: { skipExisting?: boolean }) => {
+    try {
+      const result = await dialog.showOpenDialog({
+        filters: [{ name: 'CSV Files', extensions: ['csv'] }],
+        properties: ['openFile']
+      })
+
+      if (result.canceled || !result.filePaths[0]) {
+        return { success: false, canceled: true }
+      }
+
+      const filePath = result.filePaths[0]
+      const csvContent = await fsPromises.readFile(filePath, 'utf-8')
+      const csvPlugins = parseCSV(csvContent)
+
+      let imported = 0
+      let skipped = 0
+      const errors: Array<{ id: string; error: string }> = []
+
+      for (const csvPlugin of csvPlugins) {
+        try {
+          const plugin = convertCSVToPlugin(csvPlugin)
+          const existing = dbManager.getPluginById(plugin.id)
+
+          if (existing && options?.skipExisting) {
+            skipped++
+            continue
+          }
+
+          dbManager.upsertPlugin(plugin)
+          imported++
+        } catch (error) {
+          errors.push({
+            id: csvPlugin.id,
+            error: error instanceof Error ? error.message : 'Unknown error'
+          })
+        }
+      }
+
+      return {
+        success: true,
+        imported,
+        skipped,
+        errors,
+        total: csvPlugins.length
+      }
+    } catch (error) {
+      console.error('Error importing plugins:', error)
+      throw error
+    }
   })
 
   createWindow()
